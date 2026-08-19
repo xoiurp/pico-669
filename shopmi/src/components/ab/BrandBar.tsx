@@ -9,7 +9,7 @@ import { brands } from "@/data/brands";
 export function BrandBar({ activeHandle }: { activeHandle: string }) {
   return (
     <nav aria-label="marcas" className="border-b border-nav-border bg-white">
-      <div className="scrollbar-hide flex gap-6 overflow-x-auto whitespace-nowrap px-4 py-3 text-[12px] lowercase sm:px-6 lg:px-8">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-[12px] lowercase sm:px-6 lg:px-8">
         {brands.map((b) => {
           const active = b.handle === activeHandle;
           return (
