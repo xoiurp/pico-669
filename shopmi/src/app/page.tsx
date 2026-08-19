@@ -12,17 +12,20 @@ export default async function Home() {
   return (
     <main>
       <Hero hero={hero} />
-      <ProductRow row={rows[0]} />
-      <TextSection textSection={textSection} />
-      <ProductRow row={rows[1]} />
-      <ProductRow row={rows[2]} />
-      <VideoBanner banner={banner1} />
-      <ProductRow row={rows[3]} />
-      <VideoBanner banner={banner2} />
-      <ProductRow row={rows[4]} />
-      <VideoBanner banner={banner3} />
-      <ProductRow row={rows[5]} />
-      <NewsletterSignup newsletter={newsletter} />
+      {/* content scrolls up over the fixed mobile hero (z-10 white layer) */}
+      <div className="relative z-10 bg-white">
+        <ProductRow row={rows[0]} />
+        <TextSection textSection={textSection} />
+        <ProductRow row={rows[1]} />
+        <ProductRow row={rows[2]} />
+        <VideoBanner banner={banner1} />
+        <ProductRow row={rows[3]} />
+        <VideoBanner banner={banner2} />
+        <ProductRow row={rows[4]} />
+        <VideoBanner banner={banner3} />
+        <ProductRow row={rows[5]} />
+        <NewsletterSignup newsletter={newsletter} />
+      </div>
     </main>
   );
 }
