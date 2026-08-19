@@ -89,7 +89,7 @@ export function ProductCard({ product }: { product: Product }) {
           <button
             aria-label="compra rápida"
             onClick={openPanel}
-            className="absolute bottom-3 left-1/2 z-10 grid h-7 w-7 -translate-x-1/2 place-items-center rounded-full bg-white text-black opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100"
+            className="absolute bottom-3 left-1/2 z-10 grid h-7 w-7 -translate-x-1/2 place-items-center rounded-full bg-white text-black opacity-100 shadow-sm transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100"
           >
             <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1">
               <path d="M5.5 1v9M1 5.5h9" />
