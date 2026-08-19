@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useRef } from "react";
-import ShopProductCard from "@/components/shop/ShopProductCard";
+import { ProductCard } from "@/components/ab/ProductCard";
+import { toCardProduct } from "@/lib/card-product";
 import { Product } from "@/lib/shopify";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -62,53 +63,14 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({
             ref={scrollRef}
             className="flex gap-card-gap overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2"
           >
-            {products.map((product) => {
-              const firstVariant = product.variants?.edges[0]?.node;
-              const compareAtPrice = firstVariant?.compareAtPrice || undefined;
-              const firstImage = product.images.edges[0]?.node;
-
-              // Extract color options from variants
-              const colorSet = new Set<string>();
-              product.variants?.edges.forEach((edge) => {
-                const colorOpt = edge.node.selectedOptions?.find(
-                  (opt) =>
-                    opt.name.toLowerCase() === "cor" ||
-                    opt.name.toLowerCase() === "color"
-                );
-                if (colorOpt) colorSet.add(colorOpt.value);
-              });
-
-              return (
-                <div
-                  key={product.id}
-                  className="flex-shrink-0 w-[220px] sm:w-[250px] md:w-[calc(25%-12px)] snap-start"
-                >
-                  <ShopProductCard
-                    id={product.id}
-                    title={product.title}
-                    handle={product.handle}
-                    price={product.priceRange.minVariantPrice}
-                    compareAtPrice={compareAtPrice}
-                    image={
-                      firstImage || {
-                        transformedSrc: "",
-                        altText: product.title,
-                      }
-                    }
-                    colors={
-                      colorSet.size > 0
-                        ? Array.from(colorSet)
-                        : undefined
-                    }
-                    variants={product.variants?.edges.map((e) => ({
-                      ...e.node,
-                      compareAtPrice: e.node.compareAtPrice ?? undefined,
-                    }))}
-                    options={product.options}
-                  />
-                </div>
-              );
-            })}
+            {products.map((product) => (
+              <div
+                key={product.id}
+                className="flex-shrink-0 w-[220px] sm:w-[250px] md:w-[calc(25%-12px)] snap-start"
+              >
+                <ProductCard product={toCardProduct(product)} />
+              </div>
+            ))}
           </div>
         </div>
       </div>

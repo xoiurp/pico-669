@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Product, PageInfo } from "@/lib/shopify";
-import ShopProductCard from "./ShopProductCard";
 import ProductCardSkeleton from "./ProductCardSkeleton";
+import { ProductCard } from "@/components/ab/ProductCard";
+import { toCardProduct } from "@/lib/card-product";
 
 interface ShopProductListProps {
   initialProducts: Product[];
@@ -141,45 +142,6 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
     };
   }, [loadMoreProducts, hasMoreProducts, loading, shouldAutoLoad]);
 
-  // Check if product is pre-order based on tags
-  const isPreOrder = (product: Product): boolean => {
-    return product.tags?.some((tag) =>
-      tag.toLowerCase().includes("pre-order") ||
-      tag.toLowerCase().includes("preorder") ||
-      tag.toLowerCase().includes("pré-venda") ||
-      tag.toLowerCase().includes("prevenda")
-    ) || false;
-  };
-
-  // Extract colors from product variants
-  const extractColors = (product: Product): string[] => {
-    if (!product.variants?.edges) return [];
-    
-    const colors = product.variants.edges
-      .map((edge) => {
-        if (!edge?.node) return null;
-        
-        // Try to get color from metafield
-        const metafieldColor = edge.node.metafield?.value;
-        if (metafieldColor) return metafieldColor;
-        
-        // Try to extract from variant title (e.g., "T-Shirt / Red" -> "Red")
-        const variantTitle = edge.node.title;
-        if (variantTitle && typeof variantTitle === 'string') {
-          const titleParts = variantTitle.split("/");
-          if (titleParts.length > 1) {
-            return titleParts[titleParts.length - 1].trim();
-          }
-        }
-        
-        return null;
-      })
-      .filter((color): color is string => typeof color === "string");
-    
-    // Remove duplicates
-    return Array.from(new Set(colors));
-  };
-
   return (
     <div>
       {/* Mobile grid toggle */}
@@ -215,60 +177,13 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
 
       {/* Grid (about:blank: 2-up mobile / 4-up desktop, tight card-gap) */}
       <div className={`grid ${mobileColumns === 1 ? "grid-cols-1" : "grid-cols-2"} sm:grid-cols-3 lg:grid-cols-4 gap-card-gap`}>
-        {products.map((product) => {
-          const colors = extractColors(product);
-          const availableForSale = product.variants?.edges.some(
-            (edge) => edge?.node?.availableForSale
-          ) ?? true;
+        {products
+          .map((product) => toCardProduct(product))
+          .filter((card) => card.image)
+          .map((card) => (
+            <ProductCard key={card.id} product={card} />
+          ))}
 
-          // Extract variants and options
-          const variants = product.variants?.edges.map((edge) => ({
-            id: edge.node.id,
-            title: edge.node.title,
-            price: edge.node.price,
-            compareAtPrice: edge.node.compareAtPrice ?? undefined,
-            availableForSale: edge.node.availableForSale ?? true, // Default para true se não vier da API
-            quantityAvailable: edge.node.quantityAvailable ?? 99, // Default se não vier
-            selectedOptions: edge.node.selectedOptions || [],
-          })) || [];
-
-          const options = product.options?.map((opt) => ({
-            name: opt.name,
-            values: opt.values,
-          })) || [];
-
-          const images = product.images?.edges.map((edge) => ({
-            transformedSrc: edge.node.transformedSrc,
-          })) || [];
-
-          return (
-            <ShopProductCard
-              key={product.id}
-              id={product.id}
-              title={product.title}
-              handle={product.handle}
-              price={{
-                amount: product.priceRange.minVariantPrice.amount,
-                currencyCode: product.priceRange.minVariantPrice.currencyCode,
-              }}
-              compareAtPrice={
-                product.variants?.edges[0]?.node.compareAtPrice || undefined
-              }
-              image={{
-                transformedSrc:
-                  product.images.edges[0]?.node.transformedSrc || "",
-                altText: product.images.edges[0]?.node.altText || product.title,
-              }}
-              images={images}
-              colors={colors}
-              availableForSale={availableForSale}
-              isPreOrder={isPreOrder(product)}
-              variants={variants}
-              options={options}
-            />
-          );
-        })}
-        
         {/* Loading skeletons */}
         {loading &&
           Array.from({ length: 4 }).map((_, index) => (

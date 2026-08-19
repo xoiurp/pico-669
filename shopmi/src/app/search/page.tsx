@@ -12,7 +12,8 @@ import {
   PageInfo,
   Collection,
 } from "../../lib/shopify";
-import ShopProductCard from "../../components/shop/ShopProductCard";
+import { ProductCard } from "@/components/ab/ProductCard";
+import { toCardProduct } from "@/lib/card-product";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -142,40 +143,6 @@ function buildDictionary(
 }
 
 // ─── Product helpers ─────────────────────────────────────────────────────────
-
-const isPreOrder = (product: Product): boolean => {
-  return (
-    product.tags?.some(
-      (tag) =>
-        tag.toLowerCase().includes("pre-order") ||
-        tag.toLowerCase().includes("preorder") ||
-        tag.toLowerCase().includes("pré-venda") ||
-        tag.toLowerCase().includes("prevenda")
-    ) || false
-  );
-};
-
-const extractColors = (product: Product): string[] => {
-  if (!product.variants?.edges) return [];
-
-  const colors = product.variants.edges
-    .map((edge) => {
-      if (!edge?.node) return null;
-      const metafieldColor = edge.node.metafield?.value;
-      if (metafieldColor) return metafieldColor;
-      const variantTitle = edge.node.title;
-      if (variantTitle && typeof variantTitle === "string") {
-        const titleParts = variantTitle.split("/");
-        if (titleParts.length > 1) {
-          return titleParts[titleParts.length - 1].trim();
-        }
-      }
-      return null;
-    })
-    .filter((color): color is string => typeof color === "string");
-
-  return Array.from(new Set(colors));
-};
 
 // ─── Search page component ──────────────────────────────────────────────────
 
@@ -411,64 +378,12 @@ function SearchPageContent() {
         {/* Product Grid */}
         {!loading && products.length > 0 && (
           <div className="grid grid-cols-2 gap-card-gap sm:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => {
-              const colors = extractColors(product);
-              const availableForSale =
-                product.variants?.edges.some(
-                  (edge) => edge?.node?.availableForSale
-                ) ?? true;
-
-              const variants =
-                product.variants?.edges.map((edge) => ({
-                  id: edge.node.id,
-                  title: edge.node.title,
-                  price: edge.node.price,
-                  compareAtPrice: edge.node.compareAtPrice ?? undefined,
-                  availableForSale: edge.node.availableForSale ?? true,
-                  quantityAvailable: edge.node.quantityAvailable ?? 99,
-                  selectedOptions: edge.node.selectedOptions || [],
-                })) || [];
-
-              const options =
-                product.options?.map((opt) => ({
-                  name: opt.name,
-                  values: opt.values,
-                })) || [];
-
-              const images =
-                product.images?.edges.map((edge) => ({
-                  transformedSrc: edge.node.transformedSrc,
-                })) || [];
-
-              return (
-                <ShopProductCard
-                  key={product.id}
-                  id={product.id}
-                  title={product.title}
-                  handle={product.handle}
-                  price={{
-                    amount: product.priceRange.minVariantPrice.amount,
-                    currencyCode:
-                      product.priceRange.minVariantPrice.currencyCode,
-                  }}
-                  compareAtPrice={
-                    product.variants?.edges[0]?.node.compareAtPrice || undefined
-                  }
-                  image={{
-                    transformedSrc:
-                      product.images.edges[0]?.node.transformedSrc || "",
-                    altText:
-                      product.images.edges[0]?.node.altText || product.title,
-                  }}
-                  images={images}
-                  colors={colors}
-                  availableForSale={availableForSale}
-                  isPreOrder={isPreOrder(product)}
-                  variants={variants}
-                  options={options}
-                />
-              );
-            })}
+            {products
+              .map((product) => toCardProduct(product))
+              .filter((card) => card.image)
+              .map((card) => (
+                <ProductCard key={card.id} product={card} />
+              ))}
           </div>
         )}
 

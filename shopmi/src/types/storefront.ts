@@ -23,6 +23,7 @@ export interface Product {
   id: string; // Shopify product GID
   name: string;
   price: string; // e.g. "R$199"
+  compareAtPrice?: string; // formatted "original" price when on sale (strikethrough)
   slug: string; // /product/<handle>
   handle: string; // Shopify handle (for cart + quick actions)
   image: string; // primary image (public path)

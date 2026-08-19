@@ -193,7 +193,12 @@ export function ProductCard({ product }: { product: Product }) {
       <Link href={product.slug} className="block">
         <div className="flex items-baseline justify-between gap-2 pt-[5px] text-[12px]">
           <span className="truncate font-moderat text-black">{product.name}</span>
-          <span className="shrink-0">{product.price}</span>
+          <span className="flex shrink-0 items-baseline gap-1.5">
+            {product.compareAtPrice && (
+              <span className="text-grey line-through">{product.compareAtPrice}</span>
+            )}
+            <span>{product.price}</span>
+          </span>
         </div>
         {product.color && (
           <span
