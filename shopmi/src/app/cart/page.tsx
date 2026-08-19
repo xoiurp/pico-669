@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Plus, Minus, Trash2, ArrowLeft } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { startYampiCheckout } from "../../lib/checkout";
 
 export default function CartPage() {
   const {
@@ -14,6 +15,21 @@ export default function CartPage() {
     updateQuantity,
     removeFromCart,
   } = useCart();
+
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const handleCheckout = async () => {
+    if (cart.length === 0 || checkoutLoading) return;
+    setCheckoutError(null);
+    setCheckoutLoading(true);
+    const items = cart.map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
+    const result = await startYampiCheckout(items);
+    if (!result.ok) {
+      setCheckoutLoading(false);
+      setCheckoutError(result.error ?? "Não foi possível iniciar o checkout.");
+    }
+  };
 
   const formatPrice = (price: number | string, currencyCode: string = "BRL") => {
     const numericPrice = typeof price === "string" ? parseFloat(price) : price;
@@ -243,12 +259,16 @@ export default function CartPage() {
                   </p>
                 </div>
 
-                <Link
-                  href="/checkout"
-                  className="block w-full py-4 bg-[#1a1a1a] text-white text-xs text-center uppercase tracking-[0.15em] font-medium hover:bg-black transition-colors"
+                <button
+                  onClick={handleCheckout}
+                  disabled={cart.length === 0 || checkoutLoading}
+                  className="block w-full py-4 bg-[#1a1a1a] text-white text-xs text-center uppercase tracking-[0.15em] font-medium hover:bg-black transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Finalizar compra
-                </Link>
+                  {checkoutLoading ? "Processando…" : "Finalizar compra"}
+                </button>
+                {checkoutError && (
+                  <p className="text-[10px] text-red-600 text-center mt-2">{checkoutError}</p>
+                )}
 
                 <p className="text-[10px] text-[#999] text-center mt-4">
                   Ao continuar, você aceita nossos{" "}

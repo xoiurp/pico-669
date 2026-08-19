@@ -5,7 +5,6 @@ import { CartProvider } from "../context/CartContext";
 import { AuthProvider } from "../context/AuthContext";
 import ConditionalHeader from "../components/layout/ConditionalHeader";
 import Footer from "@/components/ab/Footer";
-import GlobalCheckoutInterceptor from "@/components/checkout/GlobalCheckoutInterceptor";
 import PageTransition from "../components/layout/PageTransition";
 import SearchDrawer from "@/components/ab/SearchDrawer";
 import CartSheet from "@/components/cart/CartSheet";
@@ -50,8 +49,6 @@ export default function RootLayout({
           <CartProvider>
             <div className="flex flex-col min-h-screen">
               <ConditionalHeader />
-              {/* Mount global interceptor to capture checkout clicks across the app */}
-              <GlobalCheckoutInterceptor />
               <main className="flex-grow">
                 <PageTransition>{children}</PageTransition>
               </main>

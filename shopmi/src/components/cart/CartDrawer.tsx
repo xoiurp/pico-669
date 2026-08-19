@@ -6,12 +6,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Plus, Minus, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { startYampiCheckout } from '../../lib/checkout';
 import { SheetClose } from '../ui/sheet';
 
 const CartDrawerContent: React.FC = () => {
   const router = useRouter();
   const { cart, totalItems, totalPrice, updateQuantity, removeFromCart, setCartSheetOpen } = useCart();
   const [agreedToTerms, setAgreedToTerms] = useState(true);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const FREE_SHIPPING_THRESHOLD = 500;
   const amountForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - totalPrice);
@@ -26,10 +29,17 @@ const CartDrawerContent: React.FC = () => {
     }).format(numericPrice);
   };
 
-  const handleCheckout = () => {
-    if (cart.length === 0 || !agreedToTerms) return;
-    setCartSheetOpen(false);
-    router.push('/checkout');
+  const handleCheckout = async () => {
+    if (cart.length === 0 || !agreedToTerms || checkoutLoading) return;
+    setCheckoutError(null);
+    setCheckoutLoading(true);
+    const items = cart.map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
+    const result = await startYampiCheckout(items);
+    // on success the browser redirects to the Yampi checkout; only reset on failure
+    if (!result.ok) {
+      setCheckoutLoading(false);
+      setCheckoutError(result.error ?? 'Não foi possível iniciar o checkout.');
+    }
   };
 
   const handleViewCart = () => {
@@ -191,16 +201,20 @@ const CartDrawerContent: React.FC = () => {
             </button>
             <button
               onClick={handleCheckout}
-              disabled={!agreedToTerms}
+              disabled={!agreedToTerms || checkoutLoading}
               className={`grid h-[50px] place-items-center text-[12px] transition-colors ${
-                agreedToTerms
+                agreedToTerms && !checkoutLoading
                   ? 'cursor-pointer bg-black text-white hover:opacity-80'
                   : 'cursor-not-allowed bg-nav-border text-grey'
               }`}
             >
-              finalizar compra
+              {checkoutLoading ? 'processando…' : 'finalizar compra'}
             </button>
           </div>
+
+          {checkoutError && (
+            <p className="mt-2 text-center text-[11px] text-red-600">{checkoutError}</p>
+          )}
         </div>
       )}
     </div>

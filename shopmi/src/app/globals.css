@@ -210,6 +210,9 @@
   html {
     @apply font-sans;
     scrollbar-gutter: stable;
+    /* clip (not hidden) so off-screen slide-in drawers don't create horizontal
+       page overflow on mobile, while keeping the sticky header working */
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground font-sans;

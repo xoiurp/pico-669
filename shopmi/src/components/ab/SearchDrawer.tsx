@@ -61,7 +61,11 @@ export function SearchDrawer() {
         {/* header */}
         <div className="relative grid h-[60px] place-items-center border-b border-nav-border text-[12px]">
           <span>buscar</span>
-          <button aria-label="close" onClick={() => setSearchOpen(false)} className="absolute right-5">
+          <button
+            aria-label="close"
+            onClick={() => setSearchOpen(false)}
+            className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-black"
+          >
             <Close className="h-3 w-3" />
           </button>
         </div>
