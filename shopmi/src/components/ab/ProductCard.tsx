@@ -97,9 +97,18 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         )}
 
-        {/* quick-view panel */}
+        {/* backdrop — mobile bottom-sheet only */}
         {panelOpen && (
-          <div className="absolute inset-x-0 bottom-0 z-20 bg-white/95 backdrop-blur-sm">
+          <div
+            className="fixed inset-0 z-40 bg-black/30 md:hidden"
+            onClick={closePanel}
+            aria-hidden
+          />
+        )}
+
+        {/* quick-view panel — bottom sheet on mobile, inline within card on desktop */}
+        {panelOpen && (
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-nav-border bg-white md:absolute md:z-20 md:border-0 md:bg-white/95 md:backdrop-blur-sm">
             {/* top: thumb + name + view product */}
             <div className="relative flex gap-3 border-b border-nav-border p-3">
               <div className="relative h-[52px] w-[46px] shrink-0 bg-placeholder">
@@ -154,8 +163,8 @@ export function ProductCard({ product }: { product: Product }) {
               </div>
             )}
 
-            {/* actions */}
-            <div className="flex gap-px p-3 text-[12px]">
+            {/* actions — full-width black bar, edge-to-edge on mobile */}
+            <div className="flex gap-px pt-3 text-[12px] md:p-3 md:pt-3">
               <button
                 onClick={addToBag}
                 disabled={!canAdd}
