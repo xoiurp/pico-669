@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Bookmark } from "lucide-react";
 import ProductOptionsModal from "../product/ProductOptionsModal";
 
 interface ProductVariant {
@@ -90,12 +90,12 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
   // Parse colors from strings (they could be color names or hex values)
   const parseColor = (colorStr: string): string => {
     if (!colorStr || typeof colorStr !== 'string') return '#CCCCCC';
-    
+
     // If it's already a hex color or rgb, return as is
     if (colorStr.startsWith("#") || colorStr.startsWith("rgb")) {
       return colorStr;
     }
-    
+
     // Common color name to hex mapping
     const colorMap: Record<string, string> = {
       "bege": "#D4C4B0",
@@ -132,7 +132,7 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
       "caqui": "#F0E68C",
       "camel": "#C19A6B",
     };
-    
+
     const lowerColor = colorStr.toLowerCase().trim();
     return colorMap[lowerColor] || colorStr;
   };
@@ -167,6 +167,10 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
     }
   };
 
+  const hasSecondImage = !!(images && images.length > 1 && images[1]?.transformedSrc);
+  const hasCompareAt =
+    compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
+
   return (
     <>
       <div
@@ -174,111 +178,110 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Image Container */}
-        <Link
-          href={`/product/${handle}`}
-          className="relative block aspect-[3/4] overflow-hidden bg-white"
-        >
-          {/* Badges */}
-          <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
-            {discountPercent > 0 && (
-              <span className="bg-[#313131] text-white text-[10px] font-semibold px-2 py-1 tracking-wide">
-                {discountPercent}% OFF
-              </span>
-            )}
-            {isPreOrder && (
-              <span className="bg-white text-[#333] text-[10px] font-medium px-2 py-1 tracking-wide border border-[#e0e0e0]">
-                PRE-ORDER
-              </span>
-            )}
-          </div>
-
-          {/* Product Image with hover swap */}
-          {image.transformedSrc ? (
-            <>
-              {/* Primary image */}
-              <Image
-                src={image.transformedSrc}
-                alt={image.altText || title}
-                fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className={`object-contain p-4 bg-white transition-all duration-500 ${
-                  isHovered && images && images.length > 1
-                    ? "opacity-0 scale-105"
-                    : "opacity-100 scale-100"
-                }`}
-              />
-              {/* Secondary image - shown on hover */}
-              {images && images.length > 1 && images[1]?.transformedSrc && (
+        {/* Image area (about:blank: aspect-[3/4], bg-placeholder, cantos retos) */}
+        <div className="relative aspect-[3/4] w-full overflow-hidden bg-placeholder">
+          <Link
+            href={`/product/${handle}`}
+            className="absolute inset-0 block"
+            aria-label={title}
+          >
+            {image.transformedSrc ? (
+              <>
+                {/* Primary image */}
                 <Image
-                  src={images[1].transformedSrc}
-                  alt={`${title} - vista alternativa`}
+                  src={image.transformedSrc}
+                  alt={image.altText || title}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className={`object-contain p-4 bg-white transition-all duration-500 absolute inset-0 ${
-                    isHovered
-                      ? "opacity-100 scale-100"
-                      : "opacity-0 scale-95"
+                  className={`object-cover transition-opacity duration-300 ${
+                    isHovered && hasSecondImage ? "opacity-0" : "opacity-100"
                   }`}
                 />
-              )}
-            </>
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-white">
-              <svg
-                className="h-12 w-12 text-gray-300"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1}
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-            </div>
-          )}
+                {/* Secondary image - shown on hover */}
+                {hasSecondImage && (
+                  <Image
+                    src={images![1].transformedSrc}
+                    alt={`${title} - vista alternativa`}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    className={`absolute inset-0 object-cover transition-opacity duration-300 ${
+                      isHovered ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                )}
+              </>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-placeholder">
+                <svg
+                  className="h-12 w-12 text-nav-border"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </div>
+            )}
+          </Link>
 
-          {/* Add to Cart Button - Bottom Right on Hover */}
+          {/* Badges (about:blank: lowercase, text-grey, no background, top-left) */}
+          <div className="pointer-events-none absolute left-0 top-0 z-10 flex flex-col items-start gap-0.5 p-[5px] text-[12px] leading-tight text-grey">
+            {discountPercent > 0 && <span>{discountPercent}% off</span>}
+            {isPreOrder && <span>pré-venda</span>}
+          </div>
+
+          {/* Wishlist (about:blank: Bookmark top-right) */}
+          <button
+            aria-label="adicionar aos favoritos"
+            onClick={(e) => e.preventDefault()}
+            className="absolute right-0 top-0 z-10 p-[7px] text-black/50 transition-colors hover:text-black"
+          >
+            <Bookmark size={15} strokeWidth={1.25} />
+          </button>
+
+          {/* Quick-add trigger — opens ProductOptionsModal (handler preserved) */}
           <button
             onClick={handleOpenOptions}
             disabled={!availableForSale}
-            className={`absolute bottom-3 right-3 z-10 w-11 h-11 rounded-lg bg-[#1a1a1a] flex items-center justify-center transition-all duration-300 ${
+            className={`absolute bottom-3 left-1/2 z-10 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-white text-black shadow-sm transition-opacity duration-200 ${
               isHovered && availableForSale
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-2 pointer-events-none"
-            } ${!availableForSale ? "bg-gray-400 cursor-not-allowed" : "hover:bg-black"}`}
+                ? "opacity-100"
+                : "pointer-events-none opacity-0"
+            } ${!availableForSale ? "cursor-not-allowed" : "hover:bg-black hover:text-white"}`}
             aria-label="Escolher opções"
           >
-            <Plus size={20} className="text-white" />
+            <Plus size={15} strokeWidth={1.5} />
           </button>
-        </Link>
+        </div>
 
-        {/* Product Info */}
-        <div className="pt-3 flex flex-col">
-          <Link href={`/product/${handle}`}>
-            <h3 className="text-xs sm:text-sm font-medium text-[#1a1a1a] uppercase tracking-wide hover:text-[#666] transition-colors line-clamp-1">
-              {title}
-            </h3>
+        {/* Meta (about:blank: name font-moderat lowercase + price on one line) */}
+        <div className="flex flex-col pt-[5px] text-[12px]">
+          <Link href={`/product/${handle}`} className="block">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="truncate font-moderat lowercase text-black transition-colors group-hover:text-grey">
+                {title}
+              </h3>
+              <span className="flex shrink-0 items-baseline gap-1.5">
+                {hasCompareAt && (
+                  <span className="text-grey line-through">
+                    {formatPrice(compareAtPrice!.amount, compareAtPrice!.currencyCode)}
+                  </span>
+                )}
+                <span className="text-black">
+                  {formatPrice(price.amount, price.currencyCode)}
+                </span>
+              </span>
+            </div>
           </Link>
 
-          {/* Price */}
-          <div className="mt-1 flex items-center gap-2">
-            {compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
-              <span className="text-xs text-[#999] line-through">
-                {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
-              </span>
-            )}
-            <span className="text-xs sm:text-sm font-semibold text-[#313131]">
-              {formatPrice(price.amount, price.currencyCode)}
-            </span>
-          </div>
-
-          {/* Color Labels */}
+          {/* Color swatches */}
           {colors && colors.length > 0 && (
-            <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {colors.slice(0, 4).map((color, index) => (
                 <button
                   key={index}
@@ -287,28 +290,25 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
                     e.stopPropagation();
                     setSelectedColor(selectedColor === color ? null : color);
                   }}
-                  className={`px-2 py-0.5 text-[10px] uppercase tracking-wider border transition-all duration-200 ${
+                  aria-label={color}
+                  title={color}
+                  className={`h-4 w-4 rounded-full border transition-all duration-200 ${
                     selectedColor === color
-                      ? "border-[#1a1a1a] text-[#1a1a1a] font-semibold"
-                      : "border-[#e0e0e0] text-[#666] hover:border-[#999]"
+                      ? "border-black ring-1 ring-black ring-offset-1"
+                      : "border-black/15 hover:border-black/40"
                   }`}
-                >
-                  {color}
-                </button>
+                  style={{ backgroundColor: parsedColors[index] }}
+                />
               ))}
               {colors.length > 4 && (
-                <span className="text-[10px] text-[#999]">
-                  +{colors.length - 4}
-                </span>
+                <span className="text-[10px] text-grey">+{colors.length - 4}</span>
               )}
             </div>
           )}
 
           {/* Availability text */}
           {!availableForSale && (
-            <span className="mt-1 text-[10px] text-[#999]">
-              Indisponível
-            </span>
+            <span className="mt-1 text-[10px] lowercase text-grey">indisponível</span>
           )}
         </div>
       </div>

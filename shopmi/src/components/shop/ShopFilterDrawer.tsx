@@ -125,11 +125,11 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
-        <button className="flex items-center gap-2 px-4 py-2.5 border border-[#e0e0e0] bg-white text-sm text-[#1a1a1a] hover:border-[#999] transition-colors">
-          <SlidersHorizontal size={16} />
-          <span>Filtros</span>
+        <button className="flex items-center gap-2 px-4 py-2.5 border border-nav-border bg-white text-[12px] lowercase text-black hover:border-black transition-colors">
+          <SlidersHorizontal size={15} strokeWidth={1.5} />
+          <span>filtros</span>
           {activeFilterCount > 0 && (
-            <Badge className="ml-0.5 h-5 min-w-5 rounded-full px-1.5 py-0 flex items-center justify-center text-[10px] bg-[#1a1a1a] text-white border-none">
+            <Badge className="ml-0.5 h-5 min-w-5 rounded-full px-1.5 py-0 flex items-center justify-center text-[10px] bg-black text-white border-none">
               {activeFilterCount}
             </Badge>
           )}
@@ -138,20 +138,20 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
 
       <SheetContent
         side="left"
-        className="w-[85vw] sm:w-[420px] p-0 bg-white border-r border-[#e0e0e0] flex flex-col"
+        className="w-[85vw] sm:w-[420px] p-0 bg-white border-r border-nav-border flex flex-col"
       >
         {/* Header */}
-        <SheetHeader className="p-6 pb-4 border-b border-[#e0e0e0]">
+        <SheetHeader className="p-6 pb-4 border-b border-nav-border">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-xl font-normal text-[#1a1a1a]">
-              Filtros
+            <SheetTitle className="text-lg font-light lowercase text-black">
+              filtros
             </SheetTitle>
             {pendingFilterCount > 0 && (
               <button
                 onClick={handleClearPending}
-                className="text-xs text-[#666] hover:text-[#1a1a1a] transition-colors underline"
+                className="text-[12px] lowercase text-grey hover:text-black transition-colors underline"
               >
-                Limpar tudo
+                limpar tudo
               </button>
             )}
           </div>
@@ -167,10 +167,10 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
             {/* Categories */}
             <AccordionItem
               value="categories"
-              className="border-b border-[#e0e0e0]"
+              className="border-b border-nav-border"
             >
-              <AccordionTrigger className="text-sm font-medium text-[#1a1a1a] hover:no-underline py-4">
-                Categorias
+              <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
+                categorias
               </AccordionTrigger>
               <AccordionContent>
                 <ul className="space-y-1">
@@ -179,10 +179,10 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                       <Link
                         href={`/shop/${collection.handle}`}
                         onClick={() => setIsOpen(false)}
-                        className={`block py-2 text-sm transition-colors ${
+                        className={`block py-2 text-[13px] lowercase transition-colors ${
                           collection.handle === currentCategoryHandle
-                            ? "text-[#1a1a1a] font-medium"
-                            : "text-[#666] hover:text-[#1a1a1a]"
+                            ? "text-black"
+                            : "text-grey hover:text-black"
                         }`}
                       >
                         {collection.title}
@@ -193,13 +193,13 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                     <Link
                       href="/shop"
                       onClick={() => setIsOpen(false)}
-                      className={`block py-2 text-sm transition-colors ${
+                      className={`block py-2 text-[13px] lowercase transition-colors ${
                         !currentCategoryHandle
-                          ? "text-[#1a1a1a] font-medium"
-                          : "text-[#666] hover:text-[#1a1a1a]"
+                          ? "text-black"
+                          : "text-grey hover:text-black"
                       }`}
                     >
-                      Ver Tudo
+                      ver tudo
                     </Link>
                   </li>
                 </ul>
@@ -209,10 +209,10 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
             {/* Price */}
             <AccordionItem
               value="price"
-              className="border-b border-[#e0e0e0]"
+              className="border-b border-nav-border"
             >
-              <AccordionTrigger className="text-sm font-medium text-[#1a1a1a] hover:no-underline py-4">
-                Preço
+              <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
+                preço
               </AccordionTrigger>
               <AccordionContent>
                 <RadioGroup
@@ -228,14 +228,14 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                       <RadioGroupItem
                         value={range.value}
                         id={`price-${range.value}`}
-                        className="border-[#ccc] data-[state=checked]:border-[#1a1a1a] data-[state=checked]:bg-[#1a1a1a] data-[state=checked]:text-white"
+                        className="border-nav-border data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white"
                       />
                       <Label
                         htmlFor={`price-${range.value}`}
-                        className={`text-sm font-normal cursor-pointer transition-colors ${
+                        className={`text-[13px] lowercase font-normal cursor-pointer transition-colors ${
                           pendingPriceRange === range.value
-                            ? "text-[#1a1a1a] font-medium"
-                            : "text-[#666] hover:text-[#1a1a1a]"
+                            ? "text-black"
+                            : "text-grey hover:text-black"
                         }`}
                       >
                         {range.label}
@@ -249,8 +249,8 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
             {/* Tags */}
             {tagsList.length > 0 && (
               <AccordionItem value="tags" className="border-b-0">
-                <AccordionTrigger className="text-sm font-medium text-[#1a1a1a] hover:no-underline py-4">
-                  Tags
+                <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
+                  tags
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-1">
@@ -265,14 +265,14 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                           onCheckedChange={(checked) =>
                             handleTagToggle(tag, !!checked)
                           }
-                          className="border-[#ccc] data-[state=checked]:bg-[#1a1a1a] data-[state=checked]:border-[#1a1a1a]"
+                          className="rounded-none border-nav-border data-[state=checked]:bg-black data-[state=checked]:border-black"
                         />
                         <Label
                           htmlFor={`tag-${tag}`}
-                          className={`text-sm font-normal cursor-pointer transition-colors ${
+                          className={`text-[13px] lowercase font-normal cursor-pointer transition-colors ${
                             pendingTags.includes(tag)
-                              ? "text-[#1a1a1a] font-medium"
-                              : "text-[#666] hover:text-[#1a1a1a]"
+                              ? "text-black"
+                              : "text-grey hover:text-black"
                           }`}
                         >
                           {tag}
@@ -282,11 +282,11 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                     {tagsList.length > MAX_VISIBLE_TAGS && (
                       <button
                         onClick={() => setShowAllTags(!showAllTags)}
-                        className="text-xs text-[#666] hover:text-[#1a1a1a] mt-2 transition-colors"
+                        className="text-[12px] lowercase text-grey hover:text-black mt-2 transition-colors"
                       >
                         {showAllTags
-                          ? "Mostrar menos"
-                          : `Mostrar mais (${tagsList.length - MAX_VISIBLE_TAGS})`}
+                          ? "mostrar menos"
+                          : `mostrar mais (${tagsList.length - MAX_VISIBLE_TAGS})`}
                       </button>
                     )}
                   </div>
@@ -297,24 +297,24 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-[#e0e0e0] space-y-3">
+        <div className="p-6 border-t border-nav-border space-y-3">
           <button
             onClick={handleApplyFilters}
-            className="w-full py-3.5 text-xs uppercase tracking-[0.15em] font-medium bg-[#1a1a1a] text-white hover:bg-black transition-colors"
+            className="w-full py-3.5 text-[12px] lowercase tracking-wide bg-black text-white hover:opacity-80 transition-opacity"
           >
-            Aplicar filtros
+            aplicar filtros
             {pendingFilterCount > 0 && ` (${pendingFilterCount})`}
           </button>
           <button
             onClick={handleClearPending}
             disabled={pendingFilterCount === 0}
-            className={`w-full py-3.5 text-xs uppercase tracking-[0.15em] font-medium border transition-colors ${
+            className={`w-full py-3.5 text-[12px] lowercase tracking-wide border transition-colors ${
               pendingFilterCount > 0
-                ? "border-[#1a1a1a] text-[#1a1a1a] hover:bg-[#f5f5f5]"
-                : "border-[#e0e0e0] text-[#999] cursor-not-allowed"
+                ? "border-black text-black hover:bg-placeholder"
+                : "border-nav-border text-grey cursor-not-allowed"
             }`}
           >
-            Limpar filtros
+            limpar filtros
           </button>
         </div>
       </SheetContent>

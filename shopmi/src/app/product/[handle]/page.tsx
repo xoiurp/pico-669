@@ -245,17 +245,17 @@ export default async function ProductPage({
         </div>
       </div>
 
-      {/* Product Section - Full Width 70/30 Layout */}
+      {/* Product Section (about:blank: 50/50) */}
       <div className="w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[70%_30%]">
-          {/* Product Gallery - Left 70% */}
+        <div className="grid grid-cols-1 lg:grid-cols-2">
+          {/* Product Gallery - Left */}
           <div className="order-1">
             <NewProductGallery images={images} />
           </div>
 
-          {/* Product Details - Right 30% with padding, sticky on desktop */}
-          <div className="order-2 px-4 sm:px-6 lg:px-6 xl:px-8 py-6 lg:py-0 relative">
-            <div className="lg:sticky lg:top-[160px] lg:max-h-[calc(100vh-180px)] lg:overflow-y-auto scrollbar-hide max-w-md mx-auto lg:mx-0">
+          {/* Product Details - Right, sticky on desktop */}
+          <div className="order-2 px-5 py-6 lg:px-12 lg:py-10 relative">
+            <div className="lg:sticky lg:top-[120px] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto scrollbar-hide max-w-md mx-auto lg:mx-0">
               <NewProductDetails
                 product={product}
                 variants={variants}
@@ -270,11 +270,11 @@ export default async function ProductPage({
 
       {/* Product Description / Details Section - Full width */}
       {product.descriptionHtml && (
-        <div className="w-full border-t border-[#e0e0e0] mt-12">
+        <div className="w-full border-t border-nav-border mt-12">
           <div className="px-4 sm:px-6 lg:px-8 xl:px-12 py-12">
             <div className="max-w-[1400px] mx-auto">
-              <h2 className="text-lg font-semibold text-[#1a1a1a] uppercase tracking-wider mb-6">
-                Detalhes do produto
+              <h2 className="font-moderat lowercase text-[14px] text-black mb-6">
+                detalhes do produto
               </h2>
               <div
                 className="prose prose-gray max-w-none text-sm text-[#666] leading-relaxed"
@@ -312,21 +312,21 @@ export default async function ProductPage({
         );
         if (visibleMetafields.length === 0) return null;
         return (
-          <div className="w-full border-t border-[#e0e0e0]">
+          <div className="w-full border-t border-nav-border">
             <div className="px-4 sm:px-6 lg:px-8 xl:px-12 py-12">
               <div className="max-w-[1400px] mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {visibleMetafields.map((metafield) => (
                     <div
                       key={`${metafield.namespace}-${metafield.key}`}
-                      className="flex flex-col sm:flex-row py-3 border-b border-[#e0e0e0]"
+                      className="flex flex-col sm:flex-row py-3 border-b border-nav-border"
                     >
-                      <span className="text-xs uppercase tracking-wider text-[#666] font-medium w-full sm:w-1/3 mb-1 sm:mb-0">
+                      <span className="text-[12px] lowercase text-grey w-full sm:w-1/3 mb-1 sm:mb-0">
                         {metafield.key
                           .replace(/[._-]/g, " ")
                           .replace(/\b\w/g, (l) => l.toUpperCase())}
                       </span>
-                      <span className="text-sm text-[#1a1a1a] w-full sm:w-2/3">
+                      <span className="text-[13px] text-black w-full sm:w-2/3">
                         {metafield.value}
                       </span>
                     </div>

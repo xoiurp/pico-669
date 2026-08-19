@@ -48,6 +48,8 @@ interface CartContextType {
   isCartSheetOpen: boolean; // Renomeado
   setCartSheetOpen: (isOpen: boolean) => void; // Nova função para controle explícito
   toggleCartSheet: () => void; // Renomeado
+  searchOpen: boolean; // estado de UI do drawer de busca (about:blank)
+  setSearchOpen: (isOpen: boolean) => void;
   totalItems: number;
   totalPrice: number;
   selectedShipping: ShippingOption | null;
@@ -75,6 +77,7 @@ export function CartProvider({ children }: CartProviderProps) {
   // Estado para o carrinho
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartSheetOpen, setCartSheetOpen] = useState(false); // Renomeado e função de set direta
+  const [searchOpen, setSearchOpen] = useState(false); // drawer de busca (about:blank)
   const [selectedShipping, setSelectedShipping] = useState<ShippingOption | null>(null);
 
   // Carregar carrinho do localStorage ao iniciar
@@ -167,6 +170,8 @@ export function CartProvider({ children }: CartProviderProps) {
     isCartSheetOpen, // Renomeado
     setCartSheetOpen, // Adicionado
     toggleCartSheet, // Renomeado
+    searchOpen,
+    setSearchOpen,
     totalItems,
     totalPrice,
     selectedShipping,

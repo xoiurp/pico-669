@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Plus, Minus, Trash2, Check } from 'lucide-react';
+import { Plus, Minus, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { SheetClose } from '../ui/sheet';
 
@@ -38,27 +38,32 @@ const CartDrawerContent: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex h-full flex-col bg-white text-[12px] text-black">
+      {/* header */}
+      <div className="grid h-[60px] shrink-0 place-items-center border-b border-nav-border text-[12px]">
+        <span>carrinho{totalItems > 0 ? ` (${totalItems})` : ''}</span>
+      </div>
+
       {/* Free shipping progress */}
       {cart.length > 0 && (
-        <div className="px-6 py-3 border-b border-[#e0e0e0]">
+        <div className="shrink-0 border-b border-nav-border px-5 py-3">
           {amountForFreeShipping > 0 ? (
             <>
-              <p className="text-xs text-[#666] mb-2">
-                Falta <span className="font-medium text-[#1a1a1a]">{formatPrice(amountForFreeShipping)}</span> para{" "}
-                <span className="font-medium text-[#1a1a1a]">frete grátis</span>
+              <p className="text-[11px] text-grey">
+                falta <span className="text-black">{formatPrice(amountForFreeShipping)}</span> para{' '}
+                <span className="text-black">frete grátis</span>
               </p>
-              <div className="w-full h-1.5 bg-[#e0e0e0] rounded-full overflow-hidden">
+              <div className="mt-2 h-[2px] w-full bg-nav-border">
                 <div
-                  className="h-full bg-[#1a1a1a] rounded-full transition-all duration-500 ease-out"
+                  className="h-full bg-black transition-all duration-500 ease-out"
                   style={{ width: `${freeShippingProgress}%` }}
                 />
               </div>
             </>
           ) : (
-            <p className="text-xs text-[#1a1a1a] font-medium flex items-center gap-1.5">
-              <Check className="w-4 h-4" />
-              Parabéns! Você ganhou frete grátis
+            <p className="flex items-center gap-1.5 text-[11px] text-black">
+              <Check className="h-3.5 w-3.5" />
+              parabéns! você ganhou frete grátis
             </p>
           )}
         </div>
@@ -67,160 +72,133 @@ const CartDrawerContent: React.FC = () => {
       {/* Cart Items */}
       <div className="flex-1 overflow-y-auto">
         {cart.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-[#666] px-6">
-            <svg
-              className="h-16 w-16 mb-4 text-[#ccc]"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1}
-                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-              />
-            </svg>
-            <p className="text-base font-medium">Seu carrinho está vazio</p>
-            <p className="mt-1 text-sm text-[#999]">
-              Adicione produtos para continuar
-            </p>
-            <SheetClose asChild>
-              <button className="mt-6 px-8 py-3 bg-[#1a1a1a] text-white text-xs uppercase tracking-[0.15em] font-medium hover:bg-black transition-colors cursor-pointer">
-                Continuar comprando
-              </button>
-            </SheetClose>
+          <div className="grid h-full place-items-center px-5 text-center text-[14px]">
+            seu carrinho está vazio
           </div>
         ) : (
-          <div className="divide-y divide-[#e0e0e0]">
+          <ul>
             {cart.map((item) => (
-              <div key={item.variantId} className="p-6 flex gap-4">
+              <li key={item.variantId} className="flex gap-4 border-b border-nav-border px-5 py-4">
                 {/* Product Image */}
                 <Link
                   href={`/product/${item.handle}`}
                   onClick={() => setCartSheetOpen(false)}
-                  className="flex-shrink-0 w-20 h-24 bg-white relative overflow-hidden border border-[#e0e0e0] cursor-pointer"
+                  className="relative h-[100px] w-[75px] shrink-0 bg-placeholder"
                 >
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    className="object-contain p-2"
-                  />
+                  <Image src={item.image} alt={item.title} fill sizes="75px" className="object-contain p-1" />
                 </Link>
 
                 {/* Product Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <Link
-                        href={`/product/${item.handle}`}
-                        onClick={() => setCartSheetOpen(false)}
-                        className="text-sm font-medium text-[#1a1a1a] uppercase tracking-wide hover:underline cursor-pointer"
-                      >
-                        {item.title}
-                      </Link>
-                      <p className="mt-1 text-sm text-[#666]">
-                        {formatPrice(item.price, item.currencyCode)}
-                      </p>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Link
+                    href={`/product/${item.handle}`}
+                    onClick={() => setCartSheetOpen(false)}
+                    className="font-moderat truncate text-black hover:underline"
+                  >
+                    {item.title}
+                  </Link>
 
-                      {item.variantOptions && item.variantOptions.length > 0 && (
-                        <p className="mt-1 text-xs text-[#999]">
-                          {item.variantOptions.map(opt => opt.value).join(' · ')}
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      onClick={() => removeFromCart(item.variantId)}
-                      className="p-1 text-[#999] hover:text-[#1a1a1a] transition-colors cursor-pointer"
-                      aria-label="Remover item"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
+                  {item.variantOptions && item.variantOptions.length > 0 && (
+                    <span className="mt-0.5 text-grey">
+                      {item.variantOptions.map((opt) => opt.value).join(' · ')}
+                    </span>
+                  )}
 
                   {/* Quantity and Price */}
-                  <div className="mt-3 flex items-center justify-between">
-                    <div className="flex items-center border border-[#e0e0e0]">
+                  <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+                    <div className="flex items-center border border-nav-border">
                       <button
                         onClick={() => updateQuantity(item.variantId, Math.max(0, item.quantity - 1))}
-                        className="w-8 h-8 flex items-center justify-center text-[#666] hover:bg-[#f5f5f5] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center text-grey transition-colors hover:text-black"
                         aria-label="Diminuir quantidade"
                       >
-                        <Minus size={14} />
+                        <Minus size={12} />
                       </button>
-                      <span className="w-8 text-center text-sm text-[#1a1a1a]">
-                        {item.quantity}
-                      </span>
+                      <span className="w-6 text-center text-black">{item.quantity}</span>
                       <button
                         onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
-                        className="w-8 h-8 flex items-center justify-center text-[#666] hover:bg-[#f5f5f5] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center text-grey transition-colors hover:text-black"
                         aria-label="Aumentar quantidade"
                       >
-                        <Plus size={14} />
+                        <Plus size={12} />
                       </button>
                     </div>
 
-                    <span className="text-sm font-medium text-[#1a1a1a]">
+                    <span className="text-black">
                       {formatPrice(item.price * item.quantity, item.currencyCode)}
                     </span>
                   </div>
                 </div>
-              </div>
+
+                {/* Remove */}
+                <button
+                  onClick={() => removeFromCart(item.variantId)}
+                  className="h-fit shrink-0 cursor-pointer text-[11px] text-grey transition-colors hover:text-black"
+                  aria-label="Remover item"
+                >
+                  remover
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
 
       {/* Footer */}
-      {cart.length > 0 && (
-        <div className="border-t border-[#e0e0e0] p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-base font-medium text-[#1a1a1a]">Subtotal</span>
-            <span className="text-lg font-medium text-[#1a1a1a]">
-              {formatPrice(totalPrice)} <span className="text-sm font-normal text-[#666]">BRL</span>
+      {cart.length === 0 ? (
+        <div className="shrink-0 border-t border-nav-border p-4">
+          <SheetClose asChild>
+            <button className="grid h-[50px] w-full cursor-pointer place-items-center border border-black text-[14px] transition-colors hover:bg-black hover:text-white">
+              continuar comprando
+            </button>
+          </SheetClose>
+        </div>
+      ) : (
+        <div className="shrink-0 border-t border-nav-border px-5 py-4">
+          <div className="flex items-center justify-between text-[14px] text-black">
+            <span>subtotal</span>
+            <span>
+              {formatPrice(totalPrice)} <span className="text-[12px] text-grey">BRL</span>
             </span>
           </div>
 
-          <p className="text-xs text-[#666]">
-            Taxas incluídas. <span className="underline cursor-pointer">Frete calculado</span> no checkout.
+          <p className="mt-3 text-grey">
+            taxas incluídas. <span className="cursor-pointer underline">frete calculado</span> no checkout.
           </p>
 
-          <label className="flex items-start gap-3 cursor-pointer">
+          <label className="mt-4 flex cursor-pointer items-start gap-2">
             <input
               type="checkbox"
               checked={agreedToTerms}
               onChange={(e) => setAgreedToTerms(e.target.checked)}
-              className="mt-0.5 w-4 h-4 border-[#ccc] rounded text-[#1a1a1a] accent-[#1a1a1a]"
+              className="mt-0.5 h-3.5 w-3.5 accent-black"
             />
-            <span className="text-xs text-[#666]">
-              Concordo com os{' '}
-              <Link href="/termos" className="underline hover:text-[#1a1a1a]">
+            <span className="text-grey">
+              concordo com os{' '}
+              <Link href="/termos" className="underline hover:text-black">
                 termos de venda
               </Link>{' '}
               conforme os termos de serviço do comerciante.
             </span>
           </label>
 
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <button
               onClick={handleViewCart}
-              className="py-3.5 text-xs uppercase tracking-[0.15em] font-medium border border-[#1a1a1a] text-[#1a1a1a] hover:bg-[#f5f5f5] transition-colors cursor-pointer"
+              className="grid h-[50px] cursor-pointer place-items-center border border-black text-[12px] transition-colors hover:bg-black hover:text-white"
             >
-              Ver carrinho
+              ver carrinho
             </button>
             <button
               onClick={handleCheckout}
               disabled={!agreedToTerms}
-              className={`py-3.5 text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer ${
+              className={`grid h-[50px] place-items-center text-[12px] transition-colors ${
                 agreedToTerms
-                  ? 'bg-[#1a1a1a] text-white hover:bg-black'
-                  : 'bg-[#e0e0e0] text-[#999] cursor-not-allowed'
+                  ? 'cursor-pointer bg-black text-white hover:opacity-80'
+                  : 'cursor-not-allowed bg-nav-border text-grey'
               }`}
             >
-              Finalizar compra
+              finalizar compra
             </button>
           </div>
         </div>

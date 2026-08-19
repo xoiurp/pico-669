@@ -29,12 +29,12 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({
   };
 
   return (
-    <div className="w-full border-t border-[#e0e0e0]">
+    <div className="w-full border-t border-nav-border">
       <div className="px-4 sm:px-6 lg:px-8 py-12">
         <div>
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-lg sm:text-xl font-semibold text-[#1a1a1a] uppercase tracking-wider">
+            <h2 className="font-moderat lowercase text-[14px] text-black">
               {title}
             </h2>
 
@@ -43,13 +43,13 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({
               <div className="hidden md:flex items-center gap-2">
                 <button
                   onClick={() => scroll("left")}
-                  className="w-11 h-11 flex items-center justify-center border border-[#e0e0e0] hover:bg-[#1a1a1a] hover:text-white hover:border-[#1a1a1a] transition-colors text-[#1a1a1a]"
+                  className="w-11 h-11 flex items-center justify-center border border-nav-border text-black hover:bg-black hover:text-white hover:border-black transition-colors"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => scroll("right")}
-                  className="w-11 h-11 flex items-center justify-center border border-[#e0e0e0] hover:bg-[#1a1a1a] hover:text-white hover:border-[#1a1a1a] transition-colors text-[#1a1a1a]"
+                  className="w-11 h-11 flex items-center justify-center border border-nav-border text-black hover:bg-black hover:text-white hover:border-black transition-colors"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -60,7 +60,7 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({
           {/* Products carousel */}
           <div
             ref={scrollRef}
-            className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2"
+            className="flex gap-card-gap overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2"
           >
             {products.map((product) => {
               const firstVariant = product.variants?.edges[0]?.node;
@@ -100,7 +100,10 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({
                         ? Array.from(colorSet)
                         : undefined
                     }
-                    variants={product.variants?.edges.map((e) => e.node)}
+                    variants={product.variants?.edges.map((e) => ({
+                      ...e.node,
+                      compareAtPrice: e.node.compareAtPrice ?? undefined,
+                    }))}
                     options={product.options}
                   />
                 </div>

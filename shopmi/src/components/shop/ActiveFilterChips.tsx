@@ -66,11 +66,12 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {activePriceRange && activePriceRange !== "any" && (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#f5f5f5] text-xs text-[#1a1a1a] border border-[#e0e0e0]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-placeholder text-[12px] lowercase text-black border border-nav-border">
           {PRICE_RANGE_LABELS[activePriceRange] || activePriceRange}
           <button
             onClick={() => removeFilter("priceRange")}
-            className="text-[#999] hover:text-[#1a1a1a] transition-colors"
+            className="text-grey hover:text-black transition-colors"
+            aria-label="remover filtro de preço"
           >
             <X size={12} />
           </button>
@@ -79,12 +80,13 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
       {activeTags.map((tag) => (
         <span
           key={tag}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#f5f5f5] text-xs text-[#1a1a1a] border border-[#e0e0e0]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-placeholder text-[12px] lowercase text-black border border-nav-border"
         >
           {tag}
           <button
             onClick={() => removeFilter("tag", tag)}
-            className="text-[#999] hover:text-[#1a1a1a] transition-colors"
+            className="text-grey hover:text-black transition-colors"
+            aria-label={`remover ${tag}`}
           >
             <X size={12} />
           </button>
@@ -92,9 +94,9 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
       ))}
       <button
         onClick={clearAll}
-        className="text-xs text-[#666] hover:text-[#1a1a1a] underline transition-colors ml-1"
+        className="text-[12px] lowercase text-grey hover:text-black underline transition-colors ml-1"
       >
-        Limpar tudo
+        limpar tudo
       </button>
     </div>
   );

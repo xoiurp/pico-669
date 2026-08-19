@@ -301,86 +301,83 @@ function SearchPageContent() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative w-full bg-[#f5f5f5] pt-[120px] md:pt-[140px] pb-12 md:pb-16">
-        <div className="text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section className="w-full bg-white pt-[100px] md:pt-[120px]">
+        <div className="mx-auto max-w-2xl px-4 pb-10 pt-8 text-center sm:px-6 md:pb-12 md:pt-12 lg:px-8">
           {/* Breadcrumb */}
-          <nav className="mb-6">
-            <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-[#666]">
+          <nav className="mb-4">
+            <ol className="flex items-center justify-center gap-1.5 text-[11px] lowercase tracking-wide text-grey">
               <li>
-                <Link
-                  href="/"
-                  className="hover:text-[#1a1a1a] transition-colors uppercase"
-                >
-                  Home
+                <Link href="/" className="transition-colors hover:text-black">
+                  home
                 </Link>
               </li>
-              <li className="text-[#ccc]">/</li>
-              <li className="text-[#1a1a1a] font-medium uppercase">Busca</li>
+              <li className="text-nav-border">/</li>
+              <li className="text-black">busca</li>
             </ol>
           </nav>
 
           {/* Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#1a1a1a] tracking-wide mb-6">
-            Busca
+          <h1 className="font-moderat lowercase text-2xl font-light tracking-tight text-black sm:text-3xl md:text-4xl">
+            busca
           </h1>
 
           {/* Subtitle */}
-          <p className="text-sm sm:text-base text-[#666] max-w-2xl mx-auto leading-relaxed font-light mb-8">
-            Encontre o que você procura em nosso catálogo de produtos.
+          <p className="mx-auto mt-3 max-w-xl text-[12px] leading-relaxed text-grey">
+            encontre o que você procura em nosso catálogo de produtos.
           </p>
 
           {/* Search Bar */}
           <form
             onSubmit={handleSubmit}
-            className="max-w-xl mx-auto flex items-center border border-[#d0d0d0] bg-white rounded-sm overflow-hidden"
+            className="mx-auto mt-8 flex max-w-xl items-center border border-nav-border bg-white transition-colors focus-within:border-black"
           >
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por nome, categoria, coleção..."
-              className="flex-1 py-3.5 px-5 text-sm text-[#1a1a1a] placeholder-[#999] bg-transparent focus:outline-none"
+              placeholder="buscar por nome, categoria, coleção..."
+              className="h-12 flex-1 bg-transparent px-4 text-[13px] text-black outline-none placeholder:text-grey"
             />
             <button
               type="submit"
-              className="px-5 py-3.5 text-[#1a1a1a] hover:text-[#666] transition-colors"
-              aria-label="Buscar"
+              className="flex h-12 w-12 items-center justify-center text-black transition-colors hover:text-grey"
+              aria-label="buscar"
             >
-              <SearchIcon className="w-5 h-5" />
+              <SearchIcon className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </form>
         </div>
       </section>
 
       {/* Results Content */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         {/* Loading */}
         {loading && (
-          <div className="text-center py-16">
-            <div className="inline-block w-8 h-8 border-2 border-[#1a1a1a] border-t-transparent rounded-full animate-spin" />
-            <p className="mt-4 text-sm text-[#666]">Buscando produtos...</p>
+          <div className="py-16 text-center">
+            <div className="inline-block h-6 w-6 animate-spin rounded-full border border-black border-t-transparent" />
+            <p className="mt-4 text-[12px] lowercase text-grey">buscando produtos...</p>
           </div>
         )}
 
         {/* Results header */}
         {!loading && query && (
-          <div className="mb-10">
-            <p className="text-sm text-[#666] tracking-wide">
+          <div className="mb-8">
+            <p className="text-[12px] lowercase text-grey">
               {products.length > 0
                 ? `${products.length} resultado${products.length !== 1 ? "s" : ""} para`
-                : "Nenhum resultado para"}{" "}
-              <span className="text-[#1a1a1a] font-medium">
+                : "nenhum resultado para"}{" "}
+              <span className="text-black">
                 &ldquo;{query}&rdquo;
               </span>
             </p>
 
             {/* "Você quis dizer?" suggestion */}
             {suggestion && (
-              <p className="mt-2 text-sm text-[#666]">
-                Você quis dizer{" "}
+              <p className="mt-2 text-[12px] lowercase text-grey">
+                você quis dizer{" "}
                 <Link
                   href={`/search?q=${encodeURIComponent(suggestion)}`}
-                  className="text-[#1a1a1a] font-medium underline underline-offset-4 decoration-[#ccc] hover:decoration-[#1a1a1a] transition-colors"
+                  className="text-black underline decoration-nav-border underline-offset-4 transition-colors hover:decoration-black"
                 >
                   {suggestion}
                 </Link>
@@ -392,19 +389,19 @@ function SearchPageContent() {
 
         {/* Matching Collections */}
         {!loading && matchingCollections.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-xs uppercase tracking-[0.15em] font-medium text-[#999] mb-4">
-              Coleções encontradas
+          <div className="mb-10">
+            <h2 className="mb-3 text-[11px] lowercase tracking-wide text-grey">
+              coleções encontradas
             </h2>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2">
               {matchingCollections.map((collection) => (
                 <Link
                   key={collection.id}
                   href={`/shop/${collection.handle}`}
-                  className="group flex items-center gap-2 px-5 py-3 border border-[#e0e0e0] rounded-sm text-sm text-[#1a1a1a] hover:border-[#1a1a1a] transition-colors"
+                  className="group flex items-center gap-2 border border-nav-border bg-white px-4 py-2.5 text-[12px] lowercase text-black transition-colors hover:border-black"
                 >
                   {collection.title}
-                  <ArrowRight className="w-3.5 h-3.5 text-[#999] group-hover:text-[#1a1a1a] transition-colors" />
+                  <ArrowRight className="h-3 w-3 text-grey transition-colors" />
                 </Link>
               ))}
             </div>
@@ -413,7 +410,7 @@ function SearchPageContent() {
 
         {/* Product Grid */}
         {!loading && products.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 gap-card-gap sm:grid-cols-3 lg:grid-cols-4">
             {products.map((product) => {
               const colors = extractColors(product);
               const availableForSale =
@@ -426,7 +423,7 @@ function SearchPageContent() {
                   id: edge.node.id,
                   title: edge.node.title,
                   price: edge.node.price,
-                  compareAtPrice: edge.node.compareAtPrice,
+                  compareAtPrice: edge.node.compareAtPrice ?? undefined,
                   availableForSale: edge.node.availableForSale ?? true,
                   quantityAvailable: edge.node.quantityAvailable ?? 99,
                   selectedOptions: edge.node.selectedOptions || [],
@@ -480,25 +477,25 @@ function SearchPageContent() {
           query &&
           products.length === 0 &&
           matchingCollections.length === 0 && (
-            <div className="text-center py-16">
-              <div className="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-full bg-[#f5f5f5]">
-                <SearchIcon className="w-7 h-7 text-[#999]" />
+            <div className="py-16 text-center">
+              <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center bg-placeholder">
+                <SearchIcon className="h-6 w-6 text-grey" strokeWidth={1.25} />
               </div>
-              <h3 className="text-xl sm:text-2xl font-light text-[#1a1a1a] mb-3">
-                Nenhum produto encontrado
+              <h3 className="mb-3 font-moderat lowercase text-xl font-light text-black sm:text-2xl">
+                nenhum produto encontrado
               </h3>
-              <p className="text-sm text-[#666] mb-4 max-w-md mx-auto">
-                Tente usar termos mais gerais ou verifique a ortografia da sua
+              <p className="mx-auto mb-4 max-w-md text-[12px] text-grey">
+                tente usar termos mais gerais ou verifique a ortografia da sua
                 busca.
               </p>
 
               {/* Suggestion in empty state too */}
               {suggestion && (
-                <p className="text-sm text-[#666] mb-8">
-                  Você quis dizer{" "}
+                <p className="mb-8 text-[12px] lowercase text-grey">
+                  você quis dizer{" "}
                   <Link
                     href={`/search?q=${encodeURIComponent(suggestion)}`}
-                    className="text-[#1a1a1a] font-medium underline underline-offset-4 decoration-[#ccc] hover:decoration-[#1a1a1a] transition-colors"
+                    className="text-black underline decoration-nav-border underline-offset-4 transition-colors hover:decoration-black"
                   >
                     {suggestion}
                   </Link>
@@ -508,24 +505,24 @@ function SearchPageContent() {
 
               <Link
                 href="/shop"
-                className="inline-block bg-[#1a1a1a] text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
+                className="inline-block border border-black bg-black px-10 py-3.5 text-[12px] lowercase text-white transition-colors hover:bg-white hover:text-black"
               >
-                Ver todos os produtos
+                ver todos os produtos
               </Link>
             </div>
           )}
 
         {/* Empty state - no query */}
         {!loading && !query && (
-          <div className="text-center py-16">
-            <div className="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-full bg-[#f5f5f5]">
-              <SearchIcon className="w-7 h-7 text-[#999]" />
+          <div className="py-16 text-center">
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center bg-placeholder">
+              <SearchIcon className="h-6 w-6 text-grey" strokeWidth={1.25} />
             </div>
-            <h3 className="text-xl sm:text-2xl font-light text-[#1a1a1a] mb-3">
-              Digite algo para buscar
+            <h3 className="mb-3 font-moderat lowercase text-xl font-light text-black sm:text-2xl">
+              digite algo para buscar
             </h3>
-            <p className="text-sm text-[#666] max-w-md mx-auto">
-              Use a barra de busca acima para encontrar produtos por nome,
+            <p className="mx-auto max-w-md text-[12px] text-grey">
+              use a barra de busca acima para encontrar produtos por nome,
               categoria, tag ou coleção.
             </p>
           </div>
@@ -539,10 +536,10 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-white">
           <div className="text-center">
-            <div className="inline-block w-8 h-8 border-2 border-[#1a1a1a] border-t-transparent rounded-full animate-spin" />
-            <p className="mt-4 text-sm text-[#666]">Carregando busca...</p>
+            <div className="inline-block h-6 w-6 animate-spin rounded-full border border-black border-t-transparent" />
+            <p className="mt-4 text-[12px] lowercase text-grey">carregando busca...</p>
           </div>
         </div>
       }

@@ -104,17 +104,17 @@ export default function ShippingCalculator() {
   }
 
   return (
-    <div className="border border-[#e0e0e0] p-4">
-      <p className="font-medium mb-2">Calcular frete e prazo</p>
-      <div className="flex items-center gap-2 mb-3">
+    <div className="text-[12px]">
+      <p className="mb-2 lowercase text-black">calcular frete e prazo</p>
+      <div className="flex items-stretch">
         <IMaskInput
           mask="00000-000"
           unmask={true} // Retorna o valor sem a máscara no onAccept
           value={cep} // O estado 'cep' agora armazena o valor não mascarado
           onAccept={handleAccept} // Usa onAccept para atualizar o estado
           disabled={isLoading}
-          className="flex h-10 w-full rounded-none border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-grow"
-          placeholder="Digite seu CEP"
+          className="h-11 flex-1 border border-nav-border bg-white px-3 text-[13px] text-black outline-none transition-colors placeholder:text-grey focus:border-black disabled:cursor-not-allowed disabled:opacity-50"
+          placeholder="digite seu cep"
           // Adiciona type="tel" para melhor experiência mobile
           type="tel"
           inputMode="numeric"
@@ -122,35 +122,34 @@ export default function ShippingCalculator() {
         <Button
           onClick={calculateShipping}
           disabled={isLoading || !cep || cep.length !== 8} // Valida se tem 8 dígitos
-          size="sm" // Botão um pouco menor
-          className="rounded-none"
+          className="h-11 shrink-0 rounded-none border border-black bg-black px-6 text-[12px] lowercase text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Calcular'}
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'calcular'}
         </Button>
       </div>
 
-      {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
+      {error && <p className="mt-2 text-[12px] text-red-600">{error}</p>}
 
       {shippingOptions.length > 0 && (
-        <div className="mt-4 space-y-2">
-          <p className="text-sm font-medium">Opções de entrega:</p>
-          <ul className="text-sm text-[#666] space-y-3">
+        <div className="mt-4">
+          <p className="mb-2 lowercase text-grey">opções de entrega</p>
+          <ul className="border-t border-nav-border">
             {shippingOptions.map((option) => (
-              <li key={option.id} className="flex items-start">
-                <div className="flex items-center h-5">
+              <li key={option.id} className="flex items-start gap-3 border-b border-nav-border py-3">
+                <div className="flex h-5 items-center">
                   <input
                     id={`shipping-option-${option.id}`}
                     name="shipping-option"
                     type="radio"
-                    className="h-4 w-4 text-[#1a1a1a] border-[#e0e0e0] focus:ring-[#1a1a1a] accent-[#1a1a1a]"
+                    className="h-3.5 w-3.5 border-nav-border accent-black"
                     checked={selectedShipping?.id === option.id}
                     onChange={() => handleSelectOption(option)}
                   />
                 </div>
-                <div className="ml-3 flex justify-between w-full">
-                  <label htmlFor={`shipping-option-${option.id}`} className="font-medium text-[#1a1a1a] cursor-pointer flex items-center">
+                <label htmlFor={`shipping-option-${option.id}`} className="flex w-full cursor-pointer items-center justify-between gap-3">
+                  <span className="flex items-center text-black">
                     {option.company?.picture && (
-                      <div className="relative h-4 w-auto mr-2" style={{ maxWidth: '60px' }}>
+                      <div className="relative mr-2 h-4 w-auto" style={{ maxWidth: '60px' }}>
                         <Image
                           src={option.company.picture}
                           alt={option.company.name || 'Logo da transportadora'}
@@ -160,13 +159,13 @@ export default function ShippingCalculator() {
                         />
                       </div>
                     )}
-                    <span>{option.name}</span>
-                  </label>
-                  <div className="text-right">
-                    <div className="font-medium">{formatPrice(option.price)}</div>
-                    <div className="text-xs text-[#999]">{formatDeliveryTime(option)}</div>
+                    <span className="lowercase">{option.name}</span>
+                  </span>
+                  <div className="shrink-0 text-right">
+                    <div className="text-black">{formatPrice(option.price)}</div>
+                    <div className="text-[11px] lowercase text-grey">{formatDeliveryTime(option)}</div>
                   </div>
-                </div>
+                </label>
               </li>
             ))}
           </ul>

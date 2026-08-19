@@ -2,11 +2,10 @@
 
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { Product } from "@/lib/shopify";
-import { Minus, Plus, Check, ShieldCheck, Truck, RefreshCw, Store, Ruler } from "lucide-react";
-import Link from "next/link";
+import { Minus, Plus, Ruler } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -77,6 +76,8 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const [quantity, setQuantity] = useState(1);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  // UI-only: qual acordeão está aberto (não afeta lógica de compra)
+  const [openPanel, setOpenPanel] = useState<string | null>(null);
 
   // Get available sizes from variants
   const availableSizes = useMemo(() => {
@@ -366,82 +367,79 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const shortDescription = product.description?.substring(0, 180) + "...";
   const hasLongDescription = (product.description?.length || 0) > 180;
 
+  // Conteúdo visual dos acordeões (about:blank). Textos em pt-BR.
+  const panels = [
+    { key: "detalhes", body: "informações de composição e cuidados no rótulo do produto." },
+    { key: "tamanho & caimento", body: "veste no tamanho. em caso de dúvida entre dois tamanhos, escolha o maior." },
+    { key: "entrega", body: "frete grátis a partir de r$499. pagamento online seguro. trocas e devoluções em até 7 dias. retirada disponível na loja." },
+  ];
+
   return (
-    <div className="flex flex-col h-full lg:py-8">
-      {/* Stock Badge */}
+    <div className="flex flex-col gap-5">
+      {/* Stock Badge (about:blank: lowercase, thin, sem fundo) */}
       {isLowStock && (
-        <Badge className="w-fit mb-4 bg-[#1a1a1a] hover:bg-[#1a1a1a] text-white text-[10px] sm:text-xs tracking-wider uppercase font-semibold px-3 py-1.5 rounded-none">
-          ÚLTIMAS UNIDADES
-        </Badge>
+        <span className="w-fit text-[11px] lowercase tracking-wide text-grey">
+          últimas unidades
+        </span>
       )}
 
-      {/* Product Title */}
-      <h1 className="text-2xl md:text-3xl font-semibold text-[#1a1a1a] mb-3 tracking-tight leading-tight">
-        {product.title}
-      </h1>
-
-      {/* Price */}
-      <div className="flex items-baseline gap-3 mb-5">
-        <span className="text-xl md:text-2xl font-semibold text-[#1a1a1a]">{currentPrice}</span>
-        {compareAtPrice && (
-          <span className="text-[#999] line-through text-base">{compareAtPrice}</span>
-        )}
-        <span className="text-[10px] sm:text-xs text-[#666] uppercase tracking-wider ml-1">Impostos inclusos</span>
+      {/* Title + Price (about:blank: font-moderat, baseline row) */}
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="font-moderat lowercase text-[16px] leading-snug text-black">
+          {product.title}
+        </h1>
+        <div className="flex shrink-0 items-baseline gap-2">
+          {compareAtPrice && (
+            <span className="text-[13px] text-grey line-through">{compareAtPrice}</span>
+          )}
+          <span className="text-[16px] text-black">{currentPrice}</span>
+        </div>
       </div>
 
-      {/* Installment Info */}
-      <div className="border border-[#e0e0e0] p-4 mb-6">
-        <p className="text-sm text-[#1a1a1a] font-medium">
-          {formatPrice(pixPrice)}
-          <span className="text-xs text-[#666] font-normal ml-1">com 5% de desconto no PIX</span>
-        </p>
-        <p className="text-sm text-[#666] mt-1">
-          Ou {currentPrice} em até {installment.count}x de{" "}
-          <span className="font-medium text-[#1a1a1a]">{formatPrice(installment.value)}</span>{" "}
-          sem juros
-        </p>
+      {/* Price details (about:blank: tipografia fina) */}
+      <div className="-mt-2 flex flex-col gap-1 text-[12px] text-grey">
+        <span className="lowercase">impostos inclusos</span>
+        <span>
+          {formatPrice(pixPrice)}{" "}
+          <span className="lowercase text-black">com 5% de desconto no pix</span>
+        </span>
+        <span className="lowercase">
+          ou {currentPrice} em até {installment.count}x de{" "}
+          <span className="text-black">{formatPrice(installment.value)}</span> sem juros
+        </span>
       </div>
 
       {/* Description */}
-      <div className="mb-6">
-        <p className="text-sm text-[#666] leading-relaxed">
-          {showFullDescription ? product.description : shortDescription}
-        </p>
+      <div className="text-[13px] leading-relaxed text-black">
+        <p>{showFullDescription ? product.description : shortDescription}</p>
         {hasLongDescription && (
           <button
             onClick={() => setShowFullDescription(!showFullDescription)}
-            className="text-[11px] sm:text-xs text-[#1a1a1a] uppercase tracking-wider mt-3 hover:underline underline-offset-4 font-medium"
+            className="mt-2 text-[12px] lowercase text-grey underline underline-offset-4 hover:text-black"
           >
-            {showFullDescription ? "Ver menos -" : "Ler mais +"}
+            {showFullDescription ? "ver menos −" : "ler mais +"}
           </button>
         )}
       </div>
 
-      {/* Size Selector */}
+      {/* Size Selector (about:blank: cantos retos, divide-x) */}
       {availableSizes.length > 0 && (
-        <div className="mb-5">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] sm:text-xs uppercase tracking-wider text-[#666] font-medium">
-                Tamanho
-              </span>
-              {selectedSize && (
-                <span className="text-[10px] sm:text-xs uppercase tracking-wider text-[#1a1a1a] font-semibold">
-                  {selectedSize}
-                </span>
-              )}
-            </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] lowercase text-grey">
+              tamanho{selectedSize ? `: ${selectedSize}` : ""}
+            </span>
             {sizeChartData && (
               <button
                 onClick={() => setSizeChartOpen(true)}
-                className="text-[10px] sm:text-xs uppercase tracking-wider text-[#1a1a1a] underline underline-offset-4 hover:text-[#666] font-medium flex items-center gap-1.5"
+                className="flex items-center gap-1.5 text-[12px] lowercase text-grey hover:text-black"
               >
-                <Ruler className="w-3 h-3" />
-                Guia de tamanhos
+                <Ruler className="h-3 w-3" />
+                guia de tamanhos
               </button>
             )}
           </div>
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex divide-x divide-nav-border border border-nav-border">
             {availableSizes.map((size) => {
               const isAvailable = isSizeAvailable(size);
               return (
@@ -449,11 +447,11 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                   key={size}
                   onClick={() => isAvailable && setSelectedSize(size)}
                   disabled={!isAvailable}
-                  className={`min-w-[40px] h-10 px-2 text-[11px] sm:text-xs font-medium border-2 transition-all ${
-                    selectedSize === size
-                      ? "border-[#1a1a1a] bg-white text-[#1a1a1a]"
-                      : "border-[#e0e0e0] text-[#666] hover:border-[#999]"
-                  } ${!isAvailable ? "opacity-40 cursor-not-allowed border-[#e0e0e0]" : "cursor-pointer"}`}
+                  className={cn(
+                    "h-12 min-w-[44px] flex-1 text-[12px] transition-colors",
+                    selectedSize === size ? "bg-black text-white" : "hover:bg-placeholder",
+                    !isAvailable && "cursor-not-allowed text-grey line-through",
+                  )}
                 >
                   {size}
                 </button>
@@ -463,18 +461,13 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         </div>
       )}
 
-      {/* Color Selector */}
+      {/* Color Selector (about:blank: swatches retos) */}
       {uniqueColors.length > 0 && (
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-[10px] sm:text-xs uppercase tracking-wider text-[#666] font-medium">
-              Cor
-            </span>
-            <span className="text-[10px] sm:text-xs uppercase tracking-wider text-[#1a1a1a] font-semibold">
-              {selectedColor}
-            </span>
-          </div>
-          <div className="flex gap-2">
+        <div className="flex flex-col gap-2">
+          <span className="text-[12px] lowercase text-grey">
+            cor{selectedColor ? `: ${selectedColor}` : ""}
+          </span>
+          <div className="flex flex-wrap gap-2">
             {uniqueColors.map((color) => {
               const isAvailable = isColorAvailable(color.name);
               const colorImg = getColorImage(color.name);
@@ -507,22 +500,24 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                     }
                   }}
                   disabled={!isAvailable}
-                  className={`relative w-12 h-12 border-2 transition-all overflow-hidden ${
+                  className={cn(
+                    "relative h-12 w-12 overflow-hidden border transition-colors",
                     selectedColor === color.name
-                      ? "border-[#1a1a1a] ring-1 ring-[#1a1a1a]"
-                      : "border-[#e0e0e0] hover:border-[#999]"
-                  } ${!isAvailable ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
+                      ? "border-black ring-1 ring-black"
+                      : "border-nav-border hover:border-black",
+                    !isAvailable && "cursor-not-allowed opacity-40",
+                  )}
                   title={color.name}
                 >
                   {colorImg ? (
                     <img
                       src={colorImg}
                       alt={color.name}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <div
-                      className="w-full h-full"
+                      className="h-full w-full"
                       style={{ backgroundColor: color.hex }}
                     />
                   )}
@@ -533,115 +528,74 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         </div>
       )}
 
-      {/* Quantity and Add to Cart - Full Width */}
-      <div className="flex gap-3 mb-3">
+      {/* Quantity + Add to Cart (about:blank: cantos retos) */}
+      <div className="flex gap-2">
         {/* Quantity Selector */}
-        <div className="flex items-center border border-[#e0e0e0] h-12">
+        <div className="flex h-[58px] items-center border border-nav-border">
           <button
             onClick={() => handleQuantityChange(-1)}
             disabled={quantity <= 1}
-            className="w-12 h-full flex items-center justify-center text-[#666] hover:bg-[#f5f5f5] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex h-full w-11 items-center justify-center text-grey transition-colors hover:bg-placeholder disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Minus className="w-4 h-4" />
+            <Minus className="h-4 w-4" />
           </button>
-          <span className="w-12 text-center text-sm font-medium">{quantity}</span>
+          <span className="w-10 text-center text-[13px]">{quantity}</span>
           <button
             onClick={() => handleQuantityChange(1)}
             disabled={quantity >= (stockQuantity || 99)}
-            className="w-12 h-full flex items-center justify-center text-[#666] hover:bg-[#f5f5f5] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex h-full w-11 items-center justify-center text-grey transition-colors hover:bg-placeholder disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Add to Cart Button - Full Width */}
+        {/* Add to Cart Button (about:blank: preto) */}
         <Button
           onClick={handleAddToCart}
           disabled={!canAddToCart}
-          className="flex-1 h-12 bg-[#1a1a1a] hover:bg-black text-white text-xs uppercase tracking-widest font-medium rounded-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-[58px] flex-1 rounded-none border border-black bg-black text-[14px] lowercase text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {canAddToCart ? "Adicionar ao carrinho" : "Selecione as opções"}
+          {canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}
         </Button>
       </div>
 
-      {/* Buy It Now Button - Full Width */}
+      {/* Buy It Now Button (about:blank: contorno) */}
       <Button
         onClick={handleBuyNow}
         disabled={!canAddToCart || buyNowLoading}
         variant="outline"
-        className="w-full h-12 border-2 border-[#1a1a1a] text-[#1a1a1a] hover:bg-[#1a1a1a] hover:text-white text-xs uppercase tracking-widest font-medium rounded-none transition-all mb-6 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {buyNowLoading ? "Redirecionando..." : "Comprar agora"}
+        {buyNowLoading ? "redirecionando..." : "comprar agora"}
       </Button>
-
-      {/* Shipping Calculator */}
-      <div className="mb-6">
-        <ShippingCalculator />
-      </div>
 
       {/* Stock Alert */}
       {stockQuantity <= 0 && selectedVariant && (
-        <div className="flex items-center gap-2 text-red-600 text-sm mb-4">
-          <span>Esgotado</span>
-        </div>
+        <div className="text-[12px] lowercase text-red-600">esgotado</div>
       )}
 
-      {/* Trust Badges */}
-      <div className="space-y-3 mb-6">
-        <div className="flex items-center gap-3 text-sm text-[#666]">
-          <Check className="w-4 h-4 text-[#1a1a1a]" />
-          <span>Frete grátis a partir de R$499</span>
-        </div>
-        <div className="flex items-center gap-3 text-sm text-[#666]">
-          <Check className="w-4 h-4 text-[#1a1a1a]" />
-          <span>Pagamento online seguro</span>
-        </div>
-      </div>
+      {/* Shipping Calculator (mantido montado e funcional) */}
+      <ShippingCalculator />
 
-      {/* Pickup Info */}
-      <div className="border-t border-[#e0e0e0] pt-5 mb-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-[#1a1a1a] font-medium">
-              <Store className="w-4 h-4 flex-shrink-0" />
-              <span>Retirada disponível na loja</span>
-            </div>
-          </div>
-          <Link
-            href="#store-info"
-            className="text-[11px] sm:text-xs uppercase tracking-wider text-[#1a1a1a] underline underline-offset-4 hover:text-[#666] font-medium whitespace-nowrap"
-          >
-            Ver informações da loja
-          </Link>
+      {/* Accordions (about:blank: toggle row com +) */}
+      <div className="border-t border-nav-border pt-4 text-[12px]">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          {panels.map((p) => (
+            <button
+              key={p.key}
+              onClick={() => setOpenPanel(openPanel === p.key ? null : p.key)}
+              className="flex items-center gap-1.5 lowercase transition-opacity hover:opacity-60"
+            >
+              <span className={cn("text-grey transition-transform", openPanel === p.key && "rotate-45")}>+</span>
+              {p.key}
+            </button>
+          ))}
         </div>
-      </div>
-
-      {/* Benefits Cards - 2x2 Grid Compact */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col items-center justify-center p-2.5 sm:p-3 border border-[#e0e0e0]">
-          <Truck className="w-4 h-4 text-[#1a1a1a] mb-1.5" />
-          <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#1a1a1a] font-medium text-center leading-tight">
-            Envio rápido
-          </span>
-        </div>
-        <div className="flex flex-col items-center justify-center p-2.5 sm:p-3 border border-[#e0e0e0]">
-          <RefreshCw className="w-4 h-4 text-[#1a1a1a] mb-1.5" />
-          <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#1a1a1a] font-medium text-center leading-tight">
-            Trocas grátis
-          </span>
-        </div>
-        <div className="flex flex-col items-center justify-center p-2.5 sm:p-3 border border-[#e0e0e0]">
-          <ShieldCheck className="w-4 h-4 text-[#1a1a1a] mb-1.5" />
-          <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#1a1a1a] font-medium text-center leading-tight">
-            Pagamento seguro
-          </span>
-        </div>
-        <div className="flex flex-col items-center justify-center p-2.5 sm:p-3 border border-[#e0e0e0]">
-          <RefreshCw className="w-4 h-4 text-[#1a1a1a] mb-1.5" />
-          <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#1a1a1a] font-medium text-center leading-tight">
-            Trocas e devoluções
-          </span>
-        </div>
+        {openPanel && (
+          <p className="pt-3 leading-relaxed text-grey">
+            {panels.find((p) => p.key === openPanel)?.body}
+          </p>
+        )}
       </div>
 
       {/* Size Chart Modal */}

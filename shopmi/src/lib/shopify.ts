@@ -522,7 +522,7 @@ export async function getProductByHandle(
         images(first: 5) {
           edges {
             node {
-              transformedSrc(maxWidth: 1200, maxHeight: 1200, preferredContentType: WEBP)
+              transformedSrc(maxWidth: 2048, maxHeight: 2048, preferredContentType: WEBP)
               altText
             }
           }
@@ -1342,7 +1342,7 @@ export async function getRelatedProducts(
         images(first: 2) {
           edges {
             node {
-              transformedSrc(maxWidth: 500, maxHeight: 500, preferredContentType: WEBP)
+              transformedSrc(maxWidth: 800, maxHeight: 800, preferredContentType: WEBP)
               altText
             }
           }

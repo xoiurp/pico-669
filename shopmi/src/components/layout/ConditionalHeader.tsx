@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import NewHeader from "./NewHeader";
+import { Header } from "@/components/ab/Header";
 
 export default function ConditionalHeader() {
   const pathname = usePathname();
@@ -11,11 +11,7 @@ export default function ConditionalHeader() {
     return null;
   }
 
-  // Páginas com fundo escuro/hero (header transparente padrão)
-  if (pathname === "/" || pathname === "/shop" || pathname.startsWith("/shop/")) {
-    return <NewHeader />;
-  }
-
-  // Todas as demais páginas usam NewHeader com cores invertidas (fundo claro)
-  return <NewHeader invertColors />;
+  // O Header do about:blank gerencia sozinho a transparência (transparente sobre
+  // o hero na home, sólido nas demais páginas), então não há mais variantes.
+  return <Header />;
 }

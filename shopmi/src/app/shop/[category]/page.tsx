@@ -212,7 +212,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       {/* Main Content */}
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Filters Bar */}
-        <div className="mb-6 pb-6 border-b border-[#e0e0e0] space-y-4">
+        <div className="mb-6 pb-6 border-b border-nav-border space-y-4">
           {/* Row 1: Filter button + Results count + Sort */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             {/* Left: Filter button + count */}
@@ -224,12 +224,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 categoryTags={uniqueTags}
                 totalProducts={initialProducts.length}
               />
-              <div className="text-xs text-[#666]">
-                <span className="text-[#1a1a1a] font-medium">
-                  Exibindo {initialProducts.length}
+              <div className="text-[12px] lowercase text-grey">
+                <span className="text-black">
+                  exibindo {initialProducts.length}
                 </span>
                 <span> de </span>
-                <span className="text-[#1a1a1a] font-medium">
+                <span className="text-black">
                   {totalProducts} produtos
                 </span>
               </div>
@@ -237,8 +237,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
             {/* Right: Sort */}
             <div className="flex items-center gap-3">
-              <span className="hidden sm:block text-xs text-[#666] uppercase tracking-wide">
-                Ordenar por:
+              <span className="hidden sm:block text-[12px] lowercase text-grey">
+                ordenar por
               </span>
               <ShopSortSelect
                 initialSortValue={
@@ -263,11 +263,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             />
           ) : (
             <div className="text-center py-20">
-              <p className="text-[#999] text-base">
-                Nenhum produto encontrado para os filtros selecionados.
+              <p className="text-grey text-sm lowercase">
+                nenhum produto encontrado para os filtros selecionados.
               </p>
-              <p className="text-[#999] text-sm mt-2">
-                Tente ajustar seus filtros ou navegue por todos os produtos.
+              <p className="text-grey text-[12px] lowercase mt-2">
+                tente ajustar seus filtros ou navegue por todos os produtos.
               </p>
             </div>
           )}

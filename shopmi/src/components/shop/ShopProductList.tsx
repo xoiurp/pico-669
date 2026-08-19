@@ -188,8 +188,8 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
           onClick={() => setMobileColumns(1)}
           className={`w-9 h-9 flex items-center justify-center border transition-colors ${
             mobileColumns === 1
-              ? "border-[#1a1a1a] text-[#1a1a1a]"
-              : "border-[#e0e0e0] text-[#999] hover:border-[#999]"
+              ? "border-black text-black"
+              : "border-nav-border text-grey hover:border-black"
           }`}
           aria-label="1 coluna"
         >
@@ -201,8 +201,8 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
           onClick={() => setMobileColumns(2)}
           className={`w-9 h-9 flex items-center justify-center border transition-colors ${
             mobileColumns === 2
-              ? "border-[#1a1a1a] text-[#1a1a1a]"
-              : "border-[#e0e0e0] text-[#999] hover:border-[#999]"
+              ? "border-black text-black"
+              : "border-nav-border text-grey hover:border-black"
           }`}
           aria-label="2 colunas"
         >
@@ -213,8 +213,8 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
         </button>
       </div>
 
-      {/* Grid */}
-      <div className={`grid ${mobileColumns === 1 ? "grid-cols-1" : "grid-cols-2"} sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-4 md:gap-5 lg:gap-6`}>
+      {/* Grid (about:blank: 2-up mobile / 4-up desktop, tight card-gap) */}
+      <div className={`grid ${mobileColumns === 1 ? "grid-cols-1" : "grid-cols-2"} sm:grid-cols-3 lg:grid-cols-4 gap-card-gap`}>
         {products.map((product) => {
           const colors = extractColors(product);
           const availableForSale = product.variants?.edges.some(
@@ -226,7 +226,7 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
             id: edge.node.id,
             title: edge.node.title,
             price: edge.node.price,
-            compareAtPrice: edge.node.compareAtPrice,
+            compareAtPrice: edge.node.compareAtPrice ?? undefined,
             availableForSale: edge.node.availableForSale ?? true, // Default para true se não vier da API
             quantityAvailable: edge.node.quantityAvailable ?? 99, // Default se não vier
             selectedOptions: edge.node.selectedOptions || [],
@@ -284,7 +284,7 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
         >
           {loading && (
             <div className="text-center py-4">
-              <p className="text-sm text-[#999]">Carregando mais produtos...</p>
+              <p className="text-[12px] lowercase text-grey">carregando mais produtos...</p>
             </div>
           )}
         </div>
@@ -295,9 +295,9 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
         <div className="flex justify-center mt-10 mb-4">
           <button
             onClick={loadMoreProducts}
-            className="px-10 py-3.5 border border-[#1a1a1a] text-[#1a1a1a] text-xs uppercase tracking-[0.15em] font-medium hover:bg-[#1a1a1a] hover:text-white transition-colors"
+            className="px-10 py-3.5 border border-black text-black text-[12px] lowercase tracking-wide hover:bg-black hover:text-white transition-colors"
           >
-            Carregar mais produtos
+            carregar mais produtos
           </button>
         </div>
       )}
@@ -305,15 +305,15 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
       {/* Loading ao clicar no botão manual */}
       {loading && !shouldAutoLoad && (
         <div className="text-center py-4">
-          <p className="text-sm text-[#999]">Carregando mais produtos...</p>
+          <p className="text-[12px] lowercase text-grey">carregando mais produtos...</p>
         </div>
       )}
 
       {/* Mensagem quando não há mais produtos */}
       {!hasMoreProducts && products.length > AUTO_LOAD_LIMIT && (
         <div className="text-center mt-10 mb-4">
-          <p className="text-xs text-[#999] uppercase tracking-[0.15em]">
-            Todos os produtos foram carregados
+          <p className="text-[11px] lowercase tracking-wide text-grey">
+            todos os produtos foram carregados
           </p>
         </div>
       )}

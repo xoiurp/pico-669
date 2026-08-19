@@ -11,14 +11,14 @@ import {
 } from "@/components/ui/select";
 
 const sortOptions = [
-  { value: "featured", label: "Em destaque" },
-  { value: "best-selling", label: "Mais vendidos" },
-  { value: "price-asc", label: "Preço: menor para maior" },
-  { value: "price-desc", label: "Preço: maior para menor" },
-  { value: "name-asc", label: "Nome: A-Z" },
-  { value: "name-desc", label: "Nome: Z-A" },
-  { value: "created-desc", label: "Novidades" },
-  { value: "created-asc", label: "Mais antigos" },
+  { value: "featured", label: "em destaque" },
+  { value: "best-selling", label: "mais vendidos" },
+  { value: "price-asc", label: "preço: menor para maior" },
+  { value: "price-desc", label: "preço: maior para menor" },
+  { value: "name-asc", label: "nome: a-z" },
+  { value: "name-desc", label: "nome: z-a" },
+  { value: "created-desc", label: "novidades" },
+  { value: "created-asc", label: "mais antigos" },
 ];
 
 interface ShopSortSelectProps {
@@ -52,15 +52,15 @@ const ShopSortSelect: React.FC<ShopSortSelectProps> = ({ initialSortValue }) => 
 
   return (
     <Select value={currentSort} onValueChange={handleSortChange}>
-      <SelectTrigger className="w-full md:w-[180px] h-10 text-xs border-[#e0e0e0] rounded-none bg-white hover:border-[#999] transition-colors focus:ring-0 focus:ring-offset-0">
-        <SelectValue placeholder="Ordenar por" />
+      <SelectTrigger className="w-full md:w-[200px] h-9 text-[12px] lowercase text-black border border-nav-border rounded-none bg-white hover:border-black transition-colors focus:ring-0 focus:ring-offset-0">
+        <SelectValue placeholder="ordenar por" />
       </SelectTrigger>
-      <SelectContent className="rounded-none border-[#e0e0e0]">
+      <SelectContent className="rounded-none border-nav-border">
         {sortOptions.map((option) => (
           <SelectItem
             key={option.value}
             value={option.value}
-            className="text-xs cursor-pointer focus:bg-[#f5f5f5] focus:text-[#1a1a1a]"
+            className="text-[12px] lowercase cursor-pointer focus:bg-placeholder focus:text-black"
           >
             {option.label}
           </SelectItem>
