@@ -15,6 +15,8 @@ import ShopHero from "../../../components/shop/ShopHero";
 import ShopSortSelect from "../../../components/shop/ShopSortSelect";
 import ShopFilterDrawer from "../../../components/shop/ShopFilterDrawer";
 import ActiveFilterChips from "../../../components/shop/ActiveFilterChips";
+import BrandBar from "../../../components/ab/BrandBar";
+import { brandHandles } from "../../../data/brands";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -208,6 +210,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           { label: categoryData.title.toUpperCase(), href: `/shop/${category}` },
         ]}
       />
+
+      {/* Brand selector bar — only on brand pages (top of the marcas page) */}
+      {brandHandles.has(category) && <BrandBar activeHandle={category} />}
 
       {/* Main Content */}
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
