@@ -29,9 +29,6 @@ const moderat = localFont({
 export const metadata: Metadata = {
   title: "PICO",
   description: "PICO - Sua loja online com os melhores produtos.",
-  icons: {
-    icon: "/favicon.png",
-  },
 };
 
 export default function RootLayout({
