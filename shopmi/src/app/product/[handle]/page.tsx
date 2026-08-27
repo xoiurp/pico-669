@@ -208,7 +208,7 @@ export default async function ProductPage({
   return (
     <>
       {/* Breadcrumb - full width with padding */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-4 pt-[140px] md:pt-[160px]">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-4 pt-[100px] md:pt-[120px]">
         <div className="max-w-[1400px] mx-auto">
           <Breadcrumb>
             <BreadcrumbList className="text-xs">
