@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Bookmark } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface ImageType {
   transformedSrc: string;
@@ -17,6 +17,44 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
   // Filter out empty images
   const validImages = images.filter((img) => img.transformedSrc);
 
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const closeLightbox = useCallback(() => setLightboxIndex(null), []);
+  const showPrev = useCallback(
+    () =>
+      setLightboxIndex((i) =>
+        i === null ? i : (i + validImages.length - 1) % validImages.length
+      ),
+    [validImages.length]
+  );
+  const showNext = useCallback(
+    () =>
+      setLightboxIndex((i) =>
+        i === null ? i : (i + 1) % validImages.length
+      ),
+    [validImages.length]
+  );
+
+  const lightboxOpen = lightboxIndex !== null;
+
+  // Keyboard navigation + body scroll lock while the lightbox is open
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") showPrev();
+      if (e.key === "ArrowRight") showNext();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [lightboxOpen, closeLightbox, showPrev, showNext]);
+
   if (validImages.length === 0) {
     return (
       <div className="relative flex aspect-square w-full items-center justify-center bg-placeholder">
@@ -30,7 +68,8 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
       {validImages.map((image, index) => (
         <div
           key={index}
-          className="relative aspect-square w-full overflow-hidden bg-placeholder"
+          className="relative aspect-square w-full cursor-zoom-in overflow-hidden bg-white"
+          onClick={() => setLightboxIndex(index)}
         >
           <Image
             src={image.transformedSrc}
@@ -45,12 +84,91 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
             <button
               aria-label="adicionar aos favoritos"
               className="absolute right-3 top-3 z-10 text-black/50 transition-colors hover:text-black"
+              onClick={(e) => e.stopPropagation()}
             >
               <Bookmark size={15} strokeWidth={1.25} />
             </button>
           )}
         </div>
       ))}
+
+      {/* Lightbox — full-screen white overlay; closes on click, Esc; navigates by arrows, keyboard, swipe */}
+      {lightboxOpen && validImages[lightboxIndex] && (
+        <div
+          className="fixed inset-0 z-[100] bg-white"
+          role="dialog"
+          aria-modal="true"
+          aria-label="imagem ampliada"
+          onClick={closeLightbox}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+            touchStartX.current = null;
+            if (Math.abs(deltaX) > 50) {
+              if (deltaX > 0) showPrev();
+              else showNext();
+            }
+          }}
+        >
+          <div className="absolute inset-0 p-6 md:p-14">
+            <div className="relative h-full w-full">
+              <Image
+                src={validImages[lightboxIndex].transformedSrc}
+                alt={
+                  validImages[lightboxIndex].altText ||
+                  `Imagem do produto ${lightboxIndex + 1}`
+                }
+                fill
+                quality={90}
+                sizes="100vw"
+                className="object-contain"
+              />
+            </div>
+          </div>
+
+          <button
+            aria-label="fechar"
+            className="absolute right-4 top-4 z-10 p-2 text-black/60 transition-colors hover:text-black"
+            onClick={(e) => {
+              e.stopPropagation();
+              closeLightbox();
+            }}
+          >
+            <X size={20} strokeWidth={1.25} />
+          </button>
+
+          {validImages.length > 1 && (
+            <>
+              <button
+                aria-label="imagem anterior"
+                className="absolute left-2 top-1/2 z-10 -translate-y-1/2 p-2 text-black/60 transition-colors hover:text-black"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showPrev();
+                }}
+              >
+                <ChevronLeft size={24} strokeWidth={1.25} />
+              </button>
+              <button
+                aria-label="próxima imagem"
+                className="absolute right-2 top-1/2 z-10 -translate-y-1/2 p-2 text-black/60 transition-colors hover:text-black"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showNext();
+                }}
+              >
+                <ChevronRight size={24} strokeWidth={1.25} />
+              </button>
+              <span className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 text-[12px] lowercase text-grey">
+                {lightboxIndex + 1} / {validImages.length}
+              </span>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };
