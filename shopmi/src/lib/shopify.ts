@@ -411,7 +411,7 @@ export async function getProducts(
             images(first: 2) {
               edges {
                 node {
-                  transformedSrc(maxWidth: 500, maxHeight: 500, preferredContentType: WEBP)
+                  transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
                   altText
                 }
               }
@@ -791,7 +791,7 @@ export async function getProductsByCollection(
         handle
         description
         image {
-          transformedSrc(maxWidth: 500, maxHeight: 500, preferredContentType: WEBP) # Assumindo um tamanho para imagens de coleção
+          transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP) # Assumindo um tamanho para imagens de coleção
           altText
         }
         products(${productArgsString}) {
@@ -838,7 +838,7 @@ export async function getProductsByCollection(
             images(first: 2) {
                 edges {
                   node {
-                    transformedSrc(maxWidth: 500, maxHeight: 500, preferredContentType: WEBP)
+                    transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
                     altText
                   }
                 }
@@ -1096,7 +1096,7 @@ export async function searchProducts(
             images(first: 5) {
               edges {
                 node {
-                  transformedSrc(maxWidth: 500, maxHeight: 500, preferredContentType: WEBP)
+                  transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
                   altText
                 }
               }
@@ -1342,7 +1342,7 @@ export async function getRelatedProducts(
         images(first: 2) {
           edges {
             node {
-              transformedSrc(maxWidth: 800, maxHeight: 800, preferredContentType: WEBP)
+              transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
               altText
             }
           }

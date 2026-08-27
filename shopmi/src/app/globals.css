@@ -18,7 +18,8 @@
   --color-announcement: var(--announcement);
   --color-nav-border: var(--nav-border);
   /* about:blank brand spacing scale */
-  --spacing-card-gap: 5px;
+  /* minimum breathing room between product cards (was 5px — too tight, prices read as belonging to the neighbor card) */
+  --spacing-card-gap: 12px;
   --spacing-s: 30px;
   --spacing-m: 60px;
   --spacing-l: 120px;

@@ -398,7 +398,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
 
       {/* Price details (about:blank: tipografia fina) */}
       <div className="-mt-2 flex flex-col gap-1 text-[12px] text-grey">
-        <span className="lowercase">impostos inclusos</span>
         <span>
           {formatPrice(pixPrice)}{" "}
           <span className="lowercase text-black">com 5% de desconto no pix</span>

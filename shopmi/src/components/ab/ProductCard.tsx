@@ -189,15 +189,15 @@ export function ProductCard({ product }: { product: Product }) {
         )}
       </div>
 
-      {/* meta */}
+      {/* meta — price stacked under the title (left-aligned) so it reads as one block */}
       <Link href={product.slug} className="block">
-        <div className="flex items-baseline justify-between gap-2 pt-[5px] text-[12px]">
+        <div className="flex flex-col pt-[5px] text-[12px]">
           <span className="truncate font-moderat text-black">{product.name}</span>
-          <span className="flex shrink-0 items-baseline gap-1.5">
+          <span className="mt-0.5 flex items-baseline gap-1.5">
             {product.compareAtPrice && (
               <span className="text-grey line-through">{product.compareAtPrice}</span>
             )}
-            <span>{product.price}</span>
+            <span className="text-black">{product.price}</span>
           </span>
         </div>
         {product.color && (
