@@ -185,6 +185,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Dooki API error', details: dookiJson }, { status: 502 });
     }
 
+    // WORKAROUND: o checkout da Yampi rejeita o cart_token gerado pela Dooki
+    // (integração Shopify no painel Yampi desatualizada) e redireciona para o
+    // /cart vazio. Sem o cart_token, a URL abre o checkout com produto e
+    // quantidade corretos. Remover quando a integração Yampi<->Shopify for
+    // reconectada no painel.
+    const stripCartToken = (value: unknown): unknown => {
+      if (typeof value !== 'string' || !value.includes('cart_token=')) return value;
+      try {
+        const parsed = new URL(value);
+        parsed.searchParams.delete('cart_token');
+        return parsed.toString();
+      } catch {
+        return value;
+      }
+    };
+    const urlKeys = ['url', 'checkout_url', 'checkout_direct_url', 'redirect_url'];
+    for (const key of urlKeys) {
+      if (dookiJson[key]) dookiJson[key] = stripCartToken(dookiJson[key]);
+      if (dookiJson.data?.[key]) dookiJson.data[key] = stripCartToken(dookiJson.data[key]);
+    }
+
     return NextResponse.json(dookiJson, { status: 200 });
   } catch (e: any) {
     return NextResponse.json({ error: 'Unhandled error during Yampi checkout', message: e?.message || String(e) }, { status: 500 });
