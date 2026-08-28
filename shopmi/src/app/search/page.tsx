@@ -157,6 +157,7 @@ function SearchPageContent() {
   );
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState(query);
   const [suggestion, setSuggestion] = useState<string | null>(null);
 
@@ -258,6 +259,29 @@ function SearchPageContent() {
     fetchAll();
   }, [query]);
 
+  // Load the next page of search results (Shopify cursor pagination)
+  const loadMore = async () => {
+    if (loadingMore || !pageInfo?.hasNextPage || !pageInfo.endCursor) return;
+    setLoadingMore(true);
+    try {
+      const results = await searchProducts({
+        queryText: query,
+        first: ITEMS_PER_PAGE,
+        after: pageInfo.endCursor,
+      });
+      const newProducts = results.edges?.map((edge) => edge.node) ?? [];
+      setProducts((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        return [...prev, ...newProducts.filter((p) => !existingIds.has(p.id))];
+      });
+      setPageInfo(results.pageInfo);
+    } catch (error) {
+      console.error("Erro ao carregar mais resultados:", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchTerm.trim()) {
@@ -331,7 +355,7 @@ function SearchPageContent() {
           <div className="mb-8">
             <p className="text-[12px] lowercase text-grey">
               {products.length > 0
-                ? `${products.length} resultado${products.length !== 1 ? "s" : ""} para`
+                ? `${products.length}${pageInfo?.hasNextPage ? "+" : ""} resultado${products.length !== 1 ? "s" : ""} para`
                 : "nenhum resultado para"}{" "}
               <span className="text-black">
                 &ldquo;{query}&rdquo;
@@ -377,14 +401,29 @@ function SearchPageContent() {
 
         {/* Product Grid */}
         {!loading && products.length > 0 && (
-          <div className="grid grid-cols-2 gap-card-gap sm:grid-cols-3 lg:grid-cols-4">
-            {products
-              .map((product) => toCardProduct(product))
-              .filter((card) => card.image)
-              .map((card) => (
-                <ProductCard key={card.id} product={card} />
-              ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 gap-card-gap sm:grid-cols-3 lg:grid-cols-4">
+              {products
+                .map((product) => toCardProduct(product))
+                .filter((card) => card.image)
+                .map((card) => (
+                  <ProductCard key={card.id} product={card} />
+                ))}
+            </div>
+
+            {/* Pagination — Shopify caps each page, so fetch the rest on demand */}
+            {pageInfo?.hasNextPage && (
+              <div className="mt-10 flex justify-center">
+                <button
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  className="px-10 py-3.5 border border-black text-black text-[12px] lowercase tracking-wide hover:bg-black hover:text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loadingMore ? "carregando..." : "carregar mais resultados"}
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         {/* Empty state - with query but no results */}
