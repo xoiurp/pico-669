@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { announcements, nav } from "@/data/home";
+import { announcements, nav, megaMenu } from "@/data/home";
 import { ArrowRight, Close, Logo, Account, Search, Bag, Menu } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
+import { getCollections, Collection } from "@/lib/shopify";
 
 export function Header() {
   const pathname = usePathname();
@@ -16,13 +18,48 @@ export function Header() {
   const [barOpen, setBarOpen] = useState(true);
   const [msg, setMsg] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [featured, setFeatured] = useState<Collection | null>(null);
+  const featuredFetchedRef = useRef(false);
   const { totalItems, setCartSheetOpen, setSearchOpen } = useCart();
 
   // Pages without a hero are always solid; the home page is transparent over the
   // hero and only goes solid once the hero scrolls out from under the bar. When
   // the page has no [data-hero] element (e.g. before the Hero ships), the nav
   // falls back to the solid state so the text stays visible.
-  const solid = !hasHero || !heroPresent || scrolledPastHero;
+  const solid = !hasHero || !heroPresent || scrolledPastHero || megaOpen;
+
+  // Close the mega menu on navigation and on Escape
+  useEffect(() => {
+    setMegaOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMegaOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [megaOpen]);
+
+  // Featured collection image — fetched once, on the first open
+  useEffect(() => {
+    if (!megaOpen || featuredFetchedRef.current) return;
+    featuredFetchedRef.current = true;
+    getCollections()
+      .then((all) => {
+        for (const handle of megaMenu.featuredHandles) {
+          const match = all.find((c) => c.handle === handle && c.image);
+          if (match) {
+            setFeatured(match);
+            return;
+          }
+        }
+      })
+      .catch(() => {
+        // sem imagem em destaque; o painel funciona só com as colunas de links
+      });
+  }, [megaOpen]);
 
   // Track the hero leaving from under the sticky bar (home only) via an
   // IntersectionObserver — reliable regardless of hero height / image load.
@@ -78,6 +115,7 @@ export function Header() {
 
       {/* nav row */}
       <nav
+        onMouseLeave={() => setMegaOpen(false)}
         className={cn(
           "relative h-[60px] transition-[background-color,color,border-color] duration-200",
           solid
@@ -89,7 +127,10 @@ export function Header() {
         <div className="mx-auto hidden h-full max-w-[1196px] grid-cols-3 items-center px-5 text-[14px] lg:grid">
           <ul className="flex items-center gap-6">
             {nav.left.map((l) => (
-              <li key={l.label}>
+              <li
+                key={l.label}
+                onMouseEnter={() => setMegaOpen(l.label === "loja")}
+              >
                 <Link href={l.href} className={cn("relative", linkCls)}>
                   {l.label}
                   {l.tag && <sup className="ml-0.5 text-[9px] align-super">{l.tag}</sup>}
@@ -127,6 +168,54 @@ export function Header() {
             </button>
           </div>
         </div>
+
+        {/* mega menu panel (desktop) — full width, about:blank styling */}
+        {megaOpen && (
+          <div className="absolute inset-x-0 top-full hidden border-b border-nav-border bg-white text-black lg:block">
+            <div className="mx-auto grid max-w-[1196px] grid-cols-5 gap-8 px-5 py-8">
+              {megaMenu.columns.map((col) => (
+                <div key={col.title}>
+                  <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
+                  <ul className="mt-3 flex flex-col gap-2 text-[13px] lowercase">
+                    {col.links.map((link) => (
+                      <li key={link.href + link.label}>
+                        <Link
+                          href={link.href}
+                          onClick={() => setMegaOpen(false)}
+                          className="transition-opacity hover:opacity-60"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              {/* featured collection */}
+              {featured && (
+                <Link
+                  href={`/shop/${featured.handle}`}
+                  onClick={() => setMegaOpen(false)}
+                  className="group block"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-placeholder">
+                    <Image
+                      src={featured.image!.transformedSrc || featured.image!.originalSrc || ""}
+                      alt={featured.image!.altText || featured.title}
+                      fill
+                      sizes="240px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <p className="mt-2 text-[12px] lowercase transition-opacity group-hover:opacity-60">
+                    {featured.title.toLowerCase()}
+                  </p>
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* mobile menu panel */}
         {menuOpen && (

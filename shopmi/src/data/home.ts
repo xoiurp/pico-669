@@ -81,3 +81,53 @@ export const nav = {
     { label: "camisetas", href: "/shop/camisetas", tag: "novo" },
   ],
 };
+
+// Mega menu (desktop): opens on hover over "loja". Only collections that
+// currently hold products are linked here — empty ones 404 the shopper.
+export const megaMenu = {
+  columns: [
+    {
+      title: "destaque",
+      links: [
+        { label: "ver tudo", href: "/shop/produtos" },
+        { label: "sale", href: "/shop/sale" },
+        { label: "óculos de sol", href: "/shop/oculos-de-sol" },
+        { label: "colecionáveis", href: "/shop/colecionaveis" },
+      ],
+    },
+    {
+      title: "vestuário",
+      links: [
+        { label: "camisetas", href: "/shop/camisetas" },
+        { label: "camisas", href: "/shop/camisas" },
+        { label: "moletons", href: "/shop/moletons" },
+        { label: "jaquetas", href: "/shop/jaquetas" },
+        { label: "calças", href: "/shop/calcas" },
+        { label: "shorts", href: "/shop/shorts" },
+      ],
+    },
+    {
+      title: "acessórios",
+      links: [
+        { label: "bonés", href: "/shop/bones" },
+        { label: "cintos", href: "/shop/cintos" },
+        { label: "cuecas", href: "/shop/cuecas" },
+        { label: "bags", href: "/shop/bag" },
+        { label: "ver acessórios", href: "/shop/acessorios" },
+      ],
+    },
+    {
+      title: "marcas",
+      links: [
+        { label: "deus ex machina", href: "/shop/deus-ex-machina" },
+        { label: "singa", href: "/shop/singa" },
+        { label: "aphase", href: "/shop/aphase" },
+        { label: "evoke", href: "/shop/evoke" },
+        { label: "bolovo", href: "/shop/bolovo" },
+        { label: "barra crew", href: "/shop/destaque-barra-crew" },
+      ],
+    },
+  ],
+  // First handle that resolves to a collection with an image is shown.
+  featuredHandles: ["destaque-deus-ex-machina", "camisetas"],
+};
