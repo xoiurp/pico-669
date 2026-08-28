@@ -22,7 +22,7 @@ const ShopHero: React.FC<ShopHeroProps> = ({
   ],
 }) => {
   return (
-    <section className="w-full bg-white pt-[100px] md:pt-[120px]">
+    <section className="w-full bg-white pt-2 md:pt-[120px]">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pt-8 pb-6 md:pt-12 md:pb-8 text-center">
         {/* Breadcrumb (discreet, lowercase) */}
         {breadcrumb && breadcrumb.length > 0 && (

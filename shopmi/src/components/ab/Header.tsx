@@ -20,6 +20,7 @@ export function Header() {
   const [barOpen, setBarOpen] = useState(true);
   const [msg, setMsg] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [featured, setFeatured] = useState<Collection | null>(null);
   const featuredFetchedRef = useRef(false);
@@ -34,10 +35,22 @@ export function Header() {
   // falls back to the solid state so the text stays visible.
   const solid = !hasHero || !heroPresent || scrolledPastHero || openMenu !== null;
 
-  // Close the mega menu on navigation and on Escape
+  // Close the mega menu and the mobile drawer on navigation
   useEffect(() => {
     setOpenMenu(null);
+    setMenuOpen(false);
+    setMobileSection(null);
   }, [pathname]);
+
+  // Body scroll lock while the mobile drawer is open
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
   useEffect(() => {
     if (!openMenu) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -67,16 +80,15 @@ export function Header() {
       });
   }, [openMenu]);
 
-  // "products" menus — one-row grid pulled live from the configured collection,
-  // fetched once per menu; falls back to the store's newest products when the
-  // collection doesn't exist yet (e.g. "new-in").
-  useEffect(() => {
-    if (!openMenu) return;
-    const cfg = megaMenus[openMenu];
+  // "products" menus — grid pulled live from the configured collection, fetched
+  // once per menu (shared by the desktop panel and the mobile drawer); falls
+  // back to the store's newest products when the collection doesn't exist yet
+  // (e.g. "new-in").
+  const ensureMenuProducts = (label: string) => {
+    const cfg = megaMenus[label];
     if (!cfg || cfg.type !== "products") return;
-    if (menuProducts[openMenu] || menuFetchingRef.current.has(openMenu)) return;
-    menuFetchingRef.current.add(openMenu);
-    const label = openMenu;
+    if (menuProducts[label] || menuFetchingRef.current.has(label)) return;
+    menuFetchingRef.current.add(label);
     (async () => {
       try {
         const col = await getProductsByCollection({
@@ -96,7 +108,7 @@ export function Header() {
         setMenuProducts((prev) => ({ ...prev, [label]: [] }));
       }
     })();
-  }, [openMenu, menuProducts]);
+  };
 
   // Track the hero leaving from under the sticky bar (home only) via an
   // IntersectionObserver — reliable regardless of hero height / image load.
@@ -166,7 +178,10 @@ export function Header() {
             {nav.left.map((l) => (
               <li
                 key={l.label}
-                onMouseEnter={() => setOpenMenu(megaMenus[l.label] ? l.label : null)}
+                onMouseEnter={() => {
+                  setOpenMenu(megaMenus[l.label] ? l.label : null);
+                  ensureMenuProducts(l.label);
+                }}
               >
                 <Link href={l.href} className={cn("relative", linkCls)}>
                   {l.label}
@@ -351,16 +366,169 @@ export function Header() {
           </div>
         )}
 
-        {/* mobile menu panel */}
+        {/* mobile drawer — side menu with per-item mega menu sections, minimal versions */}
         {menuOpen && (
-          <div className="absolute inset-x-0 top-full max-h-[70vh] overflow-y-auto border-b border-nav-border bg-white px-4 py-4 text-black lg:hidden">
-            <ul className="flex flex-col gap-3 text-[14px]">
-              {nav.left.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} onClick={() => setMenuOpen(false)}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <div
+              className="absolute inset-0 bg-black/30"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden
+            />
+            <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-[360px] flex-col bg-white text-black">
+              {/* drawer top bar */}
+              <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-nav-border px-4">
+                <Link href="/" aria-label="pico home" onClick={() => setMenuOpen(false)}>
+                  <Logo className="h-4 w-auto" />
+                </Link>
+                <button aria-label="fechar menu" onClick={() => setMenuOpen(false)} className="p-1">
+                  <Close className="h-3 w-3" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto">
+                <ul className="flex flex-col">
+                  {nav.left.map((l) => {
+                    const cfg = megaMenus[l.label];
+                    const sectionOpen = mobileSection === l.label;
+                    if (!cfg) {
+                      return (
+                        <li key={l.label} className="border-b border-nav-border">
+                          <Link
+                            href={l.href}
+                            onClick={() => setMenuOpen(false)}
+                            className="block px-4 py-3.5 text-[14px] lowercase"
+                          >
+                            {l.label}
+                            {l.tag && <sup className="ml-0.5 text-[9px] align-super">{l.tag}</sup>}
+                          </Link>
+                        </li>
+                      );
+                    }
+                    return (
+                      <li key={l.label} className="border-b border-nav-border">
+                        <button
+                          className="flex w-full items-center justify-between px-4 py-3.5 text-[14px] lowercase"
+                          onClick={() => {
+                            setMobileSection(sectionOpen ? null : l.label);
+                            if (!sectionOpen) ensureMenuProducts(l.label);
+                          }}
+                        >
+                          <span>
+                            {l.label}
+                            {l.tag && <sup className="ml-0.5 text-[9px] align-super">{l.tag}</sup>}
+                          </span>
+                          <svg
+                            width="10"
+                            height="10"
+                            viewBox="0 0 10 10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1"
+                            className={cn("transition-transform duration-200", sectionOpen && "rotate-180")}
+                          >
+                            <path d="M1 3.5l4 3 4-3" />
+                          </svg>
+                        </button>
+
+                        {sectionOpen && (
+                          <div className="px-4 pb-5">
+                            {cfg.type === "links" && (
+                              <div className="flex flex-col gap-4">
+                                {cfg.columns.map((col) => (
+                                  <div key={col.title}>
+                                    <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
+                                    <ul className="mt-2 flex flex-col gap-2 text-[13px] lowercase">
+                                      {col.links.map((link) => (
+                                        <li key={link.href + link.label}>
+                                          <Link href={link.href} onClick={() => setMenuOpen(false)}>
+                                            {link.label}
+                                          </Link>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {cfg.type === "products" && (
+                              <div>
+                                {menuProducts[l.label] === undefined ? (
+                                  <div className="flex gap-card-gap overflow-hidden">
+                                    {Array.from({ length: 3 }).map((_, i) => (
+                                      <div key={i} className="w-[110px] shrink-0 animate-pulse">
+                                        <div className="aspect-[3/4] w-full bg-placeholder" />
+                                        <div className="mt-2 h-3 w-2/3 bg-placeholder" />
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : menuProducts[l.label].length === 0 ? (
+                                  <p className="text-[12px] lowercase text-grey">em breve</p>
+                                ) : (
+                                  <div className="flex gap-card-gap overflow-x-auto scrollbar-hide">
+                                    {menuProducts[l.label].map((p) => (
+                                      <Link
+                                        key={p.id}
+                                        href={p.slug}
+                                        onClick={() => setMenuOpen(false)}
+                                        className="w-[110px] shrink-0"
+                                      >
+                                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-placeholder">
+                                          <Image
+                                            src={p.image}
+                                            alt={p.name}
+                                            fill
+                                            sizes="110px"
+                                            className="object-cover"
+                                          />
+                                        </div>
+                                        <div className="flex flex-col pt-[5px] text-[11px]">
+                                          <span className="truncate font-moderat text-black">{p.name}</span>
+                                          <span className="text-black">{p.price}</span>
+                                        </div>
+                                      </Link>
+                                    ))}
+                                  </div>
+                                )}
+                                <Link
+                                  href={cfg.viewAllHref}
+                                  onClick={() => setMenuOpen(false)}
+                                  className="mt-3 flex items-center gap-1.5 text-[12px] lowercase text-grey"
+                                >
+                                  ver tudo <ArrowRight className="h-2 w-3" />
+                                </Link>
+                              </div>
+                            )}
+
+                            {cfg.type === "brands" && (
+                              <ul className="flex flex-col gap-2 text-[13px] lowercase">
+                                {cfg.brands.map((brand) => (
+                                  <li key={brand.href}>
+                                    <Link href={brand.href} onClick={() => setMenuOpen(false)}>
+                                      {brand.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* secondary links */}
+                <ul className="flex flex-col gap-3 px-4 py-5 text-[13px] lowercase text-grey">
+                  <li>
+                    <Link href="/contato" onClick={() => setMenuOpen(false)}>info</Link>
+                  </li>
+                  <li>
+                    <Link href="/dashboard" onClick={() => setMenuOpen(false)}>conta</Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         )}
       </nav>
