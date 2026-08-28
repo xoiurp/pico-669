@@ -5,10 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { announcements, nav, megaMenu } from "@/data/home";
+import { announcements, nav, megaMenus } from "@/data/home";
 import { ArrowRight, Close, Logo, Account, Search, Bag, Menu } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
-import { getCollections, Collection } from "@/lib/shopify";
+import { getCollections, getProducts, getProductsByCollection, Collection } from "@/lib/shopify";
+import { toCardProduct } from "@/lib/card-product";
+import type { Product as CardProduct } from "@/types/storefront";
 
 export function Header() {
   const pathname = usePathname();
@@ -18,37 +20,41 @@ export function Header() {
   const [barOpen, setBarOpen] = useState(true);
   const [msg, setMsg] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [featured, setFeatured] = useState<Collection | null>(null);
   const featuredFetchedRef = useRef(false);
+  // Per-menu product grids, fetched once on first open (undefined = not loaded yet)
+  const [menuProducts, setMenuProducts] = useState<Record<string, CardProduct[]>>({});
+  const menuFetchingRef = useRef<Set<string>>(new Set());
   const { totalItems, setCartSheetOpen, setSearchOpen } = useCart();
 
   // Pages without a hero are always solid; the home page is transparent over the
   // hero and only goes solid once the hero scrolls out from under the bar. When
   // the page has no [data-hero] element (e.g. before the Hero ships), the nav
   // falls back to the solid state so the text stays visible.
-  const solid = !hasHero || !heroPresent || scrolledPastHero || megaOpen;
+  const solid = !hasHero || !heroPresent || scrolledPastHero || openMenu !== null;
 
   // Close the mega menu on navigation and on Escape
   useEffect(() => {
-    setMegaOpen(false);
+    setOpenMenu(null);
   }, [pathname]);
   useEffect(() => {
-    if (!megaOpen) return;
+    if (!openMenu) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMegaOpen(false);
+      if (e.key === "Escape") setOpenMenu(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [megaOpen]);
+  }, [openMenu]);
 
-  // Featured collection image — fetched once, on the first open
+  // "loja" featured collection image — fetched once, on the first open
   useEffect(() => {
-    if (!megaOpen || featuredFetchedRef.current) return;
+    const cfg = openMenu ? megaMenus[openMenu] : null;
+    if (!cfg || cfg.type !== "links" || featuredFetchedRef.current) return;
     featuredFetchedRef.current = true;
     getCollections()
       .then((all) => {
-        for (const handle of megaMenu.featuredHandles) {
+        for (const handle of cfg.featuredHandles) {
           const match = all.find((c) => c.handle === handle && c.image);
           if (match) {
             setFeatured(match);
@@ -59,7 +65,38 @@ export function Header() {
       .catch(() => {
         // sem imagem em destaque; o painel funciona só com as colunas de links
       });
-  }, [megaOpen]);
+  }, [openMenu]);
+
+  // "products" menus — one-row grid pulled live from the configured collection,
+  // fetched once per menu; falls back to the store's newest products when the
+  // collection doesn't exist yet (e.g. "new-in").
+  useEffect(() => {
+    if (!openMenu) return;
+    const cfg = megaMenus[openMenu];
+    if (!cfg || cfg.type !== "products") return;
+    if (menuProducts[openMenu] || menuFetchingRef.current.has(openMenu)) return;
+    menuFetchingRef.current.add(openMenu);
+    const label = openMenu;
+    (async () => {
+      try {
+        const col = await getProductsByCollection({
+          collectionHandle: cfg.collectionHandle,
+          first: 5,
+        });
+        let nodes = col?.products?.edges?.map((e) => e.node) ?? [];
+        if (nodes.length === 0 && cfg.fallbackNewest) {
+          const latest = await getProducts({ first: 5, sortKey: "CREATED_AT", reverse: true });
+          nodes = latest.edges?.map((e) => e.node) ?? [];
+        }
+        setMenuProducts((prev) => ({
+          ...prev,
+          [label]: nodes.map(toCardProduct).filter((p) => p.image).slice(0, 5),
+        }));
+      } catch {
+        setMenuProducts((prev) => ({ ...prev, [label]: [] }));
+      }
+    })();
+  }, [openMenu, menuProducts]);
 
   // Track the hero leaving from under the sticky bar (home only) via an
   // IntersectionObserver — reliable regardless of hero height / image load.
@@ -115,7 +152,7 @@ export function Header() {
 
       {/* nav row */}
       <nav
-        onMouseLeave={() => setMegaOpen(false)}
+        onMouseLeave={() => setOpenMenu(null)}
         className={cn(
           "relative h-[60px] transition-[background-color,color,border-color] duration-200",
           solid
@@ -129,7 +166,7 @@ export function Header() {
             {nav.left.map((l) => (
               <li
                 key={l.label}
-                onMouseEnter={() => setMegaOpen(l.label === "loja")}
+                onMouseEnter={() => setOpenMenu(megaMenus[l.label] ? l.label : null)}
               >
                 <Link href={l.href} className={cn("relative", linkCls)}>
                   {l.label}
@@ -169,51 +206,148 @@ export function Header() {
           </div>
         </div>
 
-        {/* mega menu panel (desktop) — full width, about:blank styling */}
-        {megaOpen && (
+        {/* mega menu panel (desktop) — full width, about:blank styling; content by type */}
+        {openMenu && megaMenus[openMenu] && (
           <div className="absolute inset-x-0 top-full hidden border-b border-nav-border bg-white text-black lg:block">
-            <div className="mx-auto grid max-w-[1196px] grid-cols-5 gap-8 px-5 py-8">
-              {megaMenu.columns.map((col) => (
-                <div key={col.title}>
-                  <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
-                  <ul className="mt-3 flex flex-col gap-2 text-[13px] lowercase">
-                    {col.links.map((link) => (
-                      <li key={link.href + link.label}>
-                        <Link
-                          href={link.href}
-                          onClick={() => setMegaOpen(false)}
-                          className="transition-opacity hover:opacity-60"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+            {(() => {
+              const cfg = megaMenus[openMenu];
 
-              {/* featured collection */}
-              {featured && (
-                <Link
-                  href={`/shop/${featured.handle}`}
-                  onClick={() => setMegaOpen(false)}
-                  className="group block"
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-placeholder">
-                    <Image
-                      src={featured.image!.transformedSrc || featured.image!.originalSrc || ""}
-                      alt={featured.image!.altText || featured.title}
-                      fill
-                      sizes="240px"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+              if (cfg.type === "links") {
+                return (
+                  <div className="mx-auto grid max-w-[1196px] grid-cols-5 gap-8 px-5 py-8">
+                    {cfg.columns.map((col) => (
+                      <div key={col.title}>
+                        <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
+                        <ul className="mt-3 flex flex-col gap-2 text-[13px] lowercase">
+                          {col.links.map((link) => (
+                            <li key={link.href + link.label}>
+                              <Link
+                                href={link.href}
+                                onClick={() => setOpenMenu(null)}
+                                className="transition-opacity hover:opacity-60"
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    {featured && (
+                      <Link
+                        href={`/shop/${featured.handle}`}
+                        onClick={() => setOpenMenu(null)}
+                        className="group block"
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-placeholder">
+                          <Image
+                            src={featured.image!.transformedSrc || featured.image!.originalSrc || ""}
+                            alt={featured.image!.altText || featured.title}
+                            fill
+                            sizes="240px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </div>
+                        <p className="mt-2 text-[12px] lowercase transition-opacity group-hover:opacity-60">
+                          {featured.title.toLowerCase()}
+                        </p>
+                      </Link>
+                    )}
                   </div>
-                  <p className="mt-2 text-[12px] lowercase transition-opacity group-hover:opacity-60">
-                    {featured.title.toLowerCase()}
-                  </p>
-                </Link>
-              )}
-            </div>
+                );
+              }
+
+              if (cfg.type === "products") {
+                const items = menuProducts[openMenu];
+                return (
+                  <div className="mx-auto max-w-[1196px] px-5 py-8">
+                    <div className="mb-4 flex items-baseline justify-between">
+                      <p className="text-[11px] lowercase tracking-wide text-grey">{openMenu}</p>
+                      <Link
+                        href={cfg.viewAllHref}
+                        onClick={() => setOpenMenu(null)}
+                        className="flex items-center gap-1.5 text-[12px] lowercase transition-opacity hover:opacity-60"
+                      >
+                        ver tudo <ArrowRight className="h-2 w-3" />
+                      </Link>
+                    </div>
+                    {items === undefined ? (
+                      <div className="grid grid-cols-5 gap-card-gap">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <div key={i} className="animate-pulse">
+                            <div className="aspect-[3/4] w-full bg-placeholder" />
+                            <div className="mt-2 h-3 w-2/3 bg-placeholder" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : items.length === 0 ? (
+                      <p className="py-6 text-[12px] lowercase text-grey">em breve</p>
+                    ) : (
+                      <div className="grid grid-cols-5 gap-card-gap">
+                        {items.map((p) => (
+                          <Link
+                            key={p.id}
+                            href={p.slug}
+                            onClick={() => setOpenMenu(null)}
+                            className="group block"
+                          >
+                            <div className="relative aspect-[3/4] w-full overflow-hidden bg-placeholder">
+                              <Image
+                                src={p.image}
+                                alt={p.name}
+                                fill
+                                sizes="220px"
+                                className="object-cover transition-opacity duration-300 group-hover:opacity-80"
+                              />
+                            </div>
+                            <div className="flex flex-col pt-[5px] text-[12px]">
+                              <span className="truncate font-moderat text-black">{p.name}</span>
+                              <span className="mt-0.5 flex items-baseline gap-1.5">
+                                {p.compareAtPrice && (
+                                  <span className="text-grey line-through">{p.compareAtPrice}</span>
+                                )}
+                                <span className="text-black">{p.price}</span>
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              // brands — text tiles until the logo files land in /public/brands
+              return (
+                <div className="mx-auto max-w-[1196px] px-5 py-8">
+                  <p className="mb-4 text-[11px] lowercase tracking-wide text-grey">marcas</p>
+                  <div className="grid grid-cols-4 gap-card-gap">
+                    {cfg.brands.map((brand) => (
+                      <Link
+                        key={brand.href}
+                        href={brand.href}
+                        onClick={() => setOpenMenu(null)}
+                        className="group grid h-[90px] place-items-center border border-nav-border transition-colors hover:border-black"
+                      >
+                        {brand.logo ? (
+                          <Image
+                            src={brand.logo}
+                            alt={brand.label}
+                            width={140}
+                            height={56}
+                            className="max-h-[56px] w-auto object-contain"
+                          />
+                        ) : (
+                          <span className="font-moderat lowercase text-[14px] transition-opacity group-hover:opacity-60">
+                            {brand.label}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 

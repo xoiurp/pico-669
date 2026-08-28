@@ -82,9 +82,20 @@ export const nav = {
   ],
 };
 
-// Mega menu (desktop): opens on hover over "loja". Only collections that
-// currently hold products are linked here — empty ones 404 the shopper.
-export const megaMenu = {
+// Mega menus (desktop): one config per nav item, keyed by the nav label.
+// "links" = link columns + featured collection image; "products" = a one-row
+// grid pulled live from a collection (fallbackNewest uses the store's latest
+// products while the collection doesn't exist yet); "brands" = brand tiles
+// (drop logo files into /public/brands and fill `logo` to replace the text).
+// Only collections that currently hold products are linked — empty ones show
+// the shopper a blank page.
+export type MegaMenuLink = { label: string; href: string };
+export type MegaMenuConfig =
+  | { type: "links"; columns: { title: string; links: MegaMenuLink[] }[]; featuredHandles: string[] }
+  | { type: "products"; collectionHandle: string; viewAllHref: string; fallbackNewest?: boolean }
+  | { type: "brands"; brands: { label: string; href: string; logo?: string }[] };
+
+const lojaMegaMenu = {
   columns: [
     {
       title: "destaque",
@@ -130,4 +141,38 @@ export const megaMenu = {
   ],
   // First handle that resolves to a collection with an image is shown.
   featuredHandles: ["destaque-deus-ex-machina", "camisetas"],
+};
+
+export const megaMenus: Record<string, MegaMenuConfig> = {
+  loja: { type: "links", ...lojaMegaMenu },
+  // "new-in" ainda não existe na Shopify: enquanto isso o painel mostra os
+  // produtos mais recentes da loja; criada a coleção, ela assume sozinha.
+  novidades: {
+    type: "products",
+    collectionHandle: "new-in",
+    viewAllHref: "/shop/sale",
+    fallbackNewest: true,
+  },
+  marcas: {
+    type: "brands",
+    brands: [
+      { label: "deus ex machina", href: "/shop/deus-ex-machina" },
+      { label: "singa", href: "/shop/singa" },
+      { label: "aphase", href: "/shop/aphase" },
+      { label: "evoke", href: "/shop/evoke" },
+      { label: "bolovo", href: "/shop/bolovo" },
+      { label: "barra crew", href: "/shop/destaque-barra-crew" },
+      { label: "class", href: "/shop/destaque-class" },
+    ],
+  },
+  "óculos": {
+    type: "products",
+    collectionHandle: "oculos-de-sol",
+    viewAllHref: "/shop/oculos-de-sol",
+  },
+  camisetas: {
+    type: "products",
+    collectionHandle: "camisetas",
+    viewAllHref: "/shop/camisetas",
+  },
 };
