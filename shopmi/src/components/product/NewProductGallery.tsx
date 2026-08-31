@@ -58,7 +58,7 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
 
   if (validImages.length === 0) {
     return (
-      <div className="relative flex aspect-square w-full items-center justify-center bg-placeholder">
+      <div className="relative flex aspect-[3/4] w-full items-center justify-center bg-placeholder">
         <span className="text-[12px] lowercase text-grey">sem imagem</span>
       </div>
     );
@@ -66,48 +66,51 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
 
   return (
     <div className="flex flex-col">
-      {/* mobile: carrossel horizontal com snap; desktop (lg+): pilha vertical */}
-      <div
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          setCurrent(Math.round(el.scrollLeft / el.clientWidth));
-        }}
-        className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide lg:snap-none lg:flex-col lg:gap-card-gap lg:overflow-visible"
-      >
-      {validImages.map((image, index) => (
+      {/* mobile: carrossel horizontal com snap; desktop (lg+): pilha vertical.
+          Fotos em 3:4 com object-cover (mesma proporção dos cards de grid). */}
+      <div className="relative">
         <div
-          key={index}
-          className="relative aspect-square w-full shrink-0 snap-center cursor-zoom-in overflow-hidden bg-white"
-          onClick={() => setLightboxIndex(index)}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+          className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide lg:snap-none lg:flex-col lg:gap-card-gap lg:overflow-visible"
         >
-          <Image
-            src={image.transformedSrc}
-            alt={image.altText || `Imagem do produto ${index + 1}`}
-            fill
-            priority={index === 0}
-            quality={90}
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-contain lg:p-6"
-          />
-          {index === 0 && (
-            <button
-              aria-label="adicionar aos favoritos"
-              className="absolute right-3 top-3 z-10 text-black/50 transition-colors hover:text-black"
-              onClick={(e) => e.stopPropagation()}
+          {validImages.map((image, index) => (
+            <div
+              key={index}
+              className="relative aspect-[3/4] w-full shrink-0 snap-center cursor-zoom-in overflow-hidden bg-placeholder"
+              onClick={() => setLightboxIndex(index)}
             >
-              <Bookmark size={15} strokeWidth={1.25} />
-            </button>
-          )}
+              <Image
+                src={image.transformedSrc}
+                alt={image.altText || `Imagem do produto ${index + 1}`}
+                fill
+                priority={index === 0}
+                quality={90}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+              {index === 0 && (
+                <button
+                  aria-label="adicionar aos favoritos"
+                  className="absolute right-3 top-3 z-10 text-black/50 transition-colors hover:text-black"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Bookmark size={15} strokeWidth={1.25} />
+                </button>
+              )}
+            </div>
+          ))}
         </div>
-      ))}
-      </div>
 
-      {/* contador de posição — só no carrossel mobile */}
-      {validImages.length > 1 && (
-        <span className="py-2 text-center text-[11px] lowercase text-grey lg:hidden">
-          {current + 1} / {validImages.length}
-        </span>
-      )}
+        {/* contador — pílula translúcida sobre a foto, só no carrossel mobile */}
+        {validImages.length > 1 && (
+          <span className="pointer-events-none absolute bottom-3 left-3 z-10 bg-white/80 px-2 py-0.5 text-[11px] lowercase text-black backdrop-blur-sm lg:hidden">
+            {current + 1} / {validImages.length}
+          </span>
+        )}
+      </div>
 
       {/* Lightbox — full-screen white overlay; closes on click, Esc; navigates by arrows, keyboard, swipe */}
       {lightboxOpen && validImages[lightboxIndex] && (

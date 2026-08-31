@@ -383,7 +383,8 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         <h1 className="font-moderat lowercase text-[16px] leading-snug text-black">
           {product.title}
         </h1>
-        <div className="flex shrink-0 items-baseline gap-2">
+        {/* preço na linha do título só no desktop — no mobile ele vive na barra sticky */}
+        <div className="hidden shrink-0 items-baseline gap-2 lg:flex">
           {compareAtPrice && (
             <span className="text-[13px] text-grey line-through">{compareAtPrice}</span>
           )}
@@ -482,7 +483,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                   }}
                   disabled={!isAvailable}
                   className={cn(
-                    "relative h-12 w-12 overflow-hidden border transition-colors",
+                    "relative h-14 w-[42px] overflow-hidden border transition-colors",
                     selectedColor === color.name
                       ? "border-black ring-1 ring-black"
                       : "border-nav-border hover:border-black",
@@ -509,8 +510,8 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         </div>
       )}
 
-      {/* Quantity + Add to Cart (about:blank: cantos retos) */}
-      <div className="flex gap-2">
+      {/* Quantity + Add to Cart (about:blank: cantos retos) — desktop; o mobile usa a barra sticky */}
+      <div className="hidden gap-2 lg:flex">
         {/* Quantity Selector */}
         <div className="flex h-[58px] items-center border border-nav-border">
           <button
@@ -545,7 +546,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         onClick={handleBuyNow}
         disabled={!canAddToCart || buyNowLoading}
         variant="outline"
-        className="h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="hidden h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
       >
         {buyNowLoading ? "redirecionando..." : "comprar agora"}
       </Button>
@@ -580,6 +581,25 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
           </div>
         )}
       </div>
+
+      {/* Barra de compra sticky (mobile) — preço + cta sempre visíveis, como na referência */}
+      <div className="fixed inset-x-3 bottom-3 z-40 lg:hidden">
+        <button
+          onClick={handleAddToCart}
+          disabled={!canAddToCart}
+          className="flex h-[54px] w-full items-center justify-between border border-black bg-black px-4 text-[14px] lowercase text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="flex items-baseline gap-2">
+            {compareAtPrice && (
+              <span className="text-[12px] text-white/60 line-through">{compareAtPrice}</span>
+            )}
+            {currentPrice}
+          </span>
+          <span>{canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}</span>
+        </button>
+      </div>
+      {/* respiro para o conteúdo não terminar escondido atrás da barra */}
+      <div className="h-14 lg:hidden" />
 
       {/* Size Chart Modal */}
       {sizeChartData && (

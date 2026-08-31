@@ -213,6 +213,8 @@ export default async function ProductPage({
           <p className="lg:hidden font-moderat lowercase text-[16px] leading-snug text-black">
             {product.title}
           </p>
+          {/* breadcrumb só no desktop — no mobile a página abre com título + foto */}
+          <div className="hidden lg:block">
           <Breadcrumb>
             <BreadcrumbList className="text-xs">
               <BreadcrumbItem>
@@ -245,6 +247,7 @@ export default async function ProductPage({
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
+          </div>
         </div>
       </div>
 
