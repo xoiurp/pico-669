@@ -82,6 +82,15 @@ export const nav = {
   ],
 };
 
+// Drawer mobile: lista enxuta — só loja, novidades, sale e marcas. Itens com
+// mega menu (megaMenus[label]) viram acordeão; os demais são link direto.
+export const mobileNav: { label: string; href: string; tag?: string }[] = [
+  { label: "loja", href: "/shop/produtos" },
+  { label: "novidades", href: "/shop/sale" },
+  { label: "sale", href: "/shop/sale" },
+  { label: "marcas", href: "/shop/destaque-barra-crew" },
+];
+
 // Mega menus (desktop): one config per nav item, keyed by the nav label.
 // "links" = link columns + featured collection image; "products" = a one-row
 // grid pulled live from a collection (fallbackNewest uses the store's latest

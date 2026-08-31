@@ -66,6 +66,16 @@ export function Bag(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function Instagram(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20" {...props}>
+      <rect x="3" y="3" width="14" height="14" rx="4" stroke="currentColor" />
+      <circle cx="10" cy="10" r="3.25" stroke="currentColor" />
+      <circle cx="14" cy="6" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function Menu(props: SVGProps<SVGSVGElement>) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" {...props}>

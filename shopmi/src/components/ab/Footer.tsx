@@ -1,4 +1,4 @@
-import { Logo } from "@/components/icons";
+import { Instagram, Logo } from "@/components/icons";
 
 export function Footer() {
   return (
@@ -8,9 +8,10 @@ export function Footer() {
         href="https://www.instagram.com/pico.996"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-[12px] text-grey transition-colors hover:text-black"
+        aria-label="instagram"
+        className="text-grey transition-colors hover:text-black"
       >
-        instagram
+        <Instagram className="h-5 w-5" />
       </a>
     </footer>
   );

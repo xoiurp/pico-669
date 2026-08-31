@@ -77,7 +77,7 @@ export function SearchDrawer() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="buscar"
-            className="flex-1 bg-transparent text-[14px] outline-none placeholder:text-grey"
+            className="flex-1 bg-transparent text-[16px] outline-none placeholder:text-grey lg:text-[14px]"
           />
           {q && (
             <button aria-label="clear" onClick={() => setQ("")}>

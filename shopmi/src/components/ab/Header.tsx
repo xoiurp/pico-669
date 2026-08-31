@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { announcements, nav, megaMenus } from "@/data/home";
+import { announcements, nav, mobileNav, megaMenus } from "@/data/home";
 import { ArrowRight, Close, Logo, Account, Search, Bag, Menu } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
 import { getCollections, getProducts, getProductsByCollection, Collection } from "@/lib/shopify";
@@ -366,7 +366,10 @@ export function Header() {
           </div>
         )}
 
-        {/* mobile drawer — side menu with per-item mega menu sections, minimal versions */}
+      </nav>
+
+      {/* mobile drawer — fica FORA do <nav>: o backdrop-blur do nav cria um
+          containing block e quebra o position:fixed do painel no Safari */}
         {menuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div
@@ -387,7 +390,7 @@ export function Header() {
 
               <div className="flex-1 overflow-y-auto">
                 <ul className="flex flex-col">
-                  {nav.left.map((l) => {
+                  {mobileNav.map((l) => {
                     const cfg = megaMenus[l.label];
                     const sectionOpen = mobileSection === l.label;
                     if (!cfg) {
@@ -531,7 +534,6 @@ export function Header() {
             </div>
           </div>
         )}
-      </nav>
     </header>
   );
 }

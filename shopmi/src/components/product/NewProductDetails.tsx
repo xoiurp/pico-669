@@ -74,7 +74,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [showFullDescription, setShowFullDescription] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   // UI-only: qual acordeão está aberto (não afeta lógica de compra)
   const [openPanel, setOpenPanel] = useState<string | null>(null);
@@ -363,10 +362,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
     });
   };
 
-  // Short description
-  const shortDescription = product.description?.substring(0, 180) + "...";
-  const hasLongDescription = (product.description?.length || 0) > 180;
-
   // Conteúdo visual dos acordeões (about:blank). Textos em pt-BR.
   const panels = [
     { key: "detalhes", body: "informações de composição e cuidados no rótulo do produto." },
@@ -406,19 +401,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
           ou {currentPrice} em até {installment.count}x de{" "}
           <span className="text-black">{formatPrice(installment.value)}</span> sem juros
         </span>
-      </div>
-
-      {/* Description */}
-      <div className="text-[13px] leading-relaxed text-black">
-        <p>{showFullDescription ? product.description : shortDescription}</p>
-        {hasLongDescription && (
-          <button
-            onClick={() => setShowFullDescription(!showFullDescription)}
-            className="mt-2 text-[12px] lowercase text-grey underline underline-offset-4 hover:text-black"
-          >
-            {showFullDescription ? "ver menos −" : "ler mais +"}
-          </button>
-        )}
       </div>
 
       {/* Size Selector (about:blank: cantos retos, divide-x) */}
@@ -573,9 +555,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         <div className="text-[12px] lowercase text-red-600">esgotado</div>
       )}
 
-      {/* Shipping Calculator (mantido montado e funcional) */}
-      <ShippingCalculator />
-
       {/* Accordions (about:blank: toggle row com +) */}
       <div className="border-t border-nav-border pt-4 text-[12px]">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
@@ -591,9 +570,14 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
           ))}
         </div>
         {openPanel && (
-          <p className="pt-3 leading-relaxed text-grey">
-            {panels.find((p) => p.key === openPanel)?.body}
-          </p>
+          <div className="pt-3 text-grey">
+            <p className="leading-relaxed">{panels.find((p) => p.key === openPanel)?.body}</p>
+            {openPanel === "entrega" && (
+              <div className="pt-4 text-black">
+                <ShippingCalculator />
+              </div>
+            )}
+          </div>
         )}
       </div>
 

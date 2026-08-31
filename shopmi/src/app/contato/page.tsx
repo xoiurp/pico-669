@@ -103,109 +103,77 @@ const contatoCategories = [
   },
 ];
 
+const contactTiles = [
+  { label: "e-mail", value: "996.pico@gmail.com", href: "mailto:996.pico@gmail.com" },
+  { label: "telefone", value: "(19) 99413-3851", href: "tel:+5519994133851" },
+  { label: "endereço", value: "rua major solon, 996 — cambuí, campinas - sp" },
+];
+
 export default function ContatoPage() {
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative w-full bg-[#f5f5f5] pt-[120px] md:pt-[140px] pb-12 md:pb-16">
-        <div className="text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-          {/* Breadcrumb */}
-          <nav className="mb-6">
-            <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-[#666]">
-              <li>
-                <Link
-                  href="/"
-                  className="hover:text-[#1a1a1a] transition-colors uppercase"
-                >
-                  Home
-                </Link>
-              </li>
-              <li className="text-[#ccc]">/</li>
-              <li className="text-[#1a1a1a] font-medium uppercase">
-                Contato
-              </li>
-            </ol>
-          </nav>
+      <div className="mx-auto max-w-[900px] px-4 pt-10 pb-20 sm:px-6 md:pt-16 lg:px-8">
+        {/* breadcrumb (about:blank: discreto, lowercase) */}
+        <nav className="mb-4">
+          <ol className="flex items-center gap-1.5 text-[11px] lowercase tracking-wide text-grey">
+            <li>
+              <Link href="/" className="transition-colors hover:text-black">
+                home
+              </Link>
+            </li>
+            <li className="text-nav-border">/</li>
+            <li className="text-black">contato</li>
+          </ol>
+        </nav>
 
-          {/* Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#1a1a1a] tracking-wide mb-6">
-            Contato
-          </h1>
+        {/* título */}
+        <h1 className="font-moderat lowercase text-3xl font-light tracking-tight text-black md:text-4xl">
+          contato
+        </h1>
+        <p className="mt-3 max-w-xl lowercase text-[13px] leading-relaxed text-grey">
+          tem alguma dúvida, sugestão ou precisa de ajuda? nossa equipe está
+          pronta para atender você.
+        </p>
 
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base text-[#666] max-w-2xl mx-auto leading-relaxed font-light">
-            Tem alguma dúvida, sugestão ou precisa de ajuda? Nossa equipe está
-            pronta para atender você da melhor forma possível.
-          </p>
-        </div>
-      </section>
-
-      {/* Contact Content */}
-      <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-        {/* Quick Contact Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-16 sm:mb-20">
-          {/* Email */}
-          <div className="text-center p-6 border border-[#e0e0e0] rounded-sm">
-            <div className="w-10 h-10 mx-auto mb-4 flex items-center justify-center">
-              <svg className="w-6 h-6 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 className="text-xs uppercase tracking-[0.15em] font-medium text-[#1a1a1a] mb-2">
-              E-mail
-            </h3>
-            <p className="text-sm text-[#666]">996.pico@gmail.com</p>
-          </div>
-
-          {/* Phone */}
-          <div className="text-center p-6 border border-[#e0e0e0] rounded-sm">
-            <div className="w-10 h-10 mx-auto mb-4 flex items-center justify-center">
-              <svg className="w-6 h-6 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-            </div>
-            <h3 className="text-xs uppercase tracking-[0.15em] font-medium text-[#1a1a1a] mb-2">
-              Telefone
-            </h3>
-            <p className="text-sm text-[#666]">(19) 99413-3851</p>
-          </div>
-
-          {/* Address */}
-          <div className="text-center p-6 border border-[#e0e0e0] rounded-sm">
-            <div className="w-10 h-10 mx-auto mb-4 flex items-center justify-center">
-              <svg className="w-6 h-6 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-            </div>
-            <h3 className="text-xs uppercase tracking-[0.15em] font-medium text-[#1a1a1a] mb-2">
-              Endereço
-            </h3>
-            <p className="text-sm text-[#666]">Rua Major Solon, 996<br />Cambuí, Campinas - SP</p>
-          </div>
+        {/* canais diretos */}
+        <div className="mt-10 grid grid-cols-1 gap-card-gap sm:grid-cols-3">
+          {contactTiles.map((tile) =>
+            tile.href ? (
+              <a
+                key={tile.label}
+                href={tile.href}
+                className="flex flex-col gap-2 border border-nav-border p-5 transition-colors hover:border-black"
+              >
+                <span className="text-[11px] lowercase tracking-wide text-grey">{tile.label}</span>
+                <span className="text-[13px] text-black">{tile.value}</span>
+              </a>
+            ) : (
+              <div key={tile.label} className="flex flex-col gap-2 border border-nav-border p-5">
+                <span className="text-[11px] lowercase tracking-wide text-grey">{tile.label}</span>
+                <span className="text-[13px] text-black">{tile.value}</span>
+              </div>
+            )
+          )}
         </div>
 
-        {/* FAQ-style Accordion Sections */}
-        <div className="space-y-12 sm:space-y-16">
+        {/* perguntas frequentes */}
+        <div className="mt-14 flex flex-col gap-10">
           {contatoCategories.map((category) => (
             <section key={category.title}>
-              {/* Category Title */}
-              <h2 className="text-2xl sm:text-3xl font-light text-[#1a1a1a] mb-6 sm:mb-8">
+              <h2 className="font-moderat lowercase text-[14px] text-black">
                 {category.title}
               </h2>
-
-              {/* Accordion */}
-              <Accordion type="single" collapsible className="w-full">
+              <Accordion type="single" collapsible className="mt-1 w-full">
                 {category.items.map((item, index) => (
                   <AccordionItem
                     key={index}
                     value={`${category.title}-${index}`}
-                    className="border-b border-[#e0e0e0] last:border-b-0"
+                    className="border-b border-nav-border"
                   >
-                    <AccordionTrigger className="text-sm sm:text-base font-medium text-[#1a1a1a] hover:no-underline py-5 sm:py-6 text-left">
+                    <AccordionTrigger className="py-4 text-left text-[13px] font-normal text-black hover:no-underline hover:opacity-60">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-sm text-[#666] leading-relaxed">
+                    <AccordionContent className="text-[13px] leading-relaxed text-grey">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
@@ -215,20 +183,16 @@ export default function ContatoPage() {
           ))}
         </div>
 
-        {/* CTA */}
-        <div className="mt-16 sm:mt-20 pt-12 border-t border-[#e0e0e0] text-center">
-          <h3 className="text-xl sm:text-2xl font-light text-[#1a1a1a] mb-3">
-            Prefere falar diretamente conosco?
-          </h3>
-          <p className="text-sm text-[#666] mb-8 max-w-md mx-auto">
-            Envie uma mensagem por e-mail e nossa equipe responderá o mais
-            rápido possível.
+        {/* cta final */}
+        <div className="mt-16 border-t border-nav-border pt-10 text-center">
+          <p className="lowercase text-[13px] text-grey">
+            prefere falar diretamente conosco?
           </p>
           <a
             href="mailto:996.pico@gmail.com"
-            className="inline-block bg-[#1a1a1a] text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
+            className="mt-5 inline-grid h-[50px] place-items-center border border-black bg-black px-10 text-[13px] lowercase text-white transition-colors hover:bg-white hover:text-black"
           >
-            Enviar e-mail
+            enviar e-mail
           </a>
         </div>
       </div>

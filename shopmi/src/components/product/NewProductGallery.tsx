@@ -18,6 +18,7 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
   const validImages = images.filter((img) => img.transformedSrc);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [current, setCurrent] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
@@ -64,11 +65,19 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
   }
 
   return (
-    <div className="flex flex-col gap-card-gap">
+    <div className="flex flex-col">
+      {/* mobile: carrossel horizontal com snap; desktop (lg+): pilha vertical */}
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+        }}
+        className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide lg:snap-none lg:flex-col lg:gap-card-gap lg:overflow-visible"
+      >
       {validImages.map((image, index) => (
         <div
           key={index}
-          className="relative aspect-square w-full cursor-zoom-in overflow-hidden bg-white"
+          className="relative aspect-square w-full shrink-0 snap-center cursor-zoom-in overflow-hidden bg-white"
           onClick={() => setLightboxIndex(index)}
         >
           <Image
@@ -91,6 +100,14 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
           )}
         </div>
       ))}
+      </div>
+
+      {/* contador de posição — só no carrossel mobile */}
+      {validImages.length > 1 && (
+        <span className="py-2 text-center text-[11px] lowercase text-grey lg:hidden">
+          {current + 1} / {validImages.length}
+        </span>
+      )}
 
       {/* Lightbox — full-screen white overlay; closes on click, Esc; navigates by arrows, keyboard, swipe */}
       {lightboxOpen && validImages[lightboxIndex] && (
