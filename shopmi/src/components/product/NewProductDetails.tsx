@@ -587,7 +587,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         <button
           onClick={handleAddToCart}
           disabled={!canAddToCart}
-          className="flex h-[54px] w-full items-center justify-between border border-black bg-black px-4 text-[14px] lowercase text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-[54px] w-full items-center justify-between border border-black bg-black px-4 text-[14px] text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="flex items-baseline gap-2">
             {compareAtPrice && (
@@ -595,7 +595,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
             )}
             {currentPrice}
           </span>
-          <span>{canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}</span>
+          <span className="lowercase">{canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}</span>
         </button>
       </div>
       {/* respiro para o conteúdo não terminar escondido atrás da barra */}
