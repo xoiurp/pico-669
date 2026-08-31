@@ -274,23 +274,6 @@ export default async function ProductPage({
         </div>
       </div>
 
-      {/* Product Description / Details Section - Full width */}
-      {product.descriptionHtml && (
-        <div className="w-full border-t border-nav-border mt-12">
-          <div className="px-4 sm:px-6 lg:px-8 xl:px-12 py-12">
-            <div className="max-w-[1400px] mx-auto">
-              <h2 className="font-moderat lowercase text-[14px] text-black mb-6">
-                detalhes do produto
-              </h2>
-              <div
-                className="prose prose-gray max-w-none text-sm text-[#666] leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Specifications Section - Full width */}
       {(() => {
         const visibleMetafields = (product.metafields || []).filter(
@@ -318,7 +301,7 @@ export default async function ProductPage({
         );
         if (visibleMetafields.length === 0) return null;
         return (
-          <div className="w-full border-t border-nav-border">
+          <div className="w-full border-t border-nav-border mt-12">
             <div className="px-4 sm:px-6 lg:px-8 xl:px-12 py-12">
               <div className="max-w-[1400px] mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

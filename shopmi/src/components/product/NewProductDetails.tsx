@@ -572,7 +572,15 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         </div>
         {openPanel && (
           <div className="pt-3 text-grey">
-            <p className="leading-relaxed">{panels.find((p) => p.key === openPanel)?.body}</p>
+            {/* "detalhes" mostra a descrição completa do produto; sem descrição, cai no texto padrão */}
+            {openPanel === "detalhes" && product.descriptionHtml ? (
+              <div
+                className="prose prose-sm max-w-none text-[12px] leading-relaxed text-grey [&_p]:my-1.5"
+                dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+              />
+            ) : (
+              <p className="leading-relaxed">{panels.find((p) => p.key === openPanel)?.body}</p>
+            )}
             {openPanel === "entrega" && (
               <div className="pt-4 text-black">
                 <ShippingCalculator />
