@@ -207,9 +207,12 @@ export default async function ProductPage({
 
   return (
     <>
-      {/* Breadcrumb - full width with padding */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-4 pt-[100px] md:pt-[120px]">
-        <div className="max-w-[1400px] mx-auto">
+      {/* Breadcrumb - full width with padding (mobile: título completo ocupa o respiro acima) */}
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-4 pt-6 lg:pt-[120px]">
+        <div className="max-w-[1400px] mx-auto flex flex-col gap-2">
+          <p className="lg:hidden font-moderat lowercase text-[16px] leading-snug text-black">
+            {product.title}
+          </p>
           <Breadcrumb>
             <BreadcrumbList className="text-xs">
               <BreadcrumbItem>

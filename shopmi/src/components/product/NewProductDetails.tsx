@@ -371,7 +371,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const panels = [
     { key: "detalhes", body: "informações de composição e cuidados no rótulo do produto." },
     { key: "tamanho & caimento", body: "veste no tamanho. em caso de dúvida entre dois tamanhos, escolha o maior." },
-    { key: "entrega", body: "frete grátis a partir de r$499. pagamento online seguro. trocas e devoluções em até 7 dias. retirada disponível na loja." },
+    { key: "entrega", body: "frete grátis a partir de R$499. pagamento online seguro. trocas e devoluções em até 7 dias. retirada disponível na loja." },
   ];
 
   return (
@@ -402,7 +402,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
           {formatPrice(pixPrice)}{" "}
           <span className="lowercase text-black">com 5% de desconto no pix</span>
         </span>
-        <span className="lowercase">
+        <span>
           ou {currentPrice} em até {installment.count}x de{" "}
           <span className="text-black">{formatPrice(installment.value)}</span> sem juros
         </span>

@@ -61,7 +61,7 @@ export function Search(props: SVGProps<SVGSVGElement>) {
 export function Bag(props: SVGProps<SVGSVGElement>) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20" {...props}>
-      <path stroke="currentColor" d="M4 6h12l-.8 11.5H4.8zM7 6a3 3 0 0 1 6 0" />
+      <path stroke="currentColor" d="M4.5 7h11v10.5h-11zM7 7V6a3 3 0 0 1 6 0v1" />
     </svg>
   );
 }
