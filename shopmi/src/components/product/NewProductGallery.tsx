@@ -78,7 +78,7 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
             priority={index === 0}
             quality={90}
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-contain p-6"
+            className="object-contain lg:p-6"
           />
           {index === 0 && (
             <button
