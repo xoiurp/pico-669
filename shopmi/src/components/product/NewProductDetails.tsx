@@ -366,7 +366,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const panels = [
     { key: "detalhes", body: "informações de composição e cuidados no rótulo do produto." },
     { key: "tamanho & caimento", body: "veste no tamanho. em caso de dúvida entre dois tamanhos, escolha o maior." },
-    { key: "entrega", body: "frete grátis a partir de R$499. pagamento online seguro. trocas e devoluções em até 7 dias. retirada disponível na loja." },
+    { key: "entrega e frete", body: "frete grátis a partir de R$499. pagamento online seguro. trocas e devoluções em até 7 dias. retirada disponível na loja." },
   ];
 
   return (
@@ -383,12 +383,12 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         <h1 className="font-moderat lowercase text-[16px] leading-snug text-black">
           {product.title}
         </h1>
-        {/* preço na linha do título só no desktop — no mobile ele vive na barra sticky */}
-        <div className="hidden shrink-0 items-baseline gap-2 lg:flex">
+        {/* preço em destaque junto ao título (a barra sticky mobile também o repete) */}
+        <div className="flex shrink-0 items-baseline gap-2">
           {compareAtPrice && (
             <span className="text-[13px] text-grey line-through">{compareAtPrice}</span>
           )}
-          <span className="text-[16px] text-black">{currentPrice}</span>
+          <span className="font-moderat text-[18px] font-medium text-black">{currentPrice}</span>
         </div>
       </div>
 
@@ -581,7 +581,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
             ) : (
               <p className="leading-relaxed">{panels.find((p) => p.key === openPanel)?.body}</p>
             )}
-            {openPanel === "entrega" && (
+            {openPanel === "entrega e frete" && (
               <div className="pt-4 text-black">
                 <ShippingCalculator />
               </div>
