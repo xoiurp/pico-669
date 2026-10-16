@@ -19,6 +19,10 @@ export async function POST(request: Request) {
   } catch (err) {
     if (err instanceof SuperFreteError) {
       console.error('[shipping/calculate] SuperFrete', err.status, err.body);
+      // 400 = CEP recusado pelos Correios (não existe ou não atendido).
+      if (err.status === 400) {
+        return NextResponse.json({ error: 'CEP não encontrado. Confira o número digitado.' }, { status: 400 });
+      }
     } else {
       console.error('[shipping/calculate]', err);
     }
