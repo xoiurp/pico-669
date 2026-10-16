@@ -4,7 +4,8 @@ export interface Brand {
 }
 
 // Brand highlight collections shown in the top brand bar on brand pages.
-// Order = display order in the bar. Handles verified against the live store.
+// Order = display order in the bar. Handles verified against the live store
+// (lista vazia = sem barra de marcas).
 export const brands: Brand[] = [
   { label: "new balance", handle: "tenis-new-balance" },
   { label: "fila", handle: "destaque-fila" },

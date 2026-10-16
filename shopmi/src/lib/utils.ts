@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { brand } from "@/brand";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -31,7 +32,7 @@ export function getBaseUrl() {
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
   
   // Prioridade 4: Produção genérica
-  if (process.env.NODE_ENV === 'production') return 'https://nineco.com.br'
+  if (process.env.NODE_ENV === 'production') return brand.siteUrl
   
   // Fallback: desenvolvimento (apenas em ambiente local)
   return typeof window !== 'undefined' ? window.location.origin : ''

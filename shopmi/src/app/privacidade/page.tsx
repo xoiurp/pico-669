@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { brand } from "@/brand";
 import {
   Accordion,
   AccordionContent,
@@ -10,7 +11,7 @@ import {
 export const dynamic = "force-static";
 
 export const metadata = {
-  title: "Política de Privacidade - PICO",
+  title: `Política de Privacidade - ${brand.name}`,
   description:
     "Saiba como coletamos, usamos e protegemos suas informações pessoais.",
 };
@@ -92,7 +93,7 @@ const privacyCategories = [
       {
         question: "Como posso exercer meus direitos?",
         answer:
-          "Para exercer qualquer um dos seus direitos, entre em contato com nosso Encarregado de Proteção de Dados pelo e-mail privacidade@pico.com.br ou através do formulário disponível na seção \"Contato\" do nosso site. Responderemos à sua solicitação em até 15 dias úteis, conforme previsto na legislação.",
+          `Para exercer qualquer um dos seus direitos, entre em contato com nosso Encarregado de Proteção de Dados pelo e-mail ${brand.privacyEmail} ou através do formulário disponível na seção "Contato" do nosso site. Responderemos à sua solicitação em até 15 dias úteis, conforme previsto na legislação.`,
       },
       {
         question: "Posso solicitar a exclusão da minha conta e dados?",
@@ -112,33 +113,33 @@ export default function PrivacidadePage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative w-full bg-[#f5f5f5] pt-[120px] md:pt-[140px] pb-12 md:pb-16">
+      <section className="relative w-full bg-brand-bg-subtle pt-[120px] md:pt-[140px] pb-12 md:pb-16">
         <div className="text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
           {/* Breadcrumb */}
           <nav className="mb-6">
-            <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-[#666]">
+            <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-brand-text">
               <li>
                 <Link
                   href="/"
-                  className="hover:text-[#1a1a1a] transition-colors uppercase"
+                  className="hover:text-brand-dark transition-colors uppercase"
                 >
                   Home
                 </Link>
               </li>
               <li className="text-[#ccc]">/</li>
-              <li className="text-[#1a1a1a] font-medium uppercase">
+              <li className="text-brand-dark font-medium uppercase">
                 Privacidade
               </li>
             </ol>
           </nav>
 
           {/* Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#1a1a1a] tracking-wide mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-brand-dark tracking-wide mb-6">
             Política de Privacidade
           </h1>
 
           {/* Subtitle */}
-          <p className="text-sm sm:text-base text-[#666] max-w-2xl mx-auto leading-relaxed font-light">
+          <p className="text-sm sm:text-base text-brand-text max-w-2xl mx-auto leading-relaxed font-light">
             Saiba como coletamos, utilizamos e protegemos suas informações
             pessoais ao navegar e comprar em nosso site.
           </p>
@@ -151,7 +152,7 @@ export default function PrivacidadePage() {
           {privacyCategories.map((category) => (
             <section key={category.title}>
               {/* Category Title */}
-              <h2 className="text-2xl sm:text-3xl font-light text-[#1a1a1a] mb-6 sm:mb-8">
+              <h2 className="text-2xl sm:text-3xl font-light text-brand-dark mb-6 sm:mb-8">
                 {category.title}
               </h2>
 
@@ -161,12 +162,12 @@ export default function PrivacidadePage() {
                   <AccordionItem
                     key={index}
                     value={`${category.title}-${index}`}
-                    className="border-b border-[#e0e0e0] last:border-b-0"
+                    className="border-b border-brand-border last:border-b-0"
                   >
-                    <AccordionTrigger className="text-sm sm:text-base font-medium text-[#1a1a1a] hover:no-underline py-5 sm:py-6 text-left">
+                    <AccordionTrigger className="text-sm sm:text-base font-medium text-brand-dark hover:no-underline py-5 sm:py-6 text-left">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-sm text-[#666] leading-relaxed">
+                    <AccordionContent className="text-sm text-brand-text leading-relaxed">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
@@ -177,17 +178,17 @@ export default function PrivacidadePage() {
         </div>
 
         {/* Contact CTA */}
-        <div className="mt-16 sm:mt-20 pt-12 border-t border-[#e0e0e0] text-center">
-          <h3 className="text-xl sm:text-2xl font-light text-[#1a1a1a] mb-3">
+        <div className="mt-16 sm:mt-20 pt-12 border-t border-brand-border text-center">
+          <h3 className="text-xl sm:text-2xl font-light text-brand-dark mb-3">
             Ainda tem dúvidas sobre privacidade?
           </h3>
-          <p className="text-sm text-[#666] mb-8 max-w-md mx-auto">
+          <p className="text-sm text-brand-text mb-8 max-w-md mx-auto">
             Entre em contato com nosso Encarregado de Proteção de Dados para
             esclarecer qualquer questão sobre o tratamento dos seus dados.
           </p>
           <Link
             href="/contato"
-            className="inline-block bg-[#1a1a1a] text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
+            className="inline-block bg-brand-dark text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
           >
             Fale conosco
           </Link>

@@ -20,6 +20,18 @@ import { brandHandles } from "../../../data/brands";
 
 const ITEMS_PER_PAGE = 12;
 
+// Filtros de opção no formato de URL da Shopify: ?filter.v.option.tamanho=M&filter.v.option.cor=Preto
+// (mesma opção = OU, opções diferentes = E; resolvido pela própria Storefront API).
+const OPTION_PREFIX = "filter.v.option.";
+const getOptionFilters = (searchParams?: CategoryPageProps["searchParams"]) =>
+  Object.entries(searchParams ?? {}).flatMap(([key, value]) =>
+    key.startsWith(OPTION_PREFIX)
+      ? (Array.isArray(value) ? value : [value ?? ""])
+          .filter(Boolean)
+          .map((v) => ({ name: key.slice(OPTION_PREFIX.length), value: v }))
+      : []
+  );
+
 export const revalidate = 60;
 
 // Map sort parameter to sortKey and reverse
@@ -81,19 +93,6 @@ const getPriceFilterObjectFromParam = (
   return filter;
 };
 
-// Generate static params for all collections
-export async function generateStaticParams() {
-  const collections = await getCollections();
-
-  if (!collections || collections.length === 0) {
-    return [];
-  }
-
-  return collections.map((collection: Collection) => ({
-    category: collection.handle,
-  }));
-}
-
 interface CategoryPageProps {
   params: { category: string };
   searchParams?: { [key: string]: string | string[] | undefined };
@@ -121,6 +120,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const { sortKey: initialSortKey, reverse: initialReverse } =
     getSortOptionsFromParam(sortParam);
   const priceFilterObject = getPriceFilterObjectFromParam(priceRangeParam);
+  const optionFilters = getOptionFilters(searchParams);
 
   // Fetch category data
   const categoryCacheOptions: ShopifyFetchOptions["next"] = {
@@ -135,6 +135,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     reverse: initialReverse,
     filters: priceFilterObject ? [priceFilterObject] : undefined,
     tags: tagsForApi,
+    options: optionFilters,
   };
 
   if (afterCursor) {
@@ -157,12 +158,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       <div className="min-h-screen bg-white">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
           <h1 className="text-2xl font-bold mb-4">Categoria não encontrada</h1>
-          <p className="mb-8 text-[#666]">
+          <p className="mb-8 text-brand-text">
             A categoria que você está procurando não existe ou foi removida.
           </p>
           <a
             href="/shop"
-            className="inline-block bg-[#1a1a1a] text-white py-3 px-8 text-xs tracking-[0.15em] uppercase font-medium hover:bg-gray-800 transition-colors"
+            className="inline-block bg-brand-dark text-white py-3 px-8 text-xs tracking-[0.15em] uppercase font-medium hover:bg-gray-800 transition-colors"
           >
             Voltar para a loja
           </a>
@@ -193,6 +194,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       ? tagsParamValue.join(",")
       : tagsParamValue;
   }
+  if (optionFilters.length > 0) baseQueryForProductList.options = JSON.stringify(optionFilters);
   baseQueryForProductList.first = String(ITEMS_PER_PAGE);
 
   // Total products count
@@ -227,6 +229,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 currentCategoryHandle={category}
                 currentPriceRange={Array.isArray(priceRangeParam) ? priceRangeParam[0] : priceRangeParam}
                 categoryTags={uniqueTags}
+                optionFilters={(categoryData.products.filters ?? []).filter((f) =>
+                  f.id.startsWith(OPTION_PREFIX)
+                )}
                 totalProducts={initialProducts.length}
               />
               <div className="text-[12px] lowercase text-grey">

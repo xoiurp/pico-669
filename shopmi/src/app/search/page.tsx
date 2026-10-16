@@ -327,7 +327,7 @@ function SearchPageContent() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="buscar por nome, categoria, coleção..."
-              className="h-12 flex-1 bg-transparent px-4 text-[13px] text-black outline-none placeholder:text-grey"
+              className="h-12 flex-1 bg-transparent px-4 text-[16px] md:text-[13px] text-black outline-none placeholder:text-grey"
             />
             <button
               type="submit"

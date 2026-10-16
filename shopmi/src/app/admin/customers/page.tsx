@@ -374,7 +374,7 @@ export default function CustomersPage() {
                         <tr key={customer.id} className="border-b hover:bg-gray-50">
                           <td className="p-4">
                             <div className="flex items-center">
-                              <div className="w-10 h-10 bg-[#1a1a1a] rounded-full flex items-center justify-center text-white font-bold mr-3">
+                              <div className="w-10 h-10 bg-brand-dark rounded-full flex items-center justify-center text-white font-bold mr-3">
                                 {getCustomerName(customer)[0]}
                               </div>
                               <div>

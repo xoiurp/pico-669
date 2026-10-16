@@ -18,8 +18,13 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
 
   const activeTags = searchParams.getAll("tag");
   const activePriceRange = searchParams.get("priceRange");
+  // Filtros de opção no formato da Shopify (?filter.v.option.tamanho=M)
+  const activeOptions = Array.from(searchParams.entries()).filter(([k]) =>
+    k.startsWith("filter.v.option.")
+  );
   const hasFilters =
     activeTags.length > 0 ||
+    activeOptions.length > 0 ||
     (activePriceRange && activePriceRange !== "any");
 
   if (!hasFilters) return null;
@@ -43,6 +48,10 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
         .forEach((t) => current.append("tag", t));
     } else if (filterType === "priceRange") {
       current.delete("priceRange");
+    } else if (filterType.startsWith("filter.v.option.") && value) {
+      const existing = current.getAll(filterType);
+      current.delete(filterType);
+      existing.filter((v) => v !== value).forEach((v) => current.append(filterType, v));
     }
 
     current.delete("after");
@@ -56,6 +65,7 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     current.delete("tag");
     current.delete("priceRange");
+    activeOptions.forEach(([k]) => current.delete(k));
     current.delete("after");
     current.delete("before");
 
@@ -77,6 +87,21 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
           </button>
         </span>
       )}
+      {activeOptions.map(([key, value]) => (
+        <span
+          key={key + value}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-placeholder text-[12px] lowercase text-black border border-nav-border"
+        >
+          {key.slice("filter.v.option.".length)}: {value}
+          <button
+            onClick={() => removeFilter(key, value)}
+            className="text-grey hover:text-black transition-colors"
+            aria-label={`remover ${value}`}
+          >
+            <X size={12} />
+          </button>
+        </span>
+      ))}
       {activeTags.map((tag) => (
         <span
           key={tag}

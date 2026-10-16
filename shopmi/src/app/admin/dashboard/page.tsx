@@ -42,6 +42,7 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import CustomerSyncButton from '@/components/admin/CustomerSyncButton';
+import { brand } from "@/brand";
 
 // Interfaces para tipagem
 interface DashboardMetrics {
@@ -291,13 +292,13 @@ export default function AdminDashboard() {
         {/* Logo */}
         <div className="p-6 border-b">
           <div className="flex items-center">
-            <img src="/logo-pico.svg" alt="PICO" className="h-8 w-8" />
+            <img src="/logo.svg" alt={brand.name} className="h-8 w-8" />
           </div>
         </div>
 
         {/* Menu Items */}
         <nav className="flex-1 p-4 space-y-2">
-          <div className={`flex items-center p-3 rounded-lg bg-[#1a1a1a] text-white ${!sidebarOpen && 'justify-center'}`}>
+          <div className={`flex items-center p-3 rounded-lg bg-brand-dark text-white ${!sidebarOpen && 'justify-center'}`}>
             <BarChart3 className="h-5 w-5" />
             {sidebarOpen && <span className="ml-3">Dashboard</span>}
           </div>
@@ -330,7 +331,7 @@ export default function AdminDashboard() {
         {/* User Info */}
         <div className="p-4 border-t">
           <div className={`flex items-center ${!sidebarOpen && 'justify-center'}`}>
-            <div className="w-8 h-8 bg-[#1a1a1a] rounded-full flex items-center justify-center text-white font-bold">
+            <div className="w-8 h-8 bg-brand-dark rounded-full flex items-center justify-center text-white font-bold">
               {session.user.name?.[0] || 'A'}
             </div>
             {sidebarOpen && (
@@ -390,7 +391,7 @@ export default function AdminDashboard() {
                   variant="outline"
                   size="sm"
                   onClick={fetchDashboardData}
-                  className="bg-[#1a1a1a] text-white hover:bg-[#E05A00]"
+                  className="bg-brand-dark text-white hover:bg-[#E05A00]"
                 >
                   Filtrar
                 </Button>

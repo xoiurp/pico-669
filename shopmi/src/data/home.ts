@@ -1,16 +1,19 @@
 import type { HomeRow, VideoBanner } from "@/types/storefront";
+import { brand } from "@/brand";
 
 const img = (f: string) => `/images/${f}`;
 
 // TODO(pico): copy de campanha (hero/banners/textSection) é placeholder até o
 // cliente enviar a campanha e os assets da Pico. Traduzida no estilo lowercase:colon.
 export const hero = {
-  image: img("header-pico.webp"),
+  image: img("hero.webp"),
   heading: "nova:coleção",
-  sub: "verão:26 // pico",
+  sub: `verão:26 // ${brand.slug}`,
   cta: "comprar:agora",
   href: "/shop/camisetas",
 };
+
+export const announcementHref = "/shop/camisetas";
 
 export const announcements = [
   "enviamos para todo o brasil",
@@ -61,7 +64,7 @@ export const textSection = {
 };
 
 export const newsletter = {
-  heading: "seja membro pico | receba as novidades e atualizações:",
+  heading: `seja membro ${brand.slug} | receba as novidades e atualizações:`,
   perks: [
     "acesso antecipado aos lançamentos",
     "convites para eventos exclusivos",
@@ -71,6 +74,18 @@ export const newsletter = {
   disclaimer:
     "ao se cadastrar você concorda com nossos termos & condições e política de privacidade",
 };
+
+// Coluna "shop" do rodapé (as colunas de ajuda e institucional são fixas no Footer).
+export const footerShopLinks = [
+  { label: "ver tudo", href: "/shop/produtos" },
+  { label: "camisetas", href: "/shop/camisetas" },
+  { label: "camisas", href: "/shop/camisas" },
+  { label: "moletons", href: "/shop/moletons" },
+  { label: "calças", href: "/shop/calcas" },
+  { label: "shorts", href: "/shop/shorts" },
+  { label: "óculos de sol", href: "/shop/oculos-de-sol" },
+  { label: "sale", href: "/shop/sale" },
+];
 
 export const nav = {
   left: [

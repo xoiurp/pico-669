@@ -5,12 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { announcements, nav, mobileNav, megaMenus } from "@/data/home";
+import { announcements, announcementHref, nav, mobileNav, megaMenus } from "@/data/home";
 import { ArrowRight, Close, Logo, Account, Search, Bag, Menu } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
 import { getCollections, getProducts, getProductsByCollection, Collection } from "@/lib/shopify";
 import { toCardProduct } from "@/lib/card-product";
 import type { Product as CardProduct } from "@/types/storefront";
+import { brand } from "@/brand";
 
 export function Header() {
   const pathname = usePathname();
@@ -20,6 +21,10 @@ export function Header() {
   const [barOpen, setBarOpen] = useState(true);
   const [msg, setMsg] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (drawerRef.current) drawerRef.current.inert = !menuOpen;
+  }, [menuOpen]);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [featured, setFeatured] = useState<Collection | null>(null);
@@ -146,11 +151,11 @@ export function Header() {
       {/* announcement bar */}
       {barOpen && (
         <div className="relative grid h-[25px] place-items-center bg-announcement px-10 text-[12px] text-white">
-          <Link href="/shop/camisetas" className="flex items-center gap-[5px]">
-            <span key={msg} className="animate-[ab-fadein_0.4s_ease]">
+          <Link href={announcementHref} className="flex min-w-0 max-w-full items-center gap-[5px]">
+            <span key={msg} className="block min-w-0 animate-[ab-fadein_0.4s_ease] truncate">
               {announcements[msg]}
             </span>
-            <ArrowRight className="h-2 w-3" />
+            <ArrowRight className="h-2 w-3 shrink-0" />
           </Link>
           <button
             aria-label="close"
@@ -190,7 +195,7 @@ export function Header() {
               </li>
             ))}
           </ul>
-          <Link href="/" aria-label="pico home" className="justify-self-center">
+          <Link href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
             <Logo className="h-[18px] w-auto" />
           </Link>
           <ul className="flex items-center justify-end gap-6">
@@ -209,7 +214,7 @@ export function Header() {
             </button>
             <button aria-label="search" onClick={() => setSearchOpen(true)}><Search className="h-5 w-5" /></button>
           </div>
-          <Link href="/" aria-label="pico home" className="justify-self-center">
+          <Link href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
             <Logo className="h-4 w-auto" />
           </Link>
           <div className="flex items-center justify-end gap-3">
@@ -223,7 +228,7 @@ export function Header() {
 
         {/* mega menu panel (desktop) — full width, about:blank styling; content by type */}
         {openMenu && megaMenus[openMenu] && (
-          <div className="absolute inset-x-0 top-full hidden border-b border-nav-border bg-white text-black lg:block">
+          <div className="absolute inset-x-0 top-full hidden border-b border-nav-border bg-white text-black animate-in fade-in slide-in-from-top-1 duration-200 lg:block">
             {(() => {
               const cfg = megaMenus[openMenu];
 
@@ -370,17 +375,27 @@ export function Header() {
 
       {/* mobile drawer — fica FORA do <nav>: o backdrop-blur do nav cria um
           containing block e quebra o position:fixed do painel no Safari */}
-        {menuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            ref={drawerRef}
+            className={cn("fixed inset-0 z-50 lg:hidden", !menuOpen && "pointer-events-none")}
+          >
             <div
-              className="absolute inset-0 bg-black/30"
+              className={cn(
+                "absolute inset-0 bg-black/30 transition-opacity duration-300",
+                menuOpen ? "opacity-100" : "opacity-0"
+              )}
               onClick={() => setMenuOpen(false)}
               aria-hidden
             />
-            <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-[360px] flex-col bg-white text-black">
+            <div
+              className={cn(
+                "absolute inset-y-0 left-0 flex w-[85%] max-w-[360px] flex-col bg-white text-black transition-transform duration-300 ease-out",
+                menuOpen ? "translate-x-0" : "-translate-x-full"
+              )}
+            >
               {/* drawer top bar */}
               <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-nav-border px-4">
-                <Link href="/" aria-label="pico home" onClick={() => setMenuOpen(false)}>
+                <Link href="/" aria-label={`${brand.slug} home`} onClick={() => setMenuOpen(false)}>
                   <Logo className="h-4 w-auto" />
                 </Link>
                 <button aria-label="fechar menu" onClick={() => setMenuOpen(false)} className="p-1">
@@ -434,7 +449,7 @@ export function Header() {
                         </button>
 
                         {sectionOpen && (
-                          <div className="px-4 pb-5">
+                          <div className="px-4 pb-5 animate-in fade-in slide-in-from-top-1 duration-300">
                             {cfg.type === "links" && (
                               <div className="flex flex-col gap-4">
                                 {cfg.columns.map((col) => (
@@ -533,7 +548,6 @@ export function Header() {
               </div>
             </div>
           </div>
-        )}
     </header>
   );
 }

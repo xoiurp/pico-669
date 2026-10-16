@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { brand } from "@/brand";
 import {
   Accordion,
   AccordionContent,
@@ -10,7 +11,7 @@ import {
 export const dynamic = "force-static";
 
 export const metadata = {
-  title: "FAQ - PICO",
+  title: `FAQ - ${brand.name}`,
   description:
     "Perguntas frequentes sobre pedidos, envio, devoluções, pagamentos e mais.",
 };
@@ -36,11 +37,6 @@ const faqCategories = [
           "Sim! Assim que seu pedido for despachado, enviaremos um e-mail com o código de rastreamento. Você também pode acompanhar o status do seu pedido acessando sua conta no painel do cliente, na seção \"Meus Pedidos\".",
       },
       {
-        question: "Vocês fazem envio internacional?",
-        answer:
-          "No momento, realizamos envios para todo o território nacional. Estamos trabalhando para disponibilizar envios internacionais em breve. Assine nossa newsletter para ser notificado quando essa opção estiver disponível.",
-      },
-      {
         question: "Posso alterar o endereço de entrega após finalizar o pedido?",
         answer:
           "Se o pedido ainda não foi despachado, entre em contato com nosso suporte o mais rápido possível para solicitar a alteração. Após o despacho, infelizmente não é possível alterar o endereço de entrega.",
@@ -63,7 +59,7 @@ const faqCategories = [
       {
         question: "Posso parcelar minha compra?",
         answer:
-          "Sim, oferecemos parcelamento em até 12x nos cartões de crédito. Parcelas de até 3x são sem juros. Para parcelamentos acima de 3x, os juros da operadora do cartão podem ser aplicados. O valor de cada parcela é exibido na finalização da compra.",
+          `Sim, você pode parcelar em até ${brand.installments}x sem juros no cartão de crédito. O valor de cada parcela é exibido na finalização da compra.`,
       },
       {
         question: "O que fazer se meu pagamento for recusado?",
@@ -108,7 +104,7 @@ const faqCategories = [
       {
         question: "Como entrar em contato com o suporte?",
         answer:
-          "Você pode entrar em contato conosco através do e-mail suporte@pico.com.br, pelo chat disponível no canto inferior direito do site (horário comercial), ou através das nossas redes sociais. Nosso tempo médio de resposta é de até 24 horas em dias úteis.",
+          `Você pode entrar em contato conosco através do e-mail ${brand.supportEmail}, pelo chat disponível no canto inferior direito do site (horário comercial), ou através das nossas redes sociais. Nosso tempo médio de resposta é de até 24 horas em dias úteis.`,
       },
       {
         question: "Posso cancelar meu pedido?",
@@ -123,31 +119,31 @@ export default function FaqPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative w-full bg-[#f5f5f5] pt-[120px] md:pt-[140px] pb-12 md:pb-16">
+      <section className="relative w-full bg-brand-bg-subtle pt-[120px] md:pt-[140px] pb-12 md:pb-16">
         <div className="text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
           {/* Breadcrumb */}
           <nav className="mb-6">
-            <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-[#666]">
+            <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-brand-text">
               <li>
                 <Link
                   href="/"
-                  className="hover:text-[#1a1a1a] transition-colors uppercase"
+                  className="hover:text-brand-dark transition-colors uppercase"
                 >
                   Home
                 </Link>
               </li>
               <li className="text-[#ccc]">/</li>
-              <li className="text-[#1a1a1a] font-medium uppercase">FAQ</li>
+              <li className="text-brand-dark font-medium uppercase">FAQ</li>
             </ol>
           </nav>
 
           {/* Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#1a1a1a] tracking-wide mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-brand-dark tracking-wide mb-6">
             FAQ
           </h1>
 
           {/* Subtitle */}
-          <p className="text-sm sm:text-base text-[#666] max-w-2xl mx-auto leading-relaxed font-light">
+          <p className="text-sm sm:text-base text-brand-text max-w-2xl mx-auto leading-relaxed font-light">
             Se você tem alguma dúvida, consulte nossa lista de perguntas
             frequentes antes de entrar em contato para assistência.
           </p>
@@ -160,7 +156,7 @@ export default function FaqPage() {
           {faqCategories.map((category) => (
             <section key={category.title}>
               {/* Category Title */}
-              <h2 className="text-2xl sm:text-3xl font-light text-[#1a1a1a] mb-6 sm:mb-8">
+              <h2 className="text-2xl sm:text-3xl font-light text-brand-dark mb-6 sm:mb-8">
                 {category.title}
               </h2>
 
@@ -170,12 +166,12 @@ export default function FaqPage() {
                   <AccordionItem
                     key={index}
                     value={`${category.title}-${index}`}
-                    className="border-b border-[#e0e0e0] last:border-b-0"
+                    className="border-b border-brand-border last:border-b-0"
                   >
-                    <AccordionTrigger className="text-sm sm:text-base font-medium text-[#1a1a1a] hover:no-underline py-5 sm:py-6 text-left">
+                    <AccordionTrigger className="text-sm sm:text-base font-medium text-brand-dark hover:no-underline py-5 sm:py-6 text-left">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-sm text-[#666] leading-relaxed">
+                    <AccordionContent className="text-sm text-brand-text leading-relaxed">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
@@ -186,17 +182,17 @@ export default function FaqPage() {
         </div>
 
         {/* Contact CTA */}
-        <div className="mt-16 sm:mt-20 pt-12 border-t border-[#e0e0e0] text-center">
-          <h3 className="text-xl sm:text-2xl font-light text-[#1a1a1a] mb-3">
+        <div className="mt-16 sm:mt-20 pt-12 border-t border-brand-border text-center">
+          <h3 className="text-xl sm:text-2xl font-light text-brand-dark mb-3">
             Não encontrou o que procurava?
           </h3>
-          <p className="text-sm text-[#666] mb-8 max-w-md mx-auto">
+          <p className="text-sm text-brand-text mb-8 max-w-md mx-auto">
             Nossa equipe está pronta para ajudar. Entre em contato e
             responderemos o mais rápido possível.
           </p>
           <Link
             href="/contato"
-            className="inline-block bg-[#1a1a1a] text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
+            className="inline-block bg-brand-dark text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
           >
             Fale conosco
           </Link>

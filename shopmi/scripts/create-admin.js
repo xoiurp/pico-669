@@ -1,44 +1,31 @@
+// Cria o usuário administrador, ou redefine a senha se ele já existir.
+// Uso: ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run db:seed
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
-async function createAdmin() {
-  try {
-    // Verificar se já existe um admin
-    const existingAdmin = await prisma.user.findFirst({
-      where: { role: 'ADMIN' }
-    });
-
-    if (existingAdmin) {
-      console.log('✅ Já existe um usuário administrador:', existingAdmin.email);
-      return;
-    }
-
-    // Hash da senha
-    const passwordHash = await bcrypt.hash('admin123', 12);
-
-    // Criar usuário admin
-    const admin = await prisma.user.create({
-      data: {
-        name: 'Administrador',
-        email: 'admin@shopmi.com',
-        passwordHash,
-        role: 'ADMIN',
-        emailVerified: new Date(),
-      },
-    });
-
-    console.log('✅ Usuário administrador criado com sucesso!');
-    console.log('Email:', admin.email);
-    console.log('Senha: admin123');
-    console.log('Acesse: /admin/signin');
-
-  } catch (error) {
-    console.error('❌ Erro ao criar administrador:', error);
-  } finally {
-    await prisma.$disconnect();
+async function main() {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password || password.length < 12) {
+    console.error('Defina ADMIN_EMAIL e ADMIN_PASSWORD (mínimo 12 caracteres).');
+    process.exitCode = 1;
+    return;
   }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const admin = await prisma.user.upsert({
+    where: { email },
+    update: { passwordHash, role: 'ADMIN' },
+    create: { email, name: 'Administrador', passwordHash, role: 'ADMIN', emailVerified: new Date() },
+  });
+  console.log('Admin pronto:', admin.email, '→ /admin/signin');
 }
 
-createAdmin(); 
+main()
+  .catch((e) => {
+    console.error('Erro ao criar administrador:', e);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

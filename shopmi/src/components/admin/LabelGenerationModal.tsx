@@ -378,7 +378,7 @@ export default function LabelGenerationModal({
                     {selectedOrders.map(order => (
                       <div key={order.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-3">
-                          <div className="w-8 h-8 bg-[#1a1a1a] rounded-full flex items-center justify-center text-white text-sm font-bold">
+                          <div className="w-8 h-8 bg-brand-dark rounded-full flex items-center justify-center text-white text-sm font-bold">
                             {order.name.slice(-2)}
                           </div>
                           <div>
@@ -555,7 +555,7 @@ export default function LabelGenerationModal({
                 <Button variant="outline" onClick={handleClose}>
                   Cancelar
                 </Button>
-                <Button onClick={generateLabels} className="bg-[#1a1a1a] hover:bg-[#E55A00]">
+                <Button onClick={generateLabels} className="bg-brand-dark hover:bg-[#E55A00]">
                   <Printer className="h-4 w-4 mr-2" />
                   Gerar Etiquetas
                 </Button>
@@ -574,7 +574,7 @@ export default function LabelGenerationModal({
               {/* Barra de Progresso */}
               <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
                 <div 
-                  className="bg-[#1a1a1a] h-2 rounded-full transition-all duration-300"
+                  className="bg-brand-dark h-2 rounded-full transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 ></div>
               </div>
@@ -605,7 +605,7 @@ export default function LabelGenerationModal({
                   href="https://melhorenvio.com.br/carrinho"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#1a1a1a] hover:bg-[#E55A00]"
+                  className="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-brand-dark hover:bg-[#E55A00]"
                 >
                   <Truck className="h-4 w-4 mr-2" />
                   Ver Carrinho no Melhor Envio
@@ -629,7 +629,7 @@ export default function LabelGenerationModal({
                 <Button variant="outline" onClick={handleClose}>
                   Fechar
                 </Button>
-                <Button onClick={() => setStep('config')} className="bg-[#1a1a1a] hover:bg-[#E55A00]">
+                <Button onClick={() => setStep('config')} className="bg-brand-dark hover:bg-[#E55A00]">
                   Tentar Novamente
                 </Button>
               </div>

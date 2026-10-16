@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { brand } from "@/brand";
 
 // Tipos para as requisições
 interface Address {
@@ -90,7 +91,7 @@ const apiClient = axios.create({
     'Authorization': formatToken(TOKEN),
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    'User-Agent': 'NineCO (contato@nineco.com.br)'
+    'User-Agent': `${brand.name} (${brand.email})`
   },
   timeout: 5000 // 5 segundos
 });

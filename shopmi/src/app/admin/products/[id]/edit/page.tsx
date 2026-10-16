@@ -228,7 +228,7 @@ export default function EditProductPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="bg-[#1a1a1a] hover:bg-[#E05A00] text-white px-6 py-2 rounded-lg font-medium flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-brand-dark hover:bg-[#E05A00] text-white px-6 py-2 rounded-lg font-medium flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? (
               <>

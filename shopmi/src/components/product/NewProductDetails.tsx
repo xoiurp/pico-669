@@ -76,7 +76,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const [quantity, setQuantity] = useState(1);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   // UI-only: qual acordeão está aberto (não afeta lógica de compra)
-  const [openPanel, setOpenPanel] = useState<string | null>(null);
+  const [openPanel, setOpenPanel] = useState<string | null>("entrega e frete"); // começa com "entrega e frete" aberta
 
   // Get available sizes from variants
   const availableSizes = useMemo(() => {
@@ -421,7 +421,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
               </button>
             )}
           </div>
-          <div className="flex divide-x divide-nav-border border border-nav-border">
+          <div className="flex flex-wrap divide-x divide-nav-border border border-nav-border">
             {availableSizes.map((size) => {
               const isAvailable = isSizeAvailable(size);
               return (
@@ -546,7 +546,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         onClick={handleBuyNow}
         disabled={!canAddToCart || buyNowLoading}
         variant="outline"
-        className="hidden h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
+        className="inline-flex h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
         {buyNowLoading ? "redirecionando..." : "comprar agora"}
       </Button>
@@ -558,12 +558,13 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
 
       {/* Accordions (about:blank: toggle row com +) */}
       <div className="border-t border-nav-border pt-4 text-[12px]">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        {/* 3 abas sempre lado a lado: sem quebra, fonte acompanha a largura da tela (mín. 9px em 320px) */}
+        <div className="flex items-center justify-between gap-1 whitespace-nowrap text-[clamp(9px,2.8vw,12px)] lg:justify-start lg:gap-x-8 lg:text-[12px]">
           {panels.map((p) => (
             <button
               key={p.key}
               onClick={() => setOpenPanel(openPanel === p.key ? null : p.key)}
-              className="flex items-center gap-1.5 lowercase transition-opacity hover:opacity-60"
+              className="flex items-center gap-0.5 lowercase transition-opacity hover:opacity-60"
             >
               <span className={cn("text-grey transition-transform", openPanel === p.key && "rotate-45")}>+</span>
               {p.key}
@@ -591,7 +592,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
       </div>
 
       {/* Barra de compra sticky (mobile) — preço + cta sempre visíveis, como na referência */}
-      <div className="fixed inset-x-3 bottom-3 z-40 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 lg:hidden">
         <button
           onClick={handleAddToCart}
           disabled={!canAddToCart}
@@ -612,26 +613,26 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
       {/* Size Chart Modal */}
       {sizeChartData && (
         <Dialog open={sizeChartOpen} onOpenChange={setSizeChartOpen}>
-          <DialogContent className="w-[calc(100%-32px)] sm:max-w-[600px] max-h-[80vh] overflow-y-auto rounded-xl sm:rounded-xl border border-[#e0e0e0] p-0">
-            <DialogHeader className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b border-[#e0e0e0]">
-              <DialogTitle className="text-sm sm:text-lg font-semibold text-[#1a1a1a] uppercase tracking-wider flex items-center gap-2">
+          <DialogContent className="w-[calc(100%-32px)] sm:max-w-[600px] max-h-[80vh] overflow-y-auto rounded-xl sm:rounded-xl border border-brand-border p-0">
+            <DialogHeader className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b border-brand-border">
+              <DialogTitle className="text-sm sm:text-lg font-semibold text-brand-dark uppercase tracking-wider flex items-center gap-2">
                 <Ruler className="w-4 h-4 sm:w-5 sm:h-5" />
                 Guia de Tamanhos
               </DialogTitle>
-              <DialogDescription className="text-[11px] sm:text-xs text-[#666] mt-1">
+              <DialogDescription className="text-[11px] sm:text-xs text-brand-text mt-1">
                 Confira as medidas para escolher o tamanho ideal
               </DialogDescription>
             </DialogHeader>
             <div className="px-4 sm:px-6 py-4 sm:py-6">
               {sizeChartData.type === "json" ? (
-                <div>
+                <div className="overflow-x-auto">
                   <table className="w-full text-[11px] sm:text-sm">
                     <thead>
                       <tr>
                         {sizeChartData.headers.map((header, i) => (
                           <th
                             key={i}
-                            className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs uppercase tracking-wider font-medium text-[#666] bg-[#f5f5f5] border-b border-[#e0e0e0]"
+                            className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs uppercase tracking-wider font-medium text-brand-text bg-brand-bg-subtle border-b border-brand-border"
                           >
                             {header}
                           </th>
@@ -642,12 +643,12 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                       {sizeChartData.rows.map((row, rowIndex) => (
                         <tr
                           key={rowIndex}
-                          className={rowIndex % 2 === 0 ? "bg-white" : "bg-[#f5f5f5]"}
+                          className={rowIndex % 2 === 0 ? "bg-white" : "bg-brand-bg-subtle"}
                         >
                           {row.map((cell, cellIndex) => (
                             <td
                               key={cellIndex}
-                              className="px-2 sm:px-4 py-2 sm:py-3 text-[#1a1a1a] border-b border-[#e0e0e0] text-[11px] sm:text-sm"
+                              className="px-2 sm:px-4 py-2 sm:py-3 text-brand-dark border-b border-brand-border text-[11px] sm:text-sm"
                             >
                               {cell}
                             </td>
@@ -659,15 +660,15 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                 </div>
               ) : (
                 <div
-                  className="prose prose-gray max-w-none text-[11px] sm:text-sm text-[#1a1a1a] [&_table]:w-full [&_table]:border-collapse [&_th]:px-2 [&_th]:sm:px-4 [&_th]:py-2 [&_th]:sm:py-3 [&_th]:text-left [&_th]:text-[10px] [&_th]:sm:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:font-medium [&_th]:text-[#666] [&_th]:bg-[#f5f5f5] [&_th]:border-b [&_th]:border-[#e0e0e0] [&_td]:px-2 [&_td]:sm:px-4 [&_td]:py-2 [&_td]:sm:py-3 [&_td]:border-b [&_td]:border-[#e0e0e0] [&_tr:nth-child(even)]:bg-[#f5f5f5]"
+                  className="overflow-x-auto prose prose-gray max-w-none text-[11px] sm:text-sm text-brand-dark [&_table]:w-full [&_table]:border-collapse [&_th]:px-2 [&_th]:sm:px-4 [&_th]:py-2 [&_th]:sm:py-3 [&_th]:text-left [&_th]:text-[10px] [&_th]:sm:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:font-medium [&_th]:text-brand-text [&_th]:bg-brand-bg-subtle [&_th]:border-b [&_th]:border-brand-border [&_td]:px-2 [&_td]:sm:px-4 [&_td]:py-2 [&_td]:sm:py-3 [&_td]:border-b [&_td]:border-brand-border [&_tr:nth-child(even)]:bg-brand-bg-subtle"
                   dangerouslySetInnerHTML={{ __html: sizeChartData.html }}
                 />
               )}
 
               {/* How to measure tip */}
-              <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-[#f5f5f5] border border-[#e0e0e0] rounded-lg">
-                <p className="text-[11px] sm:text-xs text-[#666] leading-relaxed">
-                  <span className="font-medium text-[#1a1a1a] uppercase tracking-wider">Como medir:</span>{" "}
+              <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-brand-bg-subtle border border-brand-border rounded-lg">
+                <p className="text-[11px] sm:text-xs text-brand-text leading-relaxed">
+                  <span className="font-medium text-brand-dark uppercase tracking-wider">Como medir:</span>{" "}
                   Use uma fita métrica flexível. Meça rente ao corpo, sem apertar. Em caso de dúvida entre dois tamanhos, escolha o maior.
                 </p>
               </div>

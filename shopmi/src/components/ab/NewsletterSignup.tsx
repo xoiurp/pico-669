@@ -59,12 +59,12 @@ export function NewsletterSignup({ newsletter }: { newsletter: NewsletterContent
           placeholder="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-[50px] border-b border-black bg-transparent px-2 text-center text-[14px] outline-none placeholder:text-grey"
+          className="h-[50px] border-b border-black bg-transparent px-2 text-center text-[16px] md:text-[14px] outline-none placeholder:text-grey"
         />
         <input
           type="tel"
           placeholder="phone number"
-          className="h-[50px] border-b border-black bg-transparent px-2 text-center text-[14px] outline-none placeholder:text-grey"
+          className="h-[50px] border-b border-black bg-transparent px-2 text-center text-[16px] md:text-[14px] outline-none placeholder:text-grey"
         />
         <button
           type="submit"

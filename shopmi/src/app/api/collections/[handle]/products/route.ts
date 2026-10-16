@@ -25,6 +25,19 @@ export async function GET(
   // const productTypesParam = searchParams.get('productTypes'); // REMOVIDO
 
   const tags = tagsParam ? tagsParam.split(',') : undefined;
+
+  // Filtros de opção (tamanho, cor) repassados pela lista: JSON [{ name, value }]
+  let options: { name: string; value: string }[] | undefined;
+  try {
+    const parsed = JSON.parse(searchParams.get('options') || '[]');
+    if (Array.isArray(parsed)) {
+      options = parsed
+        .filter((o) => typeof o?.name === 'string' && typeof o?.value === 'string')
+        .slice(0, 20);
+    }
+  } catch {
+    options = undefined;
+  }
   // const productTypes = productTypesParam ? productTypesParam.split(',') : undefined; // REMOVIDO
 
   // Lógica para filtros de preço
@@ -72,6 +85,7 @@ export async function GET(
         // que então os combina internamente no array gqlProductFilters.
         filters: priceFilters,
         tags,
+        options,
         // productTypes // REMOVIDO
       },
       cacheOptions
