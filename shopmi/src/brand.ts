@@ -19,4 +19,13 @@ export const brand = {
   phone: "(19) 99413-3851",
   phoneHref: "tel:+5519994133851",
   address: "rua major solon, 996 — cambuí, campinas - sp",
+  whatsappUrl: "https://wa.me/5519994133851",
+  storeHours: "seg. a sáb. 10h–19h", // loja física
+  legalName: "PICO®",
+  cnpj: "", // TODO: CNPJ da empresa (vazio = não aparece no rodapé)
+
+  // Condições comerciais (rodapé e páginas de política)
+  installments: 6, // parcelas sem juros
+  freeShippingFrom: 499, // R$
+  returnDays: 7, // dias corridos para devolução
 };

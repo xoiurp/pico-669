@@ -75,6 +75,18 @@ export const newsletter = {
     "ao se cadastrar você concorda com nossos termos & condições e política de privacidade",
 };
 
+// Coluna "shop" do rodapé (as colunas de ajuda e institucional são fixas no Footer).
+export const footerShopLinks = [
+  { label: "ver tudo", href: "/shop/produtos" },
+  { label: "camisetas", href: "/shop/camisetas" },
+  { label: "camisas", href: "/shop/camisas" },
+  { label: "moletons", href: "/shop/moletons" },
+  { label: "calças", href: "/shop/calcas" },
+  { label: "shorts", href: "/shop/shorts" },
+  { label: "óculos de sol", href: "/shop/oculos-de-sol" },
+  { label: "sale", href: "/shop/sale" },
+];
+
 export const nav = {
   left: [
     { label: "loja", href: "/shop/produtos" },
