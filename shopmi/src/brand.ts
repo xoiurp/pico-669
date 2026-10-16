@@ -5,7 +5,7 @@ export const brand = {
   name: "PICO", // como aparece em títulos e textos ("Termos - PICO")
   slug: "pico", // versão lowercase usada no layout (aria-labels, newsletter)
   description: "Sua loja online com os melhores produtos.",
-  siteUrl: "https://pico.com.br", // fallback quando o host não informa a URL
+  siteUrl: "https://pico996.com.br", // fallback quando o host não informa a URL
 
   instagramUrl: "https://www.instagram.com/pico.996",
   instagramHandle: "@pico.oficial",
