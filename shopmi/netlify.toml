@@ -15,6 +15,7 @@
   ]
   secrets_scan_omit_keys = [
     "SHOPIFY_ADMIN_API_TOKEN",
+    "SUPERFRETE_TOKEN",
     "MELHOR_ENVIO_TOKEN",
     "MELHOR_ENVIO_CLIENT_SECRET",
     "DATABASE_URL",
