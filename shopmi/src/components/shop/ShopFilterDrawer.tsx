@@ -210,7 +210,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
         <div className="flex-1 overflow-y-auto px-6">
           <Accordion
             type="multiple"
-            defaultValue={["categories", "price", "tags", ...optionFilters.map((f) => f.id)]}
+            defaultValue={["price", "tags", ...optionFilters.map((f) => f.id)]}
             className="w-full"
           >
             {/* Categories */}
