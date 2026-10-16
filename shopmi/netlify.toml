@@ -25,13 +25,10 @@
   ]
   
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   NPM_VERSION = "10"
   # Configurações específicas do Netlify
   NETLIFY = "true"
-  # Configurar senhas para seed (serão geradas automaticamente se não definidas)
-  ADMIN_EMAIL = "admin@mibrasil.com"
-  CLIENT_EMAIL = "cliente@teste.com"
 
 [build.processing]
   skip_processing = false

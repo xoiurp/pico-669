@@ -5,6 +5,7 @@ import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { brand } from "@/brand";
 import { 
   User, 
   Package, 
@@ -24,8 +25,8 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1a1a1a] mx-auto"></div>
-          <p className="mt-4 text-[#666]">Carregando...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-dark mx-auto"></div>
+          <p className="mt-4 text-brand-text">Carregando...</p>
         </div>
       </div>
     );
@@ -35,10 +36,10 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#1a1a1a] mb-4">Acesso Negado</h1>
-          <p className="text-[#666] mb-6">Você precisa estar logado como cliente para acessar esta página.</p>
+          <h1 className="text-2xl font-bold text-brand-dark mb-4">Acesso Negado</h1>
+          <p className="text-brand-text mb-6">Você precisa estar logado como cliente para acessar esta página.</p>
           <Link href="/auth/signin">
-            <Button className="bg-[#1a1a1a] hover:bg-black">
+            <Button className="bg-brand-dark hover:bg-black">
               Fazer Login
             </Button>
           </Link>
@@ -52,7 +53,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5]">
+    <div className="min-h-screen bg-brand-bg-subtle">
       {/* Header do Dashboard */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -60,14 +61,14 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <Link href="/" className="flex items-center">
                 <img
-                  src="/logo-pico.svg"
-                  alt="PICO"
+                  src="/logo.svg"
+                  alt={brand.name}
                   className="h-8 w-auto mr-4"
                 />
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-[#1a1a1a]">Minha Conta</h1>
-                <p className="text-sm text-[#666]">Bem-vindo, {session.user.name}!</p>
+                <h1 className="text-2xl font-bold text-brand-dark">Minha Conta</h1>
+                <p className="text-sm text-brand-text">Bem-vindo, {session.user.name}!</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -98,7 +99,7 @@ export default function DashboardPage() {
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <User className="h-5 w-5 text-[#1a1a1a]" />
+                <User className="h-5 w-5 text-brand-dark" />
                 <span>Meu Perfil</span>
               </CardTitle>
               <CardDescription>
@@ -109,10 +110,10 @@ export default function DashboardPage() {
               <div className="space-y-2 text-sm">
                 <p><strong>Nome:</strong> {session.user.name}</p>
                 <p><strong>Email:</strong> {session.user.email}</p>
-                <p className="text-[#999]">Clique para editar suas informações</p>
+                <p className="text-brand-text-light">Clique para editar suas informações</p>
               </div>
               <Link href="/dashboard/profile" className="block mt-4">
-                <Button className="w-full bg-[#1a1a1a] hover:bg-black" size="sm">
+                <Button className="w-full bg-brand-dark hover:bg-black" size="sm">
                   Editar Perfil
                 </Button>
               </Link>
@@ -123,7 +124,7 @@ export default function DashboardPage() {
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Package className="h-5 w-5 text-[#1a1a1a]" />
+                <Package className="h-5 w-5 text-brand-dark" />
                 <span>Meus Pedidos</span>
               </CardTitle>
               <CardDescription>
@@ -132,8 +133,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-center py-4">
-                <Package className="h-12 w-12 text-[#e0e0e0] mx-auto mb-2" />
-                <p className="text-sm text-[#999] mb-4">
+                <Package className="h-12 w-12 text-brand-border mx-auto mb-2" />
+                <p className="text-sm text-brand-text-light mb-4">
                   Você ainda não fez nenhum pedido
                 </p>
               </div>
@@ -149,7 +150,7 @@ export default function DashboardPage() {
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <MapPin className="h-5 w-5 text-[#1a1a1a]" />
+                <MapPin className="h-5 w-5 text-brand-dark" />
                 <span>Meus Endereços</span>
               </CardTitle>
               <CardDescription>
@@ -158,8 +159,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-center py-4">
-                <MapPin className="h-12 w-12 text-[#e0e0e0] mx-auto mb-2" />
-                <p className="text-sm text-[#999] mb-4">
+                <MapPin className="h-12 w-12 text-brand-border mx-auto mb-2" />
+                <p className="text-sm text-brand-text-light mb-4">
                   Nenhum endereço cadastrado
                 </p>
               </div>
@@ -175,7 +176,7 @@ export default function DashboardPage() {
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Heart className="h-5 w-5 text-[#1a1a1a]" />
+                <Heart className="h-5 w-5 text-brand-dark" />
                 <span>Lista de Desejos</span>
               </CardTitle>
               <CardDescription>
@@ -184,8 +185,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-center py-4">
-                <Heart className="h-12 w-12 text-[#e0e0e0] mx-auto mb-2" />
-                <p className="text-sm text-[#999] mb-4">
+                <Heart className="h-12 w-12 text-brand-border mx-auto mb-2" />
+                <p className="text-sm text-brand-text-light mb-4">
                   Sua lista está vazia
                 </p>
               </div>
@@ -201,7 +202,7 @@ export default function DashboardPage() {
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <CreditCard className="h-5 w-5 text-[#1a1a1a]" />
+                <CreditCard className="h-5 w-5 text-brand-dark" />
                 <span>Pagamento</span>
               </CardTitle>
               <CardDescription>
@@ -210,8 +211,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-center py-4">
-                <CreditCard className="h-12 w-12 text-[#e0e0e0] mx-auto mb-2" />
-                <p className="text-sm text-[#999] mb-4">
+                <CreditCard className="h-12 w-12 text-brand-border mx-auto mb-2" />
+                <p className="text-sm text-brand-text-light mb-4">
                   Nenhum cartão salvo
                 </p>
               </div>
@@ -227,7 +228,7 @@ export default function DashboardPage() {
           <Card className="hover:shadow-md transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Settings className="h-5 w-5 text-[#1a1a1a]" />
+                <Settings className="h-5 w-5 text-brand-dark" />
                 <span>Configurações</span>
               </CardTitle>
               <CardDescription>
@@ -238,11 +239,11 @@ export default function DashboardPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Notificações por email</span>
-                  <div className="w-8 h-4 bg-[#e0e0e0] rounded-full"></div>
+                  <div className="w-8 h-4 bg-brand-border rounded-full"></div>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm">SMS de pedidos</span>
-                  <div className="w-8 h-4 bg-[#e0e0e0] rounded-full"></div>
+                  <div className="w-8 h-4 bg-brand-border rounded-full"></div>
                 </div>
               </div>
               <Link href="/dashboard/settings" className="block mt-4">
@@ -257,10 +258,10 @@ export default function DashboardPage() {
 
         {/* Seção de Ações Rápidas */}
         <div className="mt-12">
-          <h2 className="text-xl font-semibold text-[#1a1a1a] mb-6">Ações Rápidas</h2>
+          <h2 className="text-xl font-semibold text-brand-dark mb-6">Ações Rápidas</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link href="/shop">
-              <Button className="w-full h-16 bg-[#1a1a1a] hover:bg-black">
+              <Button className="w-full h-16 bg-brand-dark hover:bg-black">
                 <ShoppingBag className="h-6 w-6 mr-2" />
                 Comprar Agora
               </Button>

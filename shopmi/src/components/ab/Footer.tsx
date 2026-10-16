@@ -1,11 +1,12 @@
 import { Instagram, Logo } from "@/components/icons";
+import { brand } from "@/brand";
 
 export function Footer() {
   return (
     <footer className="grid place-items-center gap-6 py-[120px]">
-      <Logo role="img" aria-label="pico" className="h-6 w-auto" />
+      <Logo role="img" aria-label={brand.slug} className="h-6 w-auto" />
       <a
-        href="https://www.instagram.com/pico.996"
+        href={brand.instagramUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="instagram"

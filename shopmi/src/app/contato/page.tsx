@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { brand } from "@/brand";
 import {
   Accordion,
   AccordionContent,
@@ -10,9 +11,9 @@ import {
 export const dynamic = "force-static";
 
 export const metadata = {
-  title: "Contato - PICO",
+  title: `Contato - ${brand.name}`,
   description:
-    "Entre em contato com a equipe PICO. Estamos prontos para atender você.",
+    `Entre em contato com a equipe ${brand.name}. Estamos prontos para atender você.`,
 };
 
 const contatoCategories = [
@@ -22,7 +23,7 @@ const contatoCategories = [
       {
         question: "Quais são os canais de atendimento?",
         answer:
-          "Você pode entrar em contato conosco por e-mail em 996.pico@gmail.com, pelo chat ao vivo disponível no canto inferior direito do site durante o horário comercial, por telefone no (19) 99413-3851, ou através das nossas redes sociais no Instagram (@pico.oficial) e Facebook. Escolha o canal que for mais conveniente para você.",
+          `Você pode entrar em contato conosco por e-mail em ${brand.email}, pelo chat ao vivo disponível no canto inferior direito do site durante o horário comercial, por telefone no ${brand.phone}, ou através das nossas redes sociais no Instagram (${brand.instagramHandle}) e Facebook. Escolha o canal que for mais conveniente para você.`,
       },
       {
         question: "Qual o horário de atendimento?",
@@ -80,33 +81,33 @@ const contatoCategories = [
     title: "Informações da empresa",
     items: [
       {
-        question: "Onde fica a sede da PICO?",
+        question: `Onde fica a sede da ${brand.name}?`,
         answer:
           "Nossa sede está localizada na Rua Major Solon, 996, Cambuí, Campinas - SP. Nosso showroom funciona de segunda a sábado, das 10h às 19h, e você é muito bem-vindo para conhecer nossos produtos pessoalmente. Não é necessário agendamento.",
       },
       {
-        question: "A PICO possui lojas físicas?",
+        question: `A ${brand.name} possui lojas físicas?`,
         answer:
           "Além da nossa loja principal em Campinas, estamos presentes em pontos de venda selecionados em diversas cidades brasileiras. Para conhecer o ponto de venda mais próximo de você, entre em contato com nosso atendimento ou consulte a seção \"Nossas Lojas\" no rodapé do site.",
       },
       {
-        question: "Como posso trabalhar na PICO?",
+        question: `Como posso trabalhar na ${brand.name}?`,
         answer:
-          "Estamos sempre em busca de talentos que compartilhem nossa paixão por moda e inovação. Envie seu currículo para vagas@pico.com.br com o cargo de interesse no assunto do e-mail. Acompanhe também nossas vagas abertas no LinkedIn. Valorizamos diversidade, criatividade e comprometimento em nossa equipe.",
+          `Estamos sempre em busca de talentos que compartilhem nossa paixão por moda e inovação. Envie seu currículo para ${brand.jobsEmail} com o cargo de interesse no assunto do e-mail. Acompanhe também nossas vagas abertas no LinkedIn. Valorizamos diversidade, criatividade e comprometimento em nossa equipe.`,
       },
       {
-        question: "A PICO aceita parcerias e colaborações?",
+        question: `A ${brand.name} aceita parcerias e colaborações?`,
         answer:
-          "Sim, estamos abertos a parcerias com criadores de conteúdo, marcas complementares e iniciativas que estejam alinhadas aos nossos valores. Para propostas comerciais, envie um e-mail para parcerias@pico.com.br com detalhes da proposta. Nossa equipe analisará e retornará em até 5 dias úteis.",
+          `Sim, estamos abertos a parcerias com criadores de conteúdo, marcas complementares e iniciativas que estejam alinhadas aos nossos valores. Para propostas comerciais, envie um e-mail para ${brand.partnersEmail} com detalhes da proposta. Nossa equipe analisará e retornará em até 5 dias úteis.`,
       },
     ],
   },
 ];
 
 const contactTiles = [
-  { label: "e-mail", value: "996.pico@gmail.com", href: "mailto:996.pico@gmail.com" },
-  { label: "telefone", value: "(19) 99413-3851", href: "tel:+5519994133851" },
-  { label: "endereço", value: "rua major solon, 996 — cambuí, campinas - sp" },
+  { label: "e-mail", value: brand.email, href: `mailto:${brand.email}` },
+  { label: "telefone", value: brand.phone, href: brand.phoneHref },
+  { label: "endereço", value: brand.address },
 ];
 
 export default function ContatoPage() {
@@ -189,7 +190,7 @@ export default function ContatoPage() {
             prefere falar diretamente conosco?
           </p>
           <a
-            href="mailto:996.pico@gmail.com"
+            href={`mailto:${brand.email}`}
             className="mt-5 inline-grid h-[50px] place-items-center border border-black bg-black px-10 text-[13px] lowercase text-white transition-colors hover:bg-white hover:text-black"
           >
             enviar e-mail

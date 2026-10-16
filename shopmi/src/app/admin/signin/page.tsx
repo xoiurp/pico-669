@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff, Mail, Lock, Shield } from 'lucide-react';
+import { brand } from "@/brand";
 
 export default function AdminSignInPage() {
   const [email, setEmail] = useState('');
@@ -51,8 +52,8 @@ export default function AdminSignInPage() {
         <div className="text-center">
           <Link href="/" className="inline-block">
             <img
-              src="/logo-pico.svg"
-              alt="PICO"
+              src="/logo.svg"
+              alt={brand.name}
               className="h-12 w-auto mx-auto"
             />
           </Link>
@@ -70,7 +71,7 @@ export default function AdminSignInPage() {
         </div>
 
         <Card className="border-2 border-[#333]/20">
-          <CardHeader className="bg-[#1a1a1a]/5">
+          <CardHeader className="bg-brand-dark/5">
             <CardTitle className="flex items-center space-x-2">
               <Shield className="h-5 w-5 text-[#555]" />
               <span>Login Administrativo</span>
@@ -96,7 +97,7 @@ export default function AdminSignInPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@nineco.com"
+                    placeholder={`admin@${new URL(brand.siteUrl).hostname}`}
                     className="pl-10"
                     required
                   />
@@ -132,7 +133,7 @@ export default function AdminSignInPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#1a1a1a] hover:bg-[#E05A00]"
+                className="w-full bg-brand-dark hover:bg-[#E05A00]"
                 disabled={isLoading}
               >
                 {isLoading ? 'Verificando...' : 'Acessar Painel'}

@@ -29,7 +29,7 @@ export interface Product {
   image: string; // primary image (public path)
   hoverImage: string; // swap-on-hover image (public path)
   badge?: string; // "novo" | "reposto" | undefined
-  color?: ProductColor; // single colour of this product (Pico = 1 colour/product)
+  color?: ProductColor; // single colour of this product (1 colour per product)
   sizes: ProductSize[]; // available sizes (for the quick-add panel)
   variants: ProductVariant[]; // real Shopify variants (for the quick-add → cart)
   priceAmount: number; // numeric price (for the cart)

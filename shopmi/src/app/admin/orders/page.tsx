@@ -162,7 +162,7 @@ const CustomerRenderer = (params: ICellRendererParams) => {
   
   return (
     <div className="flex items-center">
-      <div className="w-8 h-8 bg-[#1a1a1a] rounded-full flex items-center justify-center text-white text-sm font-bold mr-3">
+      <div className="w-8 h-8 bg-brand-dark rounded-full flex items-center justify-center text-white text-sm font-bold mr-3">
         {customerName[0]}
       </div>
       <div>
@@ -675,7 +675,7 @@ export default function OrdersPage() {
               <Button
                 onClick={openLabelModal}
                 disabled={selectedEligibleCount === 0}
-                className="bg-[#1a1a1a] hover:bg-[#E55A00] text-white disabled:opacity-50"
+                className="bg-brand-dark hover:bg-[#E55A00] text-white disabled:opacity-50"
               >
                 <Printer className="h-4 w-4 mr-2" />
                 {selectedEligibleCount > 0 

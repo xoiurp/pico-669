@@ -500,7 +500,7 @@ export default function ProductsPage() {
             </Button>
             <Button
               onClick={() => router.push('/admin/products/new')}
-              className="bg-[#1a1a1a] hover:bg-[#E55A00] text-white"
+              className="bg-brand-dark hover:bg-[#E55A00] text-white"
             >
               <Plus className="h-4 w-4 mr-2" />
               Novo Produto

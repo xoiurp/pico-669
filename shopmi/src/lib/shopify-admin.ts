@@ -1,4 +1,5 @@
 import { ApolloClient, InMemoryCache, createHttpLink, gql } from '@apollo/client';
+import { brand } from "@/brand";
 
 // Tokens da API Shopify - usando variáveis de ambiente
 const SHOPIFY_STORE_DOMAIN = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
@@ -142,7 +143,7 @@ export const adminOperations = {
       title: productData.title,
       descriptionHtml: productData.descriptionHtml || "",
       productType: productData.productType || "",
-      vendor: productData.vendor || "PICO",
+      vendor: productData.vendor || brand.name,
       tags: productData.tags || [],
       images: images,
       variants: variants

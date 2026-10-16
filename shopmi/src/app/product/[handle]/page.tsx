@@ -53,15 +53,15 @@ export default async function ProductPage({
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center px-4">
-          <h1 className="text-2xl font-semibold text-[#1a1a1a] mb-4">
+          <h1 className="text-2xl font-semibold text-brand-dark mb-4">
             Produto não encontrado
           </h1>
-          <p className="text-[#666] mb-8">
+          <p className="text-brand-text mb-8">
             O produto que você está procurando não existe ou foi removido.
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center px-6 py-3 bg-[#1a1a1a] text-white text-sm uppercase tracking-wider font-medium hover:bg-black transition-colors"
+            className="inline-flex items-center justify-center px-6 py-3 bg-brand-dark text-white text-sm uppercase tracking-wider font-medium hover:bg-black transition-colors"
           >
             Voltar para a loja
           </Link>
@@ -219,7 +219,7 @@ export default async function ProductPage({
             <BreadcrumbList className="text-xs">
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link href="/" className="text-[#666] hover:text-[#1a1a1a]">
+                  <Link href="/" className="text-brand-text hover:text-brand-dark">
                     Home
                   </Link>
                 </BreadcrumbLink>
@@ -231,7 +231,7 @@ export default async function ProductPage({
                 <BreadcrumbLink asChild>
                   <Link
                     href={`/shop/${categoryHandle}`}
-                    className="text-[#666] hover:text-[#1a1a1a]"
+                    className="text-brand-text hover:text-brand-dark"
                   >
                     {categoryName}
                   </Link>
@@ -241,7 +241,7 @@ export default async function ProductPage({
                 <ChevronRight className="w-3 h-3" />
               </BreadcrumbSeparator>
               <BreadcrumbItem>
-                <BreadcrumbPage className="text-[#1a1a1a] font-medium truncate max-w-[200px]">
+                <BreadcrumbPage className="text-brand-dark font-medium truncate max-w-[200px]">
                   {product.title}
                 </BreadcrumbPage>
               </BreadcrumbItem>

@@ -1,28 +1,9 @@
-// import type { NextConfig } from "next"; // Removido para .mjs
-
-const nextConfig = { // Removida a anotação de tipo ': NextConfig'
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   images: {
-    // Cloudflare Workers Image Loader (ATIVADO!)
-    loader: 'custom',
-    loaderFile: './src/lib/image-loader.ts',
-
-    domains: [
-      'i01.appmifile.com',
-      'placehold.co',
-      'cdn.shopify.com',
-      'uxh1te-1d.myshopify.com',
-      'shopmi-edge-dev.gustavobressanin6.workers.dev'
-    ],
-    remotePatterns: [
-      { protocol: 'https', hostname: '*.r2.dev' },
-      { protocol: 'https', hostname: '*.r2.cloudflarestorage.com' },
-    ],
-    dangerouslyAllowSVG: true,
-    contentDispositionType: 'attachment',
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-
-    // Configurações de otimização
-    formats: ['image/webp', 'image/avif'],
+    // Loader próprio: worker Cloudflare (se NEXT_PUBLIC_WORKER_URL) ou resize do CDN Shopify.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },

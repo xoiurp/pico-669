@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import { brand } from "@/brand";
 
 export default function SignUpPage() {
   const [formData, setFormData] = useState({
@@ -96,24 +97,24 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center bg-brand-bg-subtle py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <Link href="/" className="inline-block">
             <img
-              src="/logo-pico.svg"
-              alt="PICO"
+              src="/logo.svg"
+              alt={brand.name}
               className="h-12 w-auto mx-auto"
             />
           </Link>
-          <h2 className="mt-6 text-3xl font-bold text-[#1a1a1a]">
+          <h2 className="mt-6 text-3xl font-bold text-brand-dark">
             Crie sua conta
           </h2>
-          <p className="mt-2 text-sm text-[#666]">
+          <p className="mt-2 text-sm text-brand-text">
             Ou{' '}
             <Link
               href="/auth/signin"
-              className="font-medium text-[#1a1a1a] hover:text-[#666]"
+              className="font-medium text-brand-dark hover:text-brand-text"
             >
               faça login na sua conta existente
             </Link>
@@ -144,7 +145,7 @@ export default function SignUpPage() {
               <div className="space-y-2">
                 <Label htmlFor="name">Nome Completo</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-[#999]" />
+                  <User className="absolute left-3 top-3 h-4 w-4 text-brand-text-light" />
                   <Input
                     id="name"
                     name="name"
@@ -161,7 +162,7 @@ export default function SignUpPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-[#999]" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-brand-text-light" />
                   <Input
                     id="email"
                     name="email"
@@ -178,7 +179,7 @@ export default function SignUpPage() {
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-[#999]" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-brand-text-light" />
                   <Input
                     id="password"
                     name="password"
@@ -192,7 +193,7 @@ export default function SignUpPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-[#999] hover:text-[#666]"
+                    className="absolute right-3 top-3 text-brand-text-light hover:text-brand-text"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -206,7 +207,7 @@ export default function SignUpPage() {
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirmar Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-[#999]" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-brand-text-light" />
                   <Input
                     id="confirmPassword"
                     name="confirmPassword"
@@ -220,7 +221,7 @@ export default function SignUpPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-3 text-[#999] hover:text-[#666]"
+                    className="absolute right-3 top-3 text-brand-text-light hover:text-brand-text"
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -233,20 +234,20 @@ export default function SignUpPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#1a1a1a] hover:bg-black"
+                className="w-full bg-brand-dark hover:bg-black"
                 disabled={isLoading}
               >
                 {isLoading ? 'Criando conta...' : 'Criar Conta'}
               </Button>
             </form>
 
-            <div className="mt-4 text-center text-sm text-[#666]">
+            <div className="mt-4 text-center text-sm text-brand-text">
               Ao criar uma conta, você concorda com nossos{' '}
-              <Link href="/termos" className="text-[#1a1a1a] hover:text-[#666]">
+              <Link href="/termos" className="text-brand-dark hover:text-brand-text">
                 Termos de Uso
               </Link>{' '}
               e{' '}
-              <Link href="/privacidade" className="text-[#1a1a1a] hover:text-[#666]">
+              <Link href="/privacidade" className="text-brand-dark hover:text-brand-text">
                 Política de Privacidade
               </Link>
             </div>

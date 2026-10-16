@@ -11,6 +11,7 @@ import { useCart } from "@/context/CartContext";
 import { getCollections, getProducts, getProductsByCollection, Collection } from "@/lib/shopify";
 import { toCardProduct } from "@/lib/card-product";
 import type { Product as CardProduct } from "@/types/storefront";
+import { brand } from "@/brand";
 
 export function Header() {
   const pathname = usePathname();
@@ -190,7 +191,7 @@ export function Header() {
               </li>
             ))}
           </ul>
-          <Link href="/" aria-label="pico home" className="justify-self-center">
+          <Link href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
             <Logo className="h-[18px] w-auto" />
           </Link>
           <ul className="flex items-center justify-end gap-6">
@@ -209,7 +210,7 @@ export function Header() {
             </button>
             <button aria-label="search" onClick={() => setSearchOpen(true)}><Search className="h-5 w-5" /></button>
           </div>
-          <Link href="/" aria-label="pico home" className="justify-self-center">
+          <Link href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
             <Logo className="h-4 w-auto" />
           </Link>
           <div className="flex items-center justify-end gap-3">
@@ -380,7 +381,7 @@ export function Header() {
             <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-[360px] flex-col bg-white text-black">
               {/* drawer top bar */}
               <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-nav-border px-4">
-                <Link href="/" aria-label="pico home" onClick={() => setMenuOpen(false)}>
+                <Link href="/" aria-label={`${brand.slug} home`} onClick={() => setMenuOpen(false)}>
                   <Logo className="h-4 w-auto" />
                 </Link>
                 <button aria-label="fechar menu" onClick={() => setMenuOpen(false)} className="p-1">

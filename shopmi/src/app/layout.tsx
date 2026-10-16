@@ -8,6 +8,7 @@ import Footer from "@/components/ab/Footer";
 import PageTransition from "../components/layout/PageTransition";
 import SearchDrawer from "@/components/ab/SearchDrawer";
 import CartSheet from "@/components/cart/CartSheet";
+import { brand } from "@/brand";
 
 
 // Body / UI / nav font (about:blank)
@@ -27,8 +28,8 @@ const moderat = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "PICO",
-  description: "PICO - Sua loja online com os melhores produtos.",
+  title: brand.name,
+  description: `${brand.name} - ${brand.description}`,
 };
 
 export default function RootLayout({
@@ -51,7 +52,7 @@ export default function RootLayout({
               </main>
               <Footer />
             </div>
-            {/* about:blank overlays + existing shopmi cart drawer (mounted at the
+            {/* about:blank overlays + cart drawer (mounted at the
                 layout level so they work regardless of the current header) */}
             <SearchDrawer />
             <CartSheet />

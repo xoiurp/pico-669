@@ -19,7 +19,7 @@ import { toCardProduct, formatMoney, colorHex } from "@/lib/card-product";
 
 export { toCardProduct, formatMoney, colorHex };
 
-// O shopify.ts do shopmi lança no import se o token faltar; replicamos o guard
+// O shopify.ts lança no import se o token faltar; replicamos o guard
 // localmente para manter a semântica "loja não configurada => renderiza vazio".
 const isShopifyConfigured = Boolean(
   process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN &&

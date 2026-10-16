@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { type CartItem } from '@/lib/melhorenvio';
+import { brand } from "@/brand";
 
 // Função para converter endereço do Shopify para o formato do Melhor Envio
 function convertAddress(address: any, isFrom: boolean = false) {
   // Para remetente, usar dados da empresa a partir das variáveis de ambiente
   if (isFrom) {
     const fromAddress: any = {
-      name: process.env.MELHOR_ENVIO_FROM_NAME || 'PICO',
+      name: process.env.MELHOR_ENVIO_FROM_NAME || brand.name,
       phone: process.env.MELHOR_ENVIO_FROM_PHONE || '11999999999',
-      email: process.env.MELHOR_ENVIO_FROM_EMAIL || 'contato@nineco.com.br',
+      email: process.env.MELHOR_ENVIO_FROM_EMAIL || brand.email,
       address: process.env.MELHOR_ENVIO_FROM_ADDRESS || 'Rua Exemplo, 123',
       complement: process.env.MELHOR_ENVIO_FROM_COMPLEMENT || '',
       number: process.env.MELHOR_ENVIO_FROM_NUMBER || '123',
@@ -16,7 +17,7 @@ function convertAddress(address: any, isFrom: boolean = false) {
       city: process.env.MELHOR_ENVIO_FROM_CITY || 'São Paulo',
       country_id: 'BR',
       postal_code: (process.env.MELHOR_ENVIO_FROM_POSTAL_CODE || '13802170').replace(/\D/g, ''),
-      note: 'Loja PICO'
+      note: `Loja ${brand.name}`
     };
 
     // Adicionar documento da empresa (CNPJ) ou pessoal (CPF) - NUNCA ambos.
@@ -212,9 +213,9 @@ export async function GET() {
     const defaultConfig = {
       defaultService: 1, // PAC
       defaultFromAddress: {
-        name: 'PICO',
+        name: brand.name,
         phone: '11999999999',
-        email: 'contato@nineco.com.br',
+        email: brand.email,
         document: '12345678901',
         company_document: '12345678000100',
         address: 'Rua Exemplo, 123',

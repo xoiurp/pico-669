@@ -5,7 +5,7 @@ import CartDrawerContent from "@/components/cart/CartDrawer";
 import { useCart } from "@/context/CartContext";
 
 /**
- * Mounts the existing shopmi cart drawer as a controlled Sheet driven by the
+ * Mounts the cart drawer as a controlled Sheet driven by the
  * cart context. Previously this Sheet lived inside NewHeader; the about:blank
  * shell renders it at the layout level so the drawer keeps working after the
  * header swap. The drawer content (CartDrawer) is intentionally left unstyled

@@ -81,19 +81,6 @@ const getPriceFilterObjectFromParam = (
   return filter;
 };
 
-// Generate static params for all collections
-export async function generateStaticParams() {
-  const collections = await getCollections();
-
-  if (!collections || collections.length === 0) {
-    return [];
-  }
-
-  return collections.map((collection: Collection) => ({
-    category: collection.handle,
-  }));
-}
-
 interface CategoryPageProps {
   params: { category: string };
   searchParams?: { [key: string]: string | string[] | undefined };
@@ -157,12 +144,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       <div className="min-h-screen bg-white">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
           <h1 className="text-2xl font-bold mb-4">Categoria não encontrada</h1>
-          <p className="mb-8 text-[#666]">
+          <p className="mb-8 text-brand-text">
             A categoria que você está procurando não existe ou foi removida.
           </p>
           <a
             href="/shop"
-            className="inline-block bg-[#1a1a1a] text-white py-3 px-8 text-xs tracking-[0.15em] uppercase font-medium hover:bg-gray-800 transition-colors"
+            className="inline-block bg-brand-dark text-white py-3 px-8 text-xs tracking-[0.15em] uppercase font-medium hover:bg-gray-800 transition-colors"
           >
             Voltar para a loja
           </a>

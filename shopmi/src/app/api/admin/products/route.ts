@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminOperations } from '@/lib/shopify-admin';
+import { brand } from "@/brand";
 
 // GET - Buscar produtos
 export async function GET(request: NextRequest) {
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
     const productInput = {
       title: productData.title,
       descriptionHtml: productData.descriptionHtml || '',
-      vendor: productData.vendor || 'PICO',
+      vendor: productData.vendor || brand.name,
       productType: productData.productType || '',
       tags: productData.tags || [],
       images: productData.images || [],

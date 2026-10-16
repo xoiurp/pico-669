@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
+import { brand } from "@/brand";
 
 export default function SignInPage() {
   const [email, setEmail] = useState('');
@@ -47,24 +48,24 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center bg-brand-bg-subtle py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <Link href="/" className="inline-block">
             <img
-              src="/logo-pico.svg"
-              alt="PICO"
+              src="/logo.svg"
+              alt={brand.name}
               className="h-12 w-auto mx-auto"
             />
           </Link>
-          <h2 className="mt-6 text-3xl font-bold text-[#1a1a1a]">
+          <h2 className="mt-6 text-3xl font-bold text-brand-dark">
             Entre na sua conta
           </h2>
-          <p className="mt-2 text-sm text-[#666]">
+          <p className="mt-2 text-sm text-brand-text">
             Ou{' '}
             <Link
               href="/auth/signup"
-              className="font-medium text-[#1a1a1a] hover:text-[#666]"
+              className="font-medium text-brand-dark hover:text-brand-text"
             >
               crie uma nova conta
             </Link>
@@ -89,7 +90,7 @@ export default function SignInPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-[#999]" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-brand-text-light" />
                   <Input
                     id="email"
                     type="email"
@@ -105,7 +106,7 @@ export default function SignInPage() {
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-[#999]" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-brand-text-light" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -118,7 +119,7 @@ export default function SignInPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-[#999] hover:text-[#666]"
+                    className="absolute right-3 top-3 text-brand-text-light hover:text-brand-text"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -132,7 +133,7 @@ export default function SignInPage() {
               <div className="flex items-center justify-between">
                 <Link
                   href="/auth/forgot-password"
-                  className="text-sm text-[#1a1a1a] hover:text-[#666]"
+                  className="text-sm text-brand-dark hover:text-brand-text"
                 >
                   Esqueceu sua senha?
                 </Link>
@@ -140,18 +141,18 @@ export default function SignInPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#1a1a1a] hover:bg-black"
+                className="w-full bg-brand-dark hover:bg-black"
                 disabled={isLoading}
               >
                 {isLoading ? 'Entrando...' : 'Entrar'}
               </Button>
             </form>
 
-            <div className="mt-4 text-center text-sm text-[#666]">
+            <div className="mt-4 text-center text-sm text-brand-text">
               Você é administrador?{' '}
               <Link
                 href="/admin/signin"
-                className="font-medium text-[#1a1a1a] hover:text-[#666]"
+                className="font-medium text-brand-dark hover:text-brand-text"
               >
                 Faça login aqui
               </Link>
