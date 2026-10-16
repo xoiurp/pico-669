@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Instagram, Logo } from "@/components/icons";
+import { Instagram, Logo, WhatsApp } from "@/components/icons";
 import { brand } from "@/brand";
 import { footerShopLinks } from "@/data/home";
 
@@ -81,13 +81,11 @@ export function Footer() {
       <div className="border-t border-nav-border">
         <div className="mx-auto grid max-w-[1400px] justify-items-center gap-4 px-[15px] py-8 text-center lg:px-[30px]">
           <div className="flex items-center gap-6">
-            <a href={brand.instagramUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
-              <span className="inline-flex items-center gap-1.5">
-                <Instagram className="h-4 w-4" /> instagram
-              </span>
+            <a href={brand.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="instagram" className={linkCls}>
+              <Instagram className="h-5 w-5" />
             </a>
-            <a href={brand.whatsappUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
-              whatsapp
+            <a href={brand.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="whatsapp" className={linkCls}>
+              <WhatsApp className="h-5 w-5" />
             </a>
           </div>
           <Logo role="img" aria-label={brand.slug} className="h-4 w-auto" />

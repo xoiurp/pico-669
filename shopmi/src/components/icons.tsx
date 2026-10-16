@@ -76,6 +76,19 @@ export function Instagram(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+// WhatsApp no mesmo traço fino do Instagram: balão com rabicho + fone preenchido
+export function WhatsApp(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20" {...props}>
+      <path d="M10 3a7 7 0 0 0-6.06 10.5L3 17l3.6-.94A7 7 0 1 0 10 3Z" stroke="currentColor" strokeLinejoin="round" />
+      <path
+        fill="currentColor"
+        d="M7.6 7.2c.2-.4.5-.4.7-.4h.4c.1 0 .3 0 .4.3l.6 1.4c0 .1.1.3 0 .4l-.4.5c-.1.1-.1.3 0 .4.4.7 1 1.3 1.8 1.7.1.1.3.1.4 0l.5-.6c.1-.1.3-.2.4-.1l1.4.7c.2.1.3.2.3.3 0 .4-.1.9-.5 1.2-.4.3-1 .5-1.6.4-1.9-.4-3.6-2.1-4.1-4-.1-.6.1-1.2.4-1.6Z"
+      />
+    </svg>
+  );
+}
+
 export function Menu(props: SVGProps<SVGSVGElement>) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" {...props}>
