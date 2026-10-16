@@ -82,7 +82,7 @@ export function Footer() {
         <div className="mx-auto grid max-w-[1400px] justify-items-center gap-4 px-[15px] py-8 text-center lg:px-[30px]">
           <div className="flex items-center gap-6">
             <a href={brand.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="instagram" className={linkCls}>
-              <Instagram className="h-5 w-5" />
+              <Instagram className="h-[14px] w-[14px]" />
             </a>
             <a href={brand.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="whatsapp" className={linkCls}>
               <WhatsApp className="h-[14px] w-[14px]" />
