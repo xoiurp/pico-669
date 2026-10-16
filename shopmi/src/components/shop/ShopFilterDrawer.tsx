@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Collection } from "@/lib/shopify";
+import { Collection, ShopifyCollectionFilter } from "@/lib/shopify";
+import { colorHex } from "@/lib/card-product";
 import { PRICE_RANGES } from "@/lib/filter-constants";
 import {
   Sheet,
@@ -29,14 +30,35 @@ interface ShopFilterDrawerProps {
   currentCategoryHandle?: string;
   currentPriceRange?: string;
   categoryTags?: string[];
+  optionFilters?: ShopifyCollectionFilter[]; // tamanho, cor… (ids "filter.v.option.*")
   totalProducts: number;
 }
+
+const isColorFilter = (f: ShopifyCollectionFilter) => /cor|colou?r/i.test(f.id);
+
+// Tamanhos: letras na ordem da grade, depois números em ordem crescente.
+// Letras fora da lista vão ao fim das letras, em ordem alfabética.
+const LETTER_SIZES = ["PP", "P", "M", "G", "GG", "XG", "XGG", "EG", "EGG", "XS", "S", "L", "XL", "XXL", "U", "ÚNICO"];
+function sizeOrder(a: string, b: string) {
+  const na = Number(a.replace(",", ".")), nb = Number(b.replace(",", "."));
+  const numA = a.trim() !== "" && !isNaN(na), numB = b.trim() !== "" && !isNaN(nb);
+  if (numA !== numB) return numA ? 1 : -1;
+  if (numA) return na - nb;
+  const ia = LETTER_SIZES.indexOf(a.toUpperCase()), ib = LETTER_SIZES.indexOf(b.toUpperCase());
+  if (ia !== ib) return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib);
+  return a.localeCompare(b, "pt-BR");
+}
+
+// Lê do URL os valores marcados de cada filtro de opção (chave = id do filtro).
+const readOptionParams = (sp: URLSearchParams, filters: ShopifyCollectionFilter[]) =>
+  Object.fromEntries(filters.map((f) => [f.id, sp.getAll(f.id)]));
 
 const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   collections,
   currentCategoryHandle,
   currentPriceRange,
   categoryTags,
+  optionFilters = [],
   totalProducts,
 }) => {
   const router = useRouter();
@@ -49,6 +71,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   // Batch mode: local pending state
   const [pendingTags, setPendingTags] = useState<string[]>([]);
   const [pendingPriceRange, setPendingPriceRange] = useState<string>("any");
+  const [pendingOptions, setPendingOptions] = useState<Record<string, string[]>>({});
 
   const tagsList = categoryTags || [];
 
@@ -59,17 +82,21 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
     searchParams.get("priceRange") !== "any"
       ? 1
       : 0;
-  const activeFilterCount = activeTagCount + activePriceActive;
+  const activeOptionCount = optionFilters.reduce((n, f) => n + searchParams.getAll(f.id).length, 0);
+  const activeFilterCount = activeTagCount + activePriceActive + activeOptionCount;
 
   // Pending filter count (inside drawer)
   const pendingFilterCount =
-    pendingTags.length + (pendingPriceRange !== "any" ? 1 : 0);
+    pendingTags.length +
+    (pendingPriceRange !== "any" ? 1 : 0) +
+    Object.values(pendingOptions).reduce((n, v) => n + v.length, 0);
 
   // Sync pending state from URL when drawer opens
   const handleOpenChange = (open: boolean) => {
     if (open) {
       setPendingTags(searchParams.getAll("tag"));
       setPendingPriceRange(searchParams.get("priceRange") || "any");
+      setPendingOptions(readOptionParams(new URLSearchParams(searchParams.toString()), optionFilters));
       setShowAllTags(false);
     }
     setIsOpen(open);
@@ -82,6 +109,16 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
     );
   };
 
+  const handleOptionToggle = (filterId: string, value: string) => {
+    setPendingOptions((prev) => {
+      const current = prev[filterId] ?? [];
+      return {
+        ...prev,
+        [filterId]: current.includes(value) ? current.filter((v) => v !== value) : [...current, value],
+      };
+    });
+  };
+
   const handlePriceChange = (value: string) => {
     setPendingPriceRange(value);
   };
@@ -89,6 +126,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   const handleClearPending = () => {
     setPendingTags([]);
     setPendingPriceRange("any");
+    setPendingOptions({});
   };
 
   // Single router.push when user clicks "Aplicar filtros"
@@ -106,6 +144,11 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
 
     // Set tags
     pendingTags.forEach((tag) => current.append("tag", tag));
+
+    // Set option filters (tamanho, cor…) in Shopify's URL format
+    Object.entries(pendingOptions).forEach(([id, values]) =>
+      values.forEach((v) => current.append(id, v))
+    );
 
     const path = currentCategoryHandle
       ? `/shop/${currentCategoryHandle}`
@@ -139,9 +182,15 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
       <SheetContent
         side="left"
         className="w-[85vw] sm:w-[420px] p-0 bg-white border-r border-nav-border flex flex-col"
+        // foca a própria gaveta ao abrir (não o 1º item, que ganhava contorno de foco em
+        // "categorias"); o Tab continua preso dentro da gaveta
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
       >
         {/* Header */}
-        <SheetHeader className="p-6 pb-4 border-b border-nav-border">
+        <SheetHeader className="p-6 pb-4 pr-12 border-b border-nav-border">
           <div className="flex items-center justify-between">
             <SheetTitle className="text-lg font-light lowercase text-black">
               filtros
@@ -161,7 +210,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
         <div className="flex-1 overflow-y-auto px-6">
           <Accordion
             type="multiple"
-            defaultValue={["categories", "price", "tags"]}
+            defaultValue={["categories", "price", "tags", ...optionFilters.map((f) => f.id)]}
             className="w-full"
           >
             {/* Categories */}
@@ -205,6 +254,59 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                 </ul>
               </AccordionContent>
             </AccordionItem>
+
+            {/* Option filters (tamanho, cor…) — the ones enabled in Search & Discovery */}
+            {optionFilters.map((filter) => (
+              <AccordionItem key={filter.id} value={filter.id} className="border-b border-nav-border">
+                <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
+                  {filter.label}
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className={isColorFilter(filter) ? "space-y-1" : "flex flex-wrap gap-1.5"}>
+                    {(isColorFilter(filter)
+                      ? filter.values
+                      : [...filter.values].sort((x, y) => sizeOrder(x.label, y.label))
+                    ).map((v) => {
+                      const selected = (pendingOptions[filter.id] ?? []).includes(v.label);
+                      return isColorFilter(filter) ? (
+                        <button
+                          key={v.label}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => handleOptionToggle(filter.id, v.label)}
+                          className={`flex w-full items-center gap-3 py-1.5 text-left text-[13px] lowercase transition-colors ${
+                            selected ? "text-black" : "text-grey hover:text-black"
+                          }`}
+                        >
+                          <span
+                            className={`h-4 w-4 shrink-0 rounded-full border ${
+                              selected ? "border-black ring-1 ring-black ring-offset-2" : "border-black/10"
+                            }`}
+                            style={{ backgroundColor: colorHex(v.label) }}
+                          />
+                          {v.label}
+                          <span className="ml-auto text-[11px] text-grey">{v.count}</span>
+                        </button>
+                      ) : (
+                        <button
+                          key={v.label}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => handleOptionToggle(filter.id, v.label)}
+                          className={`h-9 min-w-9 border px-2.5 text-[12px] transition-colors ${
+                            selected
+                              ? "border-black bg-black text-white"
+                              : "border-nav-border text-black hover:border-black"
+                          }`}
+                        >
+                          {v.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
 
             {/* Price */}
             <AccordionItem

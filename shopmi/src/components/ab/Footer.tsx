@@ -3,7 +3,7 @@ import { brand } from "@/brand";
 
 export function Footer() {
   return (
-    <footer className="grid place-items-center gap-6 py-[120px]">
+    <footer className="relative z-10 grid place-items-center gap-6 bg-white py-[120px]">
       <Logo role="img" aria-label={brand.slug} className="h-6 w-auto" />
       <a
         href={brand.instagramUrl}

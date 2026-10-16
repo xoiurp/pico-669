@@ -13,6 +13,8 @@ export const hero = {
   href: "/shop/camisetas",
 };
 
+export const announcementHref = "/shop/camisetas";
+
 export const announcements = [
   "enviamos para todo o brasil",
   "parcele em até 6x sem juros",

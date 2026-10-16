@@ -20,6 +20,8 @@ export interface ProductsConnection {
     node: Product;
   }[];
   pageInfo: PageInfo;
+  // Filtros disponíveis (Search & Discovery), só na query de coleção.
+  filters?: ShopifyCollectionFilter[];
   // totalCount não é diretamente suportado pela Storefront API para products connection
   // para fins de performance. O total de produtos/páginas precisará ser gerenciado
   // de forma diferente se um contador exato for necessário para a UI de paginação.
@@ -174,11 +176,24 @@ export interface ShopifyProductTypeFilter {
   productType: string;
 }
 
+export interface ShopifyVariantOptionFilter {
+  variantOption: { name: string; value: string };
+}
+
+// Filtro devolvido pela Storefront (ex.: id "filter.v.option.tamanho"). Só os
+// ativados no app Search & Discovery da loja aparecem e funcionam.
+export interface ShopifyCollectionFilter {
+  id: string;
+  label: string;
+  type: string;
+  values: { label: string; count: number }[];
+}
+
 // ProductFilterInput pode ser um dos tipos de filtro ou uma combinação,
 // a API da Shopify espera um array de ProductFilter, onde cada objeto no array é um filtro.
 // Se passarmos [{ price: {...} }, { tag: "A" }, { productType: "B" }],
 // a API os combina com AND. Múltiplos filtros do mesmo tipo (ex: [{tag:"A"}, {tag:"B"}]) são OR.
-export type ProductFilter = ShopifyProductPriceFilter | ShopifyProductTagFilter | ShopifyProductTypeFilter;
+export type ProductFilter = ShopifyProductPriceFilter | ShopifyProductTagFilter | ShopifyProductTypeFilter | ShopifyVariantOptionFilter;
 
 
 interface GqlVariables {
@@ -340,7 +355,7 @@ export async function getProducts(
                 }
               }
             }
-            images(first: 2) {
+            images(first: 10) {
               edges {
                 node {
                   transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
@@ -607,6 +622,7 @@ export interface GetProductsByCollectionParams { // Adicionado export
   tags?: string[]; // Novo: para filtrar por tags
   // productTypes?: string[]; // REMOVIDO
   filters?: ShopifyProductPriceFilter[]; // Mantido especificamente para filtros de preço, os outros serão construídos
+  options?: { name: string; value: string }[]; // opções de variante (tamanho, cor)
 }
 
 export async function getProductsByCollection(
@@ -623,10 +639,12 @@ export async function getProductsByCollection(
     reverse,
     filters: priceFilters, // Renomeado para clareza, pois 'filters' agora é mais genérico
     tags,
+    options,
     // productTypes // REMOVIDO
   } = params;
 
   const gqlProductFilters: ProductFilter[] = [];
+  options?.forEach((variantOption) => gqlProductFilters.push({ variantOption }));
   if (priceFilters) {
     gqlProductFilters.push(...priceFilters);
   }
@@ -733,7 +751,7 @@ export async function getProductsByCollection(
                 }
               }
             }
-            images(first: 2) {
+            images(first: 10) {
                 edges {
                   node {
                     transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
@@ -742,6 +760,12 @@ export async function getProductsByCollection(
                 }
               }
             }
+          }
+          filters {
+            id
+            label
+            type
+            values { label count }
           }
           pageInfo {
             hasNextPage
@@ -1149,7 +1173,7 @@ export async function getRelatedProducts(
             }
           }
         }
-        images(first: 2) {
+        images(first: 10) {
           edges {
             node {
               transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
@@ -1241,6 +1265,8 @@ export async function shopifyFetch<T>(
     const body = await result.json();
 
     if (body.errors) {
+      // Sem isso, um escopo faltando no token vira "sem produtos" sem rastro no log.
+      console.error("[shopify] Storefront API errors:", JSON.stringify(body.errors).slice(0, 500));
       return { errors: body.errors };
     }
 

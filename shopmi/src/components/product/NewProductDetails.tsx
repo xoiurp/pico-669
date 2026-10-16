@@ -76,7 +76,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const [quantity, setQuantity] = useState(1);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   // UI-only: qual acordeão está aberto (não afeta lógica de compra)
-  const [openPanel, setOpenPanel] = useState<string | null>(null);
+  const [openPanel, setOpenPanel] = useState<string | null>("entrega e frete"); // começa com "entrega e frete" aberta
 
   // Get available sizes from variants
   const availableSizes = useMemo(() => {
@@ -421,7 +421,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
               </button>
             )}
           </div>
-          <div className="flex divide-x divide-nav-border border border-nav-border">
+          <div className="flex flex-wrap divide-x divide-nav-border border border-nav-border">
             {availableSizes.map((size) => {
               const isAvailable = isSizeAvailable(size);
               return (
@@ -546,7 +546,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         onClick={handleBuyNow}
         disabled={!canAddToCart || buyNowLoading}
         variant="outline"
-        className="hidden h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
+        className="inline-flex h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
         {buyNowLoading ? "redirecionando..." : "comprar agora"}
       </Button>
@@ -558,12 +558,13 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
 
       {/* Accordions (about:blank: toggle row com +) */}
       <div className="border-t border-nav-border pt-4 text-[12px]">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        {/* 3 abas sempre lado a lado: sem quebra, fonte acompanha a largura da tela (mín. 9px em 320px) */}
+        <div className="flex items-center justify-between gap-1 whitespace-nowrap text-[clamp(9px,2.8vw,12px)] lg:justify-start lg:gap-x-8 lg:text-[12px]">
           {panels.map((p) => (
             <button
               key={p.key}
               onClick={() => setOpenPanel(openPanel === p.key ? null : p.key)}
-              className="flex items-center gap-1.5 lowercase transition-opacity hover:opacity-60"
+              className="flex items-center gap-0.5 lowercase transition-opacity hover:opacity-60"
             >
               <span className={cn("text-grey transition-transform", openPanel === p.key && "rotate-45")}>+</span>
               {p.key}
@@ -591,7 +592,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
       </div>
 
       {/* Barra de compra sticky (mobile) — preço + cta sempre visíveis, como na referência */}
-      <div className="fixed inset-x-3 bottom-3 z-40 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 lg:hidden">
         <button
           onClick={handleAddToCart}
           disabled={!canAddToCart}
@@ -624,7 +625,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
             </DialogHeader>
             <div className="px-4 sm:px-6 py-4 sm:py-6">
               {sizeChartData.type === "json" ? (
-                <div>
+                <div className="overflow-x-auto">
                   <table className="w-full text-[11px] sm:text-sm">
                     <thead>
                       <tr>
@@ -659,7 +660,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                 </div>
               ) : (
                 <div
-                  className="prose prose-gray max-w-none text-[11px] sm:text-sm text-brand-dark [&_table]:w-full [&_table]:border-collapse [&_th]:px-2 [&_th]:sm:px-4 [&_th]:py-2 [&_th]:sm:py-3 [&_th]:text-left [&_th]:text-[10px] [&_th]:sm:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:font-medium [&_th]:text-brand-text [&_th]:bg-brand-bg-subtle [&_th]:border-b [&_th]:border-brand-border [&_td]:px-2 [&_td]:sm:px-4 [&_td]:py-2 [&_td]:sm:py-3 [&_td]:border-b [&_td]:border-brand-border [&_tr:nth-child(even)]:bg-brand-bg-subtle"
+                  className="overflow-x-auto prose prose-gray max-w-none text-[11px] sm:text-sm text-brand-dark [&_table]:w-full [&_table]:border-collapse [&_th]:px-2 [&_th]:sm:px-4 [&_th]:py-2 [&_th]:sm:py-3 [&_th]:text-left [&_th]:text-[10px] [&_th]:sm:text-xs [&_th]:uppercase [&_th]:tracking-wider [&_th]:font-medium [&_th]:text-brand-text [&_th]:bg-brand-bg-subtle [&_th]:border-b [&_th]:border-brand-border [&_td]:px-2 [&_td]:sm:px-4 [&_td]:py-2 [&_td]:sm:py-3 [&_td]:border-b [&_td]:border-brand-border [&_tr:nth-child(even)]:bg-brand-bg-subtle"
                   dangerouslySetInnerHTML={{ __html: sizeChartData.html }}
                 />
               )}

@@ -113,7 +113,7 @@ export default function ShippingCalculator() {
           value={cep} // O estado 'cep' agora armazena o valor não mascarado
           onAccept={handleAccept} // Usa onAccept para atualizar o estado
           disabled={isLoading}
-          className="h-11 flex-1 border border-nav-border bg-white px-3 text-[13px] text-black outline-none transition-colors placeholder:text-grey focus:border-black disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-11 flex-1 border border-nav-border bg-white px-3 text-[16px] md:text-[13px] text-black outline-none transition-colors placeholder:text-grey focus:border-black disabled:cursor-not-allowed disabled:opacity-50"
           placeholder="digite seu cep"
           // Adiciona type="tel" para melhor experiência mobile
           type="tel"

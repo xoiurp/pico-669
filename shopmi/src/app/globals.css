@@ -175,6 +175,15 @@
   outline-offset: 2px;
 }
 
+/* Itens de lista/menu (Radix) recebem foco programático ao abrir e já se
+   destacam com fundo (focus:bg-accent): sem o contorno preto por cima. */
+[role="option"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="dialog"] button[aria-expanded]:focus-visible {
+  /* + títulos de acordeão dentro de gavetas/modais (já mostram estado pela seta) */
+  outline: none;
+}
+
 /* Remove default ring from Radix/shadcn elements but keep focus-visible */
 button:focus:not(:focus-visible),
 a:focus:not(:focus-visible),
@@ -203,8 +212,11 @@ textarea:focus:not(:focus-visible) {
   }
 }
 
-/* Prevent page shift when Radix Dialog/Sheet locks scroll */
-body[data-scroll-locked] {
+/* Prevent page shift when Radix Select/Dialog/Sheet locks scroll. `html` raises
+   specificity above the identical rule react-remove-scroll-bar injects at
+   runtime (later in <head>, also !important); scrollbar-gutter already
+   reserves the scrollbar space, so its margin compensation only shifts the page. */
+html body[data-scroll-locked] {
   padding-right: 0 !important;
   margin-right: 0 !important;
 }

@@ -20,6 +20,18 @@ import { brandHandles } from "../../../data/brands";
 
 const ITEMS_PER_PAGE = 12;
 
+// Filtros de opção no formato de URL da Shopify: ?filter.v.option.tamanho=M&filter.v.option.cor=Preto
+// (mesma opção = OU, opções diferentes = E; resolvido pela própria Storefront API).
+const OPTION_PREFIX = "filter.v.option.";
+const getOptionFilters = (searchParams?: CategoryPageProps["searchParams"]) =>
+  Object.entries(searchParams ?? {}).flatMap(([key, value]) =>
+    key.startsWith(OPTION_PREFIX)
+      ? (Array.isArray(value) ? value : [value ?? ""])
+          .filter(Boolean)
+          .map((v) => ({ name: key.slice(OPTION_PREFIX.length), value: v }))
+      : []
+  );
+
 export const revalidate = 60;
 
 // Map sort parameter to sortKey and reverse
@@ -108,6 +120,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const { sortKey: initialSortKey, reverse: initialReverse } =
     getSortOptionsFromParam(sortParam);
   const priceFilterObject = getPriceFilterObjectFromParam(priceRangeParam);
+  const optionFilters = getOptionFilters(searchParams);
 
   // Fetch category data
   const categoryCacheOptions: ShopifyFetchOptions["next"] = {
@@ -122,6 +135,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     reverse: initialReverse,
     filters: priceFilterObject ? [priceFilterObject] : undefined,
     tags: tagsForApi,
+    options: optionFilters,
   };
 
   if (afterCursor) {
@@ -180,6 +194,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       ? tagsParamValue.join(",")
       : tagsParamValue;
   }
+  if (optionFilters.length > 0) baseQueryForProductList.options = JSON.stringify(optionFilters);
   baseQueryForProductList.first = String(ITEMS_PER_PAGE);
 
   // Total products count
@@ -214,6 +229,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 currentCategoryHandle={category}
                 currentPriceRange={Array.isArray(priceRangeParam) ? priceRangeParam[0] : priceRangeParam}
                 categoryTags={uniqueTags}
+                optionFilters={(categoryData.products.filters ?? []).filter((f) =>
+                  f.id.startsWith(OPTION_PREFIX)
+                )}
                 totalProducts={initialProducts.length}
               />
               <div className="text-[12px] lowercase text-grey">

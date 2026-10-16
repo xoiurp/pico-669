@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { brand } from "@/brand";
+import { AccountForms } from '@/components/auth/AccountForms';
 import { 
   User, 
   Package, 
@@ -32,18 +33,16 @@ export default function DashboardPage() {
     );
   }
 
-  if (!session || session.user.role !== 'CLIENT') {
+  // Deslogado: convida a entrar ou criar conta aqui mesmo.
+  if (!session) return <AccountForms redirectTo="/dashboard" />;
+
+  if (session.user.role !== 'CLIENT') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-brand-dark mb-4">Acesso Negado</h1>
-          <p className="text-brand-text mb-6">Você precisa estar logado como cliente para acessar esta página.</p>
-          <Link href="/auth/signin">
-            <Button className="bg-brand-dark hover:bg-black">
-              Fazer Login
-            </Button>
-          </Link>
-        </div>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="text-[13px] text-grey">você está logado como administrador.</p>
+        <Link href="/admin" className="h-11 px-8 grid place-items-center bg-black text-[13px] lowercase text-white hover:opacity-80">
+          ir para o painel admin
+        </Link>
       </div>
     );
   }
