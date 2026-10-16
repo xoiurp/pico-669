@@ -92,7 +92,7 @@ export function Footer() {
           </div>
           <Logo role="img" aria-label={brand.slug} className="h-4 w-auto" />
           <p className="text-[11px] text-grey">
-            © {new Date().getFullYear()} {brand.legalName}
+            © {new Date().getFullYear()} {brand.tradeName} · {brand.legalName}
             {brand.cnpj && ` · CNPJ ${brand.cnpj}`} · campinas - sp
           </p>
         </div>

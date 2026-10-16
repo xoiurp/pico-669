@@ -83,7 +83,7 @@ const contatoCategories = [
       {
         question: `Onde fica a sede da ${brand.name}?`,
         answer:
-          "Nossa sede está localizada na Rua Major Solon, 996, Cambuí, Campinas - SP. Nosso showroom funciona de segunda a sábado, das 10h às 19h, e você é muito bem-vindo para conhecer nossos produtos pessoalmente. Não é necessário agendamento.",
+          "Nossa sede está localizada na Rua Major Solon, 996, Cambuí, Campinas - SP. Nosso showroom funciona de terça a sexta, das 10h às 19h, e aos sábados, das 10h às 18h, e você é muito bem-vindo para conhecer nossos produtos pessoalmente. Não é necessário agendamento.",
       },
       {
         question: `A ${brand.name} possui lojas físicas?`,

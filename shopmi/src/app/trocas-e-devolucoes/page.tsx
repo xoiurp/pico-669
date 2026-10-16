@@ -26,13 +26,13 @@ export default function TrocasPage() {
         {
           title: "prazo para resolução de trocas",
           paragraphs: [
-            `A ${brand.legalName} tem até 30 dias corridos, contados a partir da data do recebimento do produto, para verificar se a solicitação preenche os requisitos desta política. Em caso afirmativo, enviará outro produto ao cliente, seguindo os mesmos padrões escolhidos no momento da compra.`,
+            `A ${brand.name}® tem até 30 dias corridos, contados a partir da data do recebimento do produto, para verificar se a solicitação preenche os requisitos desta política. Em caso afirmativo, enviará outro produto ao cliente, seguindo os mesmos padrões escolhidos no momento da compra.`,
           ],
         },
         {
           title: "restituição de valores pagos",
           paragraphs: [
-            `A ${brand.legalName} fará a restituição dos valores pagos utilizando a mesma forma de pagamento escolhida no processo de compra.`,
+            `A ${brand.name}® fará a restituição dos valores pagos utilizando a mesma forma de pagamento escolhida no processo de compra.`,
             "Em compras pagas com cartão de crédito, a administradora do cartão será notificada e o estorno ocorrerá na fatura seguinte ou na posterior, de uma só vez, qualquer que seja o número de parcelas utilizado na compra. O prazo de ressarcimento depende da administradora do cartão.",
             "Em compras pagas com boleto bancário, faremos uma transferência para uma conta bancária de sua preferência.",
           ],

@@ -20,9 +20,10 @@ export const brand = {
   phoneHref: "tel:+5519994133851",
   address: "rua major solon, 996 — cambuí, campinas - sp",
   whatsappUrl: "https://wa.me/5519994133851",
-  storeHours: "seg. a sáb. 10h–19h", // loja física
-  legalName: "PICO®",
-  cnpj: "", // TODO: CNPJ da empresa (vazio = não aparece no rodapé)
+  storeHours: "ter. a sex. 10h–19h · sáb. 10h–18h", // loja física
+  tradeName: "PICO SNEAKERS", // nome fantasia (CNPJ)
+  legalName: "41.036.788 LUCAS LEVY RUY BATISTELA", // nome empresarial (CNPJ)
+  cnpj: "41.036.788/0001-73", // vazio = não aparece no rodapé
 
   // Condições comerciais (rodapé e páginas de política)
   installments: 6, // parcelas sem juros

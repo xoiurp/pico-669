@@ -37,11 +37,6 @@ const faqCategories = [
           "Sim! Assim que seu pedido for despachado, enviaremos um e-mail com o código de rastreamento. Você também pode acompanhar o status do seu pedido acessando sua conta no painel do cliente, na seção \"Meus Pedidos\".",
       },
       {
-        question: "Vocês fazem envio internacional?",
-        answer:
-          "No momento, realizamos envios para todo o território nacional. Estamos trabalhando para disponibilizar envios internacionais em breve. Assine nossa newsletter para ser notificado quando essa opção estiver disponível.",
-      },
-      {
         question: "Posso alterar o endereço de entrega após finalizar o pedido?",
         answer:
           "Se o pedido ainda não foi despachado, entre em contato com nosso suporte o mais rápido possível para solicitar a alteração. Após o despacho, infelizmente não é possível alterar o endereço de entrega.",
@@ -64,7 +59,7 @@ const faqCategories = [
       {
         question: "Posso parcelar minha compra?",
         answer:
-          "Sim, oferecemos parcelamento em até 12x nos cartões de crédito. Parcelas de até 3x são sem juros. Para parcelamentos acima de 3x, os juros da operadora do cartão podem ser aplicados. O valor de cada parcela é exibido na finalização da compra.",
+          `Sim, você pode parcelar em até ${brand.installments}x sem juros no cartão de crédito. O valor de cada parcela é exibido na finalização da compra.`,
       },
       {
         question: "O que fazer se meu pagamento for recusado?",
