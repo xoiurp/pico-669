@@ -85,7 +85,7 @@ export function Footer() {
               <Instagram className="h-5 w-5" />
             </a>
             <a href={brand.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="whatsapp" className={linkCls}>
-              <WhatsApp className="h-5 w-5" />
+              <WhatsApp className="h-[14px] w-[14px]" />
             </a>
           </div>
           <Logo role="img" aria-label={brand.slug} className="h-4 w-auto" />
