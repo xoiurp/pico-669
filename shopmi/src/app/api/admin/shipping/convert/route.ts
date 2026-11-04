@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { type CartItem } from '@/lib/melhorenvio';
 import { brand } from "@/brand";
 
+import { requireAdmin } from '@/lib/admin-auth';
 // Função para converter endereço do Shopify para o formato do Melhor Envio
 function convertAddress(address: any, isFrom: boolean = false) {
   // Para remetente, usar dados da empresa a partir das variáveis de ambiente
@@ -106,6 +107,8 @@ function calculateVolumes(lineItems: any[]) {
 
 // POST - Converter pedidos do Shopify para o formato do Melhor Envio
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { orders, serviceId = 1 } = await request.json();
 
@@ -209,6 +212,8 @@ export async function POST(request: NextRequest) {
 
 // GET - Obter configurações padrão para conversão
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const defaultConfig = {
       defaultService: 1, // PAC

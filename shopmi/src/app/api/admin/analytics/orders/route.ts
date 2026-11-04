@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import { subDays, startOfDay, endOfDay } from 'date-fns';
+import { requireAdmin } from '@/lib/admin-auth';
 
 const prisma = new PrismaClient();
 
 export const revalidate = 0;
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     console.log('📊 Buscando analytics de pedidos via Prisma...');
 

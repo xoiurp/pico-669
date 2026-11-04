@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { subDays, startOfDay, endOfDay } from 'date-fns';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export const revalidate = 0;
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const searchParams = request.nextUrl.searchParams;
     

@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { requireAdmin } from '@/lib/admin-auth';
 
 const prisma = new PrismaClient();
 
 export const revalidate = 0;
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     console.log('🔍 Buscando pedidos via Prisma (dados capturados por webhooks)...');
 

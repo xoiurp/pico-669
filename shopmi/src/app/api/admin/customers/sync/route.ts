@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export async function POST() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   let syncLog: any = null;
   
   try {
@@ -245,6 +248,8 @@ export async function POST() {
 
 // API para verificar status da última sincronização
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const lastSync = await prisma.customerSyncLog.findFirst({
       orderBy: { startedAt: 'desc' }

@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminClient } from '@/lib/shopify-admin';
 import { gql } from '@apollo/client';
+import { requireAdmin } from '@/lib/admin-auth';
 
 // POST - Despublicar produto
 export async function POST(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     if (!adminClient) {
       return NextResponse.json({

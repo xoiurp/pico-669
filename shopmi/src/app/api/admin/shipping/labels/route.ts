@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin-auth';
 import { 
   addToCart, 
   checkout, 
@@ -11,6 +12,8 @@ import {
 
 // POST - Gerar etiquetas em lote
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { action, orders, cartItems } = await request.json();
 
@@ -145,6 +148,8 @@ export async function POST(request: NextRequest) {
 
 // GET - Obter informações do carrinho
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const cartData = await getCart();
     return NextResponse.json({ success: true, data: cartData });
@@ -159,6 +164,8 @@ export async function GET() {
 
 // DELETE - Remover itens do carrinho
 export async function DELETE(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { orderIds } = await request.json();
 
