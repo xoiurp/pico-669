@@ -1,12 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminClient } from '@/lib/shopify-admin';
 import { gql } from '@apollo/client';
+import { requireAdmin } from '@/lib/admin-auth';
+
+const VARIANTS_BULK_UPDATE = gql`
+  mutation productVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+    productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+      productVariants { id price compareAtPrice }
+      userErrors { field message }
+    }
+  }
+`;
+
+const VARIANTS_BULK_CREATE = gql`
+  mutation productVariantsBulkCreate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+    productVariantsBulkCreate(productId: $productId, variants: $variants, strategy: DEFAULT) {
+      productVariants { id title }
+      userErrors { field message }
+    }
+  }
+`;
 
 // GET - Buscar produto específico
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     if (!adminClient) {
       return NextResponse.json({
@@ -33,7 +54,12 @@ export async function GET(
           totalInventory
           descriptionHtml
           tags
-          variants(first: 50) {
+          options {
+            id
+            name
+            values
+          }
+          variants(first: 100) {
             edges {
               node {
                 id
@@ -128,6 +154,8 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     if (!adminClient) {
       return NextResponse.json({
@@ -169,6 +197,7 @@ export async function PUT(
     if (productData.tags) input.tags = productData.tags;
     if (productData.descriptionHtml) input.descriptionHtml = productData.descriptionHtml;
     if (productData.status) input.status = productData.status;
+    if (productData.handle) input.handle = productData.handle;
 
     const response = await adminClient.mutate({
       mutation: PRODUCT_UPDATE_MUTATION,
@@ -181,6 +210,49 @@ export async function PUT(
         error: 'Erro de validação',
         details: response.data.productUpdate.userErrors
       }, { status: 400 });
+    }
+
+    // Preço e preço comparativo das variantes existentes (estoque fica na Shopify)
+    const variants = (productData.variants ?? []) as { id: string; price?: string; compareAtPrice?: string | null }[];
+    if (variants.length > 0) {
+      const bad = variants.find((v) => !v.id || (v.price !== undefined && !/^\d+([.,]\d{1,2})?$/.test(v.price)));
+      if (bad) {
+        return NextResponse.json({ success: false, error: `Preço inválido na variante ${bad.id}` }, { status: 400 });
+      }
+      const res = await adminClient.mutate({
+        mutation: VARIANTS_BULK_UPDATE,
+        variables: {
+          productId,
+          variants: variants.map((v) => ({
+            id: v.id.startsWith('gid://') ? v.id : `gid://shopify/ProductVariant/${v.id}`,
+            price: v.price?.replace(',', '.'),
+            compareAtPrice: v.compareAtPrice ? v.compareAtPrice.replace(',', '.') : null,
+          })),
+        },
+      });
+      const errs = res.data?.productVariantsBulkUpdate?.userErrors ?? [];
+      if (errs.length > 0) {
+        return NextResponse.json({ success: false, error: 'Erro ao atualizar variantes', details: errs }, { status: 400 });
+      }
+    }
+
+    // Novas variantes (ex.: novo tamanho): valores de opção + preço
+    const newVariants = (productData.newVariants ?? []) as {
+      optionValues: { optionName: string; name: string }[];
+      price: string;
+    }[];
+    if (newVariants.length > 0) {
+      const res = await adminClient.mutate({
+        mutation: VARIANTS_BULK_CREATE,
+        variables: {
+          productId,
+          variants: newVariants.map((v) => ({ optionValues: v.optionValues, price: v.price.replace(',', '.') })),
+        },
+      });
+      const errs = res.data?.productVariantsBulkCreate?.userErrors ?? [];
+      if (errs.length > 0) {
+        return NextResponse.json({ success: false, error: 'Erro ao criar variantes', details: errs }, { status: 400 });
+      }
     }
 
     return NextResponse.json({
@@ -203,6 +275,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     if (!adminClient) {
       return NextResponse.json({

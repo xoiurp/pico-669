@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { subDays, startOfDay, endOfDay } from 'date-fns';
+import { requireAdmin } from '@/lib/admin-auth';
 
 // Removido 'edge' runtime porque Prisma não funciona no Edge Runtime
 // export const runtime = 'edge';
 export const revalidate = 0;
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const searchParams = request.nextUrl.searchParams;
     

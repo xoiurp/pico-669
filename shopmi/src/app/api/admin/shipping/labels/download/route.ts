@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLabel } from '@/lib/melhorenvio';
+import { requireAdmin } from '@/lib/admin-auth';
 
 // GET - Baixar etiqueta específica
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const orderId = searchParams.get('orderId');
@@ -37,6 +40,8 @@ export async function GET(request: NextRequest) {
 
 // POST - Baixar múltiplas etiquetas
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { orderIds, format = 'pdf' } = await request.json();
 

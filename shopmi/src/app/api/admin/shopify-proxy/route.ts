@@ -1,22 +1,11 @@
 import { NextResponse } from 'next/server';
 import { adminClient } from '@/lib/shopify-admin'; // Import the configured Apollo client
 import { gql } from '@apollo/client'; // Import gql
+import { requireAdmin } from '@/lib/admin-auth';
 
-// Basic authentication check (replace with your actual admin auth logic if needed)
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function isAdminAuthenticated(_request: Request): boolean {
-  // Placeholder: Implement your actual admin session/token check here
-  // For now, let's assume anyone reaching this endpoint is authenticated
-  // IMPORTANT: Secure this properly in a real application!
-  console.warn("Shopify Proxy Route: Implement proper admin authentication!");
-  return true;
-}
-
-export async function GET(request: Request) {
-  // Check authentication
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
 
   try {
     // Construct the GraphQL query to fetch products

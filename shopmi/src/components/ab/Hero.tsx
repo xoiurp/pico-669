@@ -3,6 +3,7 @@ import Link from "next/link";
 
 export interface HeroContent {
   image: string;
+  mobileImage?: string; // retrato para o mobile; sem ela usa a imagem desktop
   heading: string;
   sub: string;
   cta: string;
@@ -48,7 +49,7 @@ export function Hero({ hero }: { hero: HeroContent }) {
       <div className="h-[90vh] md:hidden">
         <div className="fixed inset-x-0 top-0 z-0 h-[90vh]">
           <Image
-            src={MOBILE_HERO}
+            src={hero.mobileImage || MOBILE_HERO}
             alt={hero.heading}
             fill
             priority

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { adminOperations } from '@/lib/shopify-admin';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const collections = await adminOperations.getCollections();
     return NextResponse.json({ collections });
@@ -15,6 +18,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { title, description, image } = await request.json() as { title: string; description: string; image?: string };
     // Chamar a função de criação de coleção do lado do servidor

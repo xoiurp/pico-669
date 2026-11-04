@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { requireAdmin } from '@/lib/admin-auth';
 
 const prisma = new PrismaClient();
 
@@ -11,6 +12,8 @@ export const revalidate = 0;
  * baseadas nos pedidos reais no banco de dados
  */
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     console.log('🔄 Iniciando recálculo de estatísticas de clientes...');
 

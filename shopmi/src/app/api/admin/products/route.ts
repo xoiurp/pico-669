@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminOperations } from '@/lib/shopify-admin';
 import { brand } from "@/brand";
 
+import { requireAdmin } from '@/lib/admin-auth';
 // GET - Buscar produtos
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get('limit') || '50');
@@ -41,6 +44,8 @@ export async function GET(request: NextRequest) {
 
 // POST - Criar novo produto
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const productData = await request.json();
 

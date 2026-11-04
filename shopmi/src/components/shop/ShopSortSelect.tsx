@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const sortOptions = [
+export const sortOptions = [
   { value: "featured", label: "em destaque" },
   { value: "best-selling", label: "mais vendidos" },
   { value: "price-asc", label: "preço: menor para maior" },

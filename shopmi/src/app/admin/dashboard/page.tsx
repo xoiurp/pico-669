@@ -321,10 +321,10 @@ export default function AdminDashboard() {
 
           <div
             className={`flex items-center p-3 rounded-lg hover:bg-gray-100 cursor-pointer ${!sidebarOpen && 'justify-center'}`}
-            onClick={() => router.push('/admin/banners')}
+            onClick={() => router.push('/admin/conteudo/home')}
           >
             <Layout className="h-5 w-5 text-gray-600" />
-            {sidebarOpen && <span className="ml-3 text-gray-600">Banners</span>}
+            {sidebarOpen && <span className="ml-3 text-gray-600">Conteúdo</span>}
           </div>
         </nav>
 

@@ -214,3 +214,26 @@ enum AddressType {
   BILLING
   SHIPPING
 }
+
+// Conteúdo editável do site (home, header, footer, coleções...): uma linha
+// por área, JSON livre validado pelo código que o consome (src/lib/content.ts).
+model SiteContent {
+  key       String   @id
+  data      Json
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_content")
+}
+
+// Versões anteriores de cada chave de site_content (reverter no admin).
+model SiteContentVersion {
+  id      String   @id @default(cuid())
+  key     String
+  data    Json
+  savedBy String?  @map("saved_by")
+  savedAt DateTime @default(now()) @map("saved_at")
+
+  @@index([key, savedAt])
+  @@map("site_content_versions")
+}

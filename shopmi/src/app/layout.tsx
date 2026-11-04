@@ -9,6 +9,9 @@ import PageTransition from "../components/layout/PageTransition";
 import SearchDrawer from "@/components/ab/SearchDrawer";
 import CartSheet from "@/components/cart/CartSheet";
 import { brand } from "@/brand";
+import { getContent } from "@/lib/content";
+import { defaultHeader } from "@/data/home";
+import type { HeaderContent } from "@/types/storefront";
 
 
 // Body / UI / nav font (about:blank)
@@ -32,11 +35,13 @@ export const metadata: Metadata = {
   description: `${brand.name} - ${brand.description}`,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Navegação publicada pelo admin (chave "header"); sem publicação, o padrão do código.
+  const header = await getContent<HeaderContent>("header", defaultHeader);
   return (
     <html
       lang="pt-BR"
@@ -46,7 +51,7 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <div className="flex flex-col min-h-screen">
-              <ConditionalHeader />
+              <ConditionalHeader content={header} />
               <main className="flex-grow">
                 <PageTransition>{children}</PageTransition>
               </main>

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { code, state } = await request.json();
 
@@ -85,6 +88,8 @@ export async function POST(request: NextRequest) {
 
 // GET - Gerar URL de autorização
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const clientId = process.env.MELHOR_ENVIO_CLIENT_ID;
     const environment = process.env.MELHOR_ENVIO_ENVIRONMENT || 'sandbox';

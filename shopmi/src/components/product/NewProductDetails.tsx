@@ -271,52 +271,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
     setCartSheetOpen(true);
   }, [selectedVariant, product, quantity, images, addToCart, setCartSheetOpen]);
 
-  const [buyNowLoading, setBuyNowLoading] = useState(false);
-
-  const handleBuyNow = useCallback(async () => {
-    if (!selectedVariant) return;
-
-    setBuyNowLoading(true);
-    try {
-      const items = [
-        {
-          variantId: selectedVariant.id,
-          quantity: quantity,
-        },
-      ];
-
-      const res = await fetch("/api/checkout/yampi", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items }),
-      });
-
-      const data = await res.json();
-
-      const redirectUrl =
-        data.checkout_direct_url ||
-        data.checkout_url ||
-        data.redirect_url ||
-        data.url ||
-        data.data?.checkout_direct_url ||
-        data.data?.checkout_url ||
-        data.data?.url;
-
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
-      } else {
-        console.error("[BuyNow] No redirect URL returned", data);
-        // Fallback: add to cart and open drawer
-        handleAddToCart();
-      }
-    } catch (error) {
-      console.error("[BuyNow] Error:", error);
-      handleAddToCart();
-    } finally {
-      setBuyNowLoading(false);
-    }
-  }, [selectedVariant, quantity, handleAddToCart]);
-
   // Get color image for swatch
   const getColorImage = (colorName: string) => {
     const variantWithColor = variants.find((v) => {
@@ -540,16 +494,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
           {canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}
         </Button>
       </div>
-
-      {/* Buy It Now Button (about:blank: contorno) */}
-      <Button
-        onClick={handleBuyNow}
-        disabled={!canAddToCart || buyNowLoading}
-        variant="outline"
-        className="inline-flex h-[58px] w-full rounded-none border border-black bg-white text-[14px] lowercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {buyNowLoading ? "redirecionando..." : "comprar agora"}
-      </Button>
 
       {/* Stock Alert */}
       {stockQuantity <= 0 && selectedVariant && (
