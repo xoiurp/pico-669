@@ -57,3 +57,89 @@ export interface VideoBanner {
   video: string; // public path
   poster: string; // public path
 }
+
+// ---------------------------------------------------------------------------
+// Home editável (admin → tabela site_content, chave "home"). Cada bloco é uma
+// seção da home em ordem de renderização; `enabled: false` esconde sem apagar.
+// ---------------------------------------------------------------------------
+interface BlockBase {
+  id: string; // estável, gerado no editor (reordenação e chaves do React)
+  enabled: boolean;
+}
+
+export type HomeBlock =
+  | (BlockBase & {
+      type: "hero";
+      image: string; // desktop
+      mobileImage?: string; // retrato (cai no desktop quando vazio)
+      heading: string;
+      sub: string;
+      cta: string;
+      href: string;
+    })
+  | (BlockBase & { type: "products"; collectionHandle: string; href: string })
+  | (BlockBase & { type: "text"; lines: string[]; cta: string; href: string })
+  | (BlockBase & { type: "video"; heading: string; sub?: string; href: string; video: string; poster: string })
+  | (BlockBase & { type: "newsletter"; heading: string; perks: string[]; disclaimer: string });
+
+export type HomeBlockType = HomeBlock["type"];
+
+export interface HomeContent {
+  blocks: HomeBlock[];
+}
+
+// ---------------------------------------------------------------------------
+// Navegação editável (chave "header") e barra de marcas (chave "brands").
+// ---------------------------------------------------------------------------
+export interface NavItem {
+  label: string;
+  href: string;
+  tag?: string; // ex.: "novo"
+}
+
+export type MegaMenuLink = { label: string; href: string };
+export type MegaMenuConfig =
+  | { type: "links"; columns: { title: string; links: MegaMenuLink[] }[]; featuredHandles: string[] }
+  | { type: "products"; collectionHandle: string; viewAllHref: string; fallbackNewest?: boolean }
+  | { type: "brands"; brands: { label: string; href: string; logo?: string }[] };
+
+export interface HeaderContent {
+  announcements: string[];
+  announcementHref: string;
+  nav: NavItem[]; // desktop
+  mobileNav: NavItem[]; // gaveta mobile
+  megaMenus: Record<string, MegaMenuConfig>; // chave = label do item
+}
+
+export interface Brand {
+  label: string;
+  handle: string; // Shopify collection handle
+}
+
+export interface BrandsContent {
+  brands: Brand[];
+}
+
+// ---------------------------------------------------------------------------
+// Página de coleção editável (chave "collection:<handle>"). Tudo opcional:
+// campo vazio = usa o que vem da Shopify.
+// ---------------------------------------------------------------------------
+export interface CollectionContent {
+  title?: string; // sobrescreve o título da Shopify
+  subtitle?: string; // texto abaixo do título (padrão: descrição da Shopify)
+  cover?: string; // imagem de capa acima do título
+  body?: string; // texto corrido abaixo da grade (SEO), quebras de linha = parágrafos
+  defaultSort?: string; // valor de ShopSortSelect quando a URL não traz ?sort
+  seoTitle?: string;
+  seoDescription?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Páginas institucionais (faq, contato, termos, privacidade): chave "page:<slug>".
+// ---------------------------------------------------------------------------
+export interface PolicyPageContent {
+  title: string;
+  subtitle: string;
+  categories: { title: string; items: { question: string; answer: string }[] }[];
+  cta?: { heading: string; text: string }; // bloco final "fale conosco"
+}

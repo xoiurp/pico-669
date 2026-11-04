@@ -14,7 +14,7 @@ import {
   type Product as ShopifyProduct,
 } from "@/lib/shopify";
 import { homeRows } from "@/data/home";
-import type { Product, ProductRow } from "@/types/storefront";
+import type { HomeRow, Product, ProductRow } from "@/types/storefront";
 import { toCardProduct, formatMoney, colorHex } from "@/lib/card-product";
 
 export { toCardProduct, formatMoney, colorHex };
@@ -112,11 +112,11 @@ export async function getProductPage(handle: string): Promise<ProductDetail | nu
  * Shopify collection; rows keep their order and an empty one renders nothing
  * (see the ProductRow component).
  */
-export async function getHomeProductRows(): Promise<ProductRow[]> {
-  if (!isShopifyConfigured) return homeRows.map((row) => ({ ...row, products: [] }));
+export async function getHomeProductRows(rows: HomeRow[] = homeRows): Promise<ProductRow[]> {
+  if (!isShopifyConfigured) return rows.map((row) => ({ ...row, products: [] }));
 
   return Promise.all(
-    homeRows.map(async (row) => {
+    rows.map(async (row) => {
       try {
         const col = await getProductsByCollection({ collectionHandle: row.collectionHandle, first: 4 });
         const nodes = col?.products?.edges?.map((e) => e.node) ?? [];

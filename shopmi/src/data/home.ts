@@ -1,4 +1,5 @@
-import type { HomeRow, VideoBanner } from "@/types/storefront";
+import type { HeaderContent, HomeRow, MegaMenuConfig, VideoBanner } from "@/types/storefront";
+export type { MegaMenuConfig, MegaMenuLink } from "@/types/storefront";
 import { brand } from "@/brand";
 
 const img = (f: string) => `/images/${f}`;
@@ -113,11 +114,6 @@ export const mobileNav: { label: string; href: string; tag?: string }[] = [
 // (drop logo files into /public/brands and fill `logo` to replace the text).
 // Only collections that currently hold products are linked — empty ones show
 // the shopper a blank page.
-export type MegaMenuLink = { label: string; href: string };
-export type MegaMenuConfig =
-  | { type: "links"; columns: { title: string; links: MegaMenuLink[] }[]; featuredHandles: string[] }
-  | { type: "products"; collectionHandle: string; viewAllHref: string; fallbackNewest?: boolean }
-  | { type: "brands"; brands: { label: string; href: string; logo?: string }[] };
 
 const lojaMegaMenu = {
   columns: [
@@ -199,4 +195,45 @@ export const megaMenus: Record<string, MegaMenuConfig> = {
     collectionHandle: "camisetas",
     viewAllHref: "/shop/camisetas",
   },
+};
+
+// ---------------------------------------------------------------------------
+// Home em blocos (padrão quando o admin ainda não publicou nada na tabela
+// site_content). Mesma ordem que a home tinha em código.
+// ---------------------------------------------------------------------------
+import type { HomeBlock, HomeContent } from "@/types/storefront";
+
+const productsBlock = (row: HomeRow): HomeBlock => ({
+  id: `products-${row.id}`,
+  type: "products",
+  enabled: true,
+  collectionHandle: row.collectionHandle,
+  href: row.href,
+});
+const videoBlock = (id: string, b: VideoBanner): HomeBlock => ({ id, type: "video", enabled: true, ...b });
+
+export const defaultHome: HomeContent = {
+  blocks: [
+    { id: "hero", type: "hero", enabled: true, mobileImage: img("hero-mobile.webp"), ...hero },
+    productsBlock(homeRows[0]),
+    { id: "text", type: "text", enabled: true, ...textSection },
+    productsBlock(homeRows[1]),
+    productsBlock(homeRows[2]),
+    videoBlock("video-1", banner1),
+    productsBlock(homeRows[3]),
+    videoBlock("video-2", banner2),
+    productsBlock(homeRows[4]),
+    videoBlock("video-3", banner3),
+    productsBlock(homeRows[5]),
+    { id: "newsletter", type: "newsletter", enabled: true, ...newsletter },
+  ],
+};
+
+// Navegação em uma peça só (padrão da chave "header" na tabela site_content).
+export const defaultHeader: HeaderContent = {
+  announcements,
+  announcementHref,
+  nav: nav.left,
+  mobileNav,
+  megaMenus,
 };
