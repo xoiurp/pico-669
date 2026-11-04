@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { announcements, announcementHref, nav, mobileNav, megaMenus } from "@/data/home";
+import type { HeaderContent } from "@/types/storefront";
 import { ArrowRight, Close, Logo, Account, Search, Bag, Menu } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
 import { getCollections, getProducts, getProductsByCollection, Collection } from "@/lib/shopify";
@@ -13,7 +13,8 @@ import { toCardProduct } from "@/lib/card-product";
 import type { Product as CardProduct } from "@/types/storefront";
 import { brand } from "@/brand";
 
-export function Header() {
+export function Header({ content }: { content: HeaderContent }) {
+  const { announcements, announcementHref, nav: navItems, mobileNav, megaMenus } = content;
   const pathname = usePathname();
   const hasHero = pathname === "/"; // only the home page has a transparent-over-hero nav
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
@@ -180,7 +181,7 @@ export function Header() {
         {/* desktop */}
         <div className="mx-auto hidden h-full max-w-[1196px] grid-cols-3 items-center px-5 text-[14px] lg:grid">
           <ul className="flex items-center gap-6">
-            {nav.left.map((l) => (
+            {navItems.map((l) => (
               <li
                 key={l.label}
                 onMouseEnter={() => {

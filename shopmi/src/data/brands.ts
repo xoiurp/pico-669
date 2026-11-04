@@ -1,7 +1,5 @@
-export interface Brand {
-  label: string;
-  handle: string; // Shopify collection handle
-}
+import type { Brand, BrandsContent } from "@/types/storefront";
+export type { Brand } from "@/types/storefront";
 
 // Brand highlight collections shown in the top brand bar on brand pages.
 // Order = display order in the bar. Handles verified against the live store
@@ -27,5 +25,5 @@ export const brands: Brand[] = [
   { label: "desgosto", handle: "destaque-desgosto" },
 ];
 
-// Fast lookup: is this collection handle a brand? (drives showing the brand bar)
-export const brandHandles = new Set(brands.map((b) => b.handle));
+// Padrão da chave "brands" na tabela site_content (editável no admin).
+export const defaultBrands: BrandsContent = { brands };

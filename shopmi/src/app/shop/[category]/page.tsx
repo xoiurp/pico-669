@@ -16,7 +16,11 @@ import ShopSortSelect from "../../../components/shop/ShopSortSelect";
 import ShopFilterDrawer from "../../../components/shop/ShopFilterDrawer";
 import ActiveFilterChips from "../../../components/shop/ActiveFilterChips";
 import BrandBar from "../../../components/ab/BrandBar";
-import { brandHandles } from "../../../data/brands";
+import { defaultBrands } from "../../../data/brands";
+import { getContent } from "@/lib/content";
+import type { BrandsContent, CollectionContent } from "@/types/storefront";
+import type { Metadata } from "next";
+import { brand } from "@/brand";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -98,14 +102,26 @@ interface CategoryPageProps {
   searchParams?: { [key: string]: string | string[] | undefined };
 }
 
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const c = await getContent<CollectionContent>(`collection:${params.category}`, {});
+  const title = c.seoTitle || c.title || params.category.replace(/-/g, " ");
+  return {
+    title: `${title} - ${brand.name}`,
+    description: c.seoDescription || c.subtitle || undefined,
+    openGraph: c.cover ? { images: [c.cover] } : undefined,
+  };
+}
+
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
+  // Conteúdo editado no admin para esta coleção (vazio = tudo da Shopify)
+  const content = await getContent<CollectionContent>(`collection:${params.category}`, {});
   const { category } = params;
   const afterCursor =
     typeof searchParams?.after === "string" ? searchParams.after : null;
   const beforeCursor =
     typeof searchParams?.before === "string" ? searchParams.before : null;
 
-  const sortParam = searchParams?.sort;
+  const sortParam = searchParams?.sort ?? content.defaultSort;
   const priceRangeParam = searchParams?.priceRange;
 
   // Read tags parameter
@@ -121,6 +137,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     getSortOptionsFromParam(sortParam);
   const priceFilterObject = getPriceFilterObjectFromParam(priceRangeParam);
   const optionFilters = getOptionFilters(searchParams);
+  const { brands } = await getContent<BrandsContent>("brands", defaultBrands);
 
   // Fetch category data
   const categoryCacheOptions: ShopifyFetchOptions["next"] = {
@@ -204,17 +221,18 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
       <ShopHero
-        title={categoryData.title}
-        subtitle={categoryData.description || `Explore nossa coleção de ${categoryData.title}`}
+        title={content.title || categoryData.title}
+        subtitle={content.subtitle || categoryData.description || `Explore nossa coleção de ${categoryData.title}`}
+        backgroundImage={content.cover}
         breadcrumb={[
           { label: "HOME", href: "/" },
           { label: "SHOP", href: "/shop" },
-          { label: categoryData.title.toUpperCase(), href: `/shop/${category}` },
+          { label: (content.title || categoryData.title).toUpperCase(), href: `/shop/${category}` },
         ]}
       />
 
       {/* Brand selector bar — only on brand pages (top of the marcas page) */}
-      {brandHandles.has(category) && <BrandBar activeHandle={category} />}
+      {brands.some((b) => b.handle === category) && <BrandBar brands={brands} activeHandle={category} />}
 
       {/* Main Content */}
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -282,6 +300,15 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             </div>
           )}
         </main>
+
+        {/* Texto da coleção (SEO), editado no admin */}
+        {content.body && (
+          <section className="mx-auto mt-12 max-w-[620px] space-y-3 text-[13px] leading-relaxed text-grey">
+            {content.body.split(/\n+/).filter(Boolean).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </section>
+        )}
       </div>
     </div>
   );

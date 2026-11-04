@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { brands } from "@/data/brands";
+import type { Brand } from "@/types/storefront";
 
 /**
  * Horizontal, scrollable brand selector shown at the top of brand collection
  * pages. Lets the shopper switch between brands instead of being stuck on one.
  * The active brand is highlighted. Server component (just links).
  */
-export function BrandBar({ activeHandle }: { activeHandle: string }) {
+export function BrandBar({ brands, activeHandle }: { brands: Brand[]; activeHandle: string }) {
   return (
     <nav aria-label="marcas" className="border-b border-nav-border bg-white">
       <div className="flex flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-[12px] lowercase sm:px-6 lg:px-8">

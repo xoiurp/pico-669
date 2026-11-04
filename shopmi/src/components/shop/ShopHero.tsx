@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface ShopHeroProps {
   title?: string;
@@ -20,9 +21,15 @@ const ShopHero: React.FC<ShopHeroProps> = ({
     { label: "HOME", href: "/" },
     { label: "NEW COLLECTION", href: "/shop" },
   ],
+  backgroundImage,
 }) => {
   return (
     <section className="w-full bg-white pt-2 md:pt-[120px]">
+      {backgroundImage && (
+        <div className="relative mx-auto aspect-[3/1] w-full max-w-[1196px] md:aspect-[4/1]">
+          <Image src={backgroundImage} alt={title} fill priority sizes="100vw" className="object-cover" />
+        </div>
+      )}
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pt-8 pb-6 md:pt-12 md:pb-8 text-center">
         {/* Breadcrumb (discreet, lowercase) */}
         {breadcrumb && breadcrumb.length > 0 && (
