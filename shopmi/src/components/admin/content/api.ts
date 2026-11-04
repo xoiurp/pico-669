@@ -7,13 +7,23 @@ export async function loadContent<T>(key: string): Promise<T | null> {
   return (json.data as T | null) ?? null;
 }
 
+/** Mensagem de erro de uma resposta falha, mesmo quando o corpo não é JSON (ex.: 500 do servidor). */
+async function errorMessage(res: Response, fallback: string) {
+  const text = await res.text().catch(() => "");
+  try {
+    return (JSON.parse(text).error as string) || fallback;
+  } catch {
+    return `${fallback} (HTTP ${res.status})`;
+  }
+}
+
 export async function saveContent(key: string, content: unknown) {
   const res = await fetch(`/api/admin/content/${key}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(content),
   });
-  if (!res.ok) throw new Error((await res.json()).error ?? `Falha ao salvar ${key}`);
+  if (!res.ok) throw new Error(await errorMessage(res, `Falha ao salvar ${key}`));
 }
 
 export async function deleteContent(key: string) {
@@ -24,8 +34,8 @@ export async function uploadMedia(file: File): Promise<{ url: string; poster?: s
   const form = new FormData();
   form.append("file", file);
   const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+  if (!res.ok) throw new Error(await errorMessage(res, "Falha no upload"));
   const json = await res.json();
-  if (!res.ok) throw new Error(json.error ?? "Falha no upload");
   if (!json.url) throw new Error("A Shopify ainda está processando o arquivo; tente de novo em instantes");
   return json;
 }

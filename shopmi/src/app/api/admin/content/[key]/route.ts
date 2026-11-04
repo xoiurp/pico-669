@@ -37,9 +37,15 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (data === null || typeof data !== "object") {
     return NextResponse.json({ error: "Conteúdo deve ser um objeto ou lista" }, { status: 400 });
   }
-  const session = await auth();
-  const row = await setContent(params.key, data, session?.user.email);
-  return NextResponse.json({ key: row.key, updatedAt: row.updatedAt });
+  try {
+    const session = await auth();
+    const row = await setContent(params.key, data, session?.user.email);
+    return NextResponse.json({ key: row.key, updatedAt: row.updatedAt });
+  } catch (error) {
+    // ex.: timeout do pool de conexões do banco; devolve JSON para o editor mostrar
+    console.error(`[content] falha ao salvar "${params.key}"`, error);
+    return NextResponse.json({ error: "Falha ao salvar no banco; tente de novo" }, { status: 500 });
+  }
 }
 
 // DELETE: volta a área para o padrão do código
