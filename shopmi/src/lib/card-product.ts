@@ -5,6 +5,7 @@
  * shopify/apollo runtime into a client bundle. Safe to import from client
  * components (e.g. the catalog grid) as well as server code.
  */
+import { sortSizes } from "@/lib/sizes";
 import type { Product as ShopifyProduct } from "@/lib/shopify";
 import type { Product } from "@/types/storefront";
 
@@ -59,12 +60,14 @@ export function toCardProduct(p: ShopifyProduct): Product {
   const color = colorName ? { name: colorName, hex: colorHex(colorName) } : undefined;
 
   const sizeOpt = options.find((o) => /tam|size/i.test(o.name));
-  const sizes = (sizeOpt?.values ?? []).map((value) => ({
+  const sizes = sortSizes(
+  (sizeOpt?.values ?? []).map((value) => ({
     value,
     available:
       variants.length === 0 ||
       variants.some((v) => v.availableForSale && v.selectedOptions.some((so) => so.value === value)),
-  }));
+  }))
+  );
 
   const { amount, currencyCode } = p.priceRange.minVariantPrice;
 

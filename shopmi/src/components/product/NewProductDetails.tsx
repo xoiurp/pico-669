@@ -6,6 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { Product } from "@/lib/shopify";
 import { Minus, Plus, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sortSizes } from "@/lib/sizes";
 import {
   Dialog,
   DialogContent,
@@ -90,7 +91,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         sizes.add(sizeOption.value);
       }
     });
-    return Array.from(sizes);
+    return sortSizes(Array.from(sizes));
   }, [variants]);
 
   // Find selected variant based on color and size
