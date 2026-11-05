@@ -28,6 +28,7 @@ export interface Product {
   handle: string; // Shopify handle (for cart + quick actions)
   image: string; // primary image (public path)
   hoverImage: string; // swap-on-hover image (public path)
+  images: string[]; // all product photos (card carousel)
   badge?: string; // "novo" | "reposto" | undefined
   color?: ProductColor; // single colour of this product (1 colour per product)
   sizes: ProductSize[]; // available sizes (for the quick-add panel)
@@ -36,8 +37,18 @@ export interface Product {
   currency: string; // e.g. "BRL"
 }
 
+/** Cabeçalho de uma vitrine da home: título, texto corrido e botão para a coleção. */
+export interface RowIntro {
+  title: string;
+  text: string;
+  cta: string;
+}
+
 export interface ProductRow {
   id: string;
+  intro?: RowIntro;
+  image?: string; // foto da seção (local ou imagem da coleção na Shopify), acima do trilho
+  imageMobile?: string; // banner exclusivo do mobile (sem ele, o mobile usa image)
   href: string; // collection link for the row
   collectionHandle: string; // Shopify collection this row renders
   products: Product[]; // live products from Shopify (empty row renders nothing)
@@ -46,6 +57,9 @@ export interface ProductRow {
 /** Home page row config — which Shopify collection to render, in order. */
 export interface HomeRow {
   id: string;
+  intro?: RowIntro;
+  sectionImage?: false | string; // false = sem foto; caminho = foto local no lugar da imagem da coleção
+  sectionImageMobile?: string; // banner exclusivo do mobile (1080×1314); desktop usa sectionImage (1920×853)
   href: string;
   collectionHandle: string;
 }
@@ -70,17 +84,28 @@ interface BlockBase {
 export type HomeBlock =
   | (BlockBase & {
       type: "hero";
-      image: string; // desktop
+      image: string; // desktop (ou poster do vídeo)
       mobileImage?: string; // retrato (cai no desktop quando vazio)
+      video?: string; // mp4 desktop (opcional: com vídeo a imagem vira poster)
+      videoMobile?: string; // mp4 mobile
       heading: string;
       sub: string;
       cta: string;
       href: string;
     })
-  | (BlockBase & { type: "products"; collectionHandle: string; href: string })
+  | (BlockBase & {
+      type: "products";
+      collectionHandle: string;
+      href: string;
+      intro?: RowIntro; // título + texto + botão acima da foto
+      sectionImage?: string; // vazio = imagem da coleção na Shopify
+      sectionImageMobile?: string;
+      noImage?: boolean; // true = sem foto na seção
+    })
   | (BlockBase & { type: "text"; lines: string[]; cta: string; href: string })
   | (BlockBase & { type: "video"; heading: string; sub?: string; href: string; video: string; poster: string })
-  | (BlockBase & { type: "newsletter"; heading: string; perks: string[]; disclaimer: string });
+  | (BlockBase & { type: "newsletter"; heading: string; perks: string[]; disclaimer: string })
+  | (BlockBase & { type: "store" }); // loja física: textos em src/data/home.ts (store)
 
 export type HomeBlockType = HomeBlock["type"];
 

@@ -2,11 +2,12 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Bookmark, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface ImageType {
-  transformedSrc: string;
+  transformedSrc: string; // foto (ou poster do vídeo)
   altText: string | null;
+  video?: string; // mp4: toca mudo em loop na galeria; com controles no ampliado
 }
 
 interface NewProductGalleryProps {
@@ -15,7 +16,7 @@ interface NewProductGalleryProps {
 
 const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
   // Filter out empty images
-  const validImages = images.filter((img) => img.transformedSrc);
+  const validImages = images.filter((img) => img.transformedSrc || img.video);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
@@ -82,23 +83,27 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
               className="relative aspect-[3/4] w-full shrink-0 snap-center cursor-zoom-in overflow-hidden bg-placeholder"
               onClick={() => setLightboxIndex(index)}
             >
-              <Image
-                src={image.transformedSrc}
-                alt={image.altText || `Imagem do produto ${index + 1}`}
-                fill
-                priority={index === 0}
-                quality={90}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-              {index === 0 && (
-                <button
-                  aria-label="adicionar aos favoritos"
-                  className="absolute right-3 top-3 z-10 text-black/50 transition-colors hover:text-black"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Bookmark size={15} strokeWidth={1.25} />
-                </button>
+              {image.video ? (
+                <video
+                  src={image.video}
+                  poster={image.transformedSrc || undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-label={image.altText || "Vídeo do produto"}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={image.transformedSrc}
+                  alt={image.altText || `Imagem do produto ${index + 1}`}
+                  fill
+                  priority={index === 0}
+                  quality={90}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
               )}
             </div>
           ))}
@@ -135,6 +140,19 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
         >
           <div className="absolute inset-0 p-6 md:p-14">
             <div className="relative h-full w-full">
+              {validImages[lightboxIndex].video ? (
+                <video
+                  key={lightboxIndex}
+                  src={validImages[lightboxIndex].video}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  controls
+                  onClick={(e) => e.stopPropagation()}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
               <Image
                 src={validImages[lightboxIndex].transformedSrc}
                 alt={
@@ -146,6 +164,7 @@ const NewProductGallery: React.FC<NewProductGalleryProps> = ({ images }) => {
                 sizes="100vw"
                 className="object-contain"
               />
+              )}
             </div>
           </div>
 

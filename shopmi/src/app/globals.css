@@ -24,6 +24,8 @@
   /* about:blank brand spacing scale */
   /* minimum breathing room between product cards (was 5px — too tight, prices read as belonging to the neighbor card) */
   --spacing-card-gap: 12px;
+  /* margem lateral do site no desktop (grids, seções): lg:px-gutter */
+  --spacing-gutter: 28px;
   --spacing-s: 30px;
   --spacing-m: 60px;
   --spacing-l: 120px;

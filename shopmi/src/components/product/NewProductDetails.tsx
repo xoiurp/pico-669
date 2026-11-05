@@ -1,10 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { Product } from "@/lib/shopify";
-import { Minus, Plus, Ruler } from "lucide-react";
+import { Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sortSizes } from "@/lib/sizes";
 import {
@@ -15,6 +16,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import ShippingCalculator from "@/components/shipping/ShippingCalculator";
+import { brand } from "@/brand";
 
 interface ColorOption {
   name: string;
@@ -74,7 +76,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const { addToCart, setCartSheetOpen } = useCart();
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState(1);
+  const quantity = 1; // sem seletor de quantidade na PDP (about:blank); ajusta no carrinho
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   // UI-only: qual acordeão está aberto (não afeta lógica de compra)
   const [openPanel, setOpenPanel] = useState<string | null>("entrega e frete"); // começa com "entrega e frete" aberta
@@ -170,9 +172,9 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
     return currentNumericPrice * 0.95;
   }, [currentNumericPrice]);
 
-  // Installment calculation (up to 6x, no interest)
+  // Installment calculation (brand.installments, no interest)
   const installment = useMemo(() => {
-    const maxInstallments = 6;
+    const maxInstallments = brand.installments;
     const installmentValue = currentNumericPrice / maxInstallments;
     return { count: maxInstallments, value: installmentValue };
   }, [currentNumericPrice]);
@@ -239,10 +241,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
     }
   }, [availableSizes, variants, selectedColor, selectedSize]);
 
-  const handleQuantityChange = useCallback((delta: number) => {
-    setQuantity((prev) => Math.max(1, Math.min(prev + delta, stockQuantity || 99)));
-  }, [stockQuantity]);
-
   const handleAddToCart = useCallback(() => {
     if (!selectedVariant) {
       console.error("Cannot add to cart: no variant selected");
@@ -271,6 +269,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
     addToCart(cartItem);
     setCartSheetOpen(true);
   }, [selectedVariant, product, quantity, images, addToCart, setCartSheetOpen]);
+
 
   // Get color image for swatch
   const getColorImage = (colorName: string) => {
@@ -318,10 +317,13 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   };
 
   // Conteúdo visual dos acordeões (about:blank). Textos em pt-BR.
+  // tabela de medidas do produto (metacampo custom.tabela_de_medidas, imagem)
+  const sizeChartImage = product.tabelaMedidas?.reference?.image;
+
   const panels = [
-    { key: "detalhes", body: "informações de composição e cuidados no rótulo do produto." },
-    { key: "tamanho & caimento", body: "veste no tamanho. em caso de dúvida entre dois tamanhos, escolha o maior." },
-    { key: "entrega e frete", body: "frete grátis a partir de R$499. pagamento online seguro. trocas e devoluções em até 7 dias. retirada disponível na loja." },
+    { key: "detalhes", body: "Informações de composição e cuidados no rótulo do produto." },
+    { key: "tamanho & caimento", body: "Pode haver variação de 5% do tamanho." },
+    { key: "entrega e frete", body: `Frete grátis a partir de R$${brand.freeShippingFrom}. Pagamento online seguro. Trocas e devoluções em até ${brand.returnDays} dias. Retirada disponível na loja.` },
   ];
 
   return (
@@ -338,7 +340,7 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         <h1 className="font-moderat lowercase text-[16px] leading-snug text-black">
           {product.title}
         </h1>
-        {/* preço em destaque junto ao título (a barra sticky mobile também o repete) */}
+        {/* preço em destaque junto ao título */}
         <div className="flex shrink-0 items-baseline gap-2">
           {compareAtPrice && (
             <span className="text-[13px] text-grey line-through">{compareAtPrice}</span>
@@ -358,45 +360,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
           <span className="text-black">{formatPrice(installment.value)}</span> sem juros
         </span>
       </div>
-
-      {/* Size Selector (about:blank: cantos retos, divide-x) */}
-      {availableSizes.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] lowercase text-grey">
-              tamanho{selectedSize ? `: ${selectedSize}` : ""}
-            </span>
-            {sizeChartData && (
-              <button
-                onClick={() => setSizeChartOpen(true)}
-                className="flex items-center gap-1.5 text-[12px] lowercase text-grey hover:text-black"
-              >
-                <Ruler className="h-3 w-3" />
-                guia de tamanhos
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap divide-x divide-nav-border border border-nav-border">
-            {availableSizes.map((size) => {
-              const isAvailable = isSizeAvailable(size);
-              return (
-                <button
-                  key={size}
-                  onClick={() => isAvailable && setSelectedSize(size)}
-                  disabled={!isAvailable}
-                  className={cn(
-                    "h-12 min-w-[44px] flex-1 text-[12px] transition-colors",
-                    selectedSize === size ? "bg-black text-white" : "hover:bg-placeholder",
-                    !isAvailable && "cursor-not-allowed text-grey line-through",
-                  )}
-                >
-                  {size}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Color Selector (about:blank: swatches retos) */}
       {uniqueColors.length > 0 && (
@@ -437,15 +400,14 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                     }
                   }}
                   disabled={!isAvailable}
+                  aria-pressed={selectedColor === color.name}
                   className={cn(
-                    "relative h-14 w-[42px] overflow-hidden border transition-colors",
-                    selectedColor === color.name
-                      ? "border-black ring-1 ring-black"
-                      : "border-nav-border hover:border-black",
+                    "group relative h-[34px] w-6 pb-1.5",
                     !isAvailable && "cursor-not-allowed opacity-40",
                   )}
                   title={color.name}
                 >
+                  {/* swatch fino sem moldura; selecionado = traço de 1px embaixo (about:blank) */}
                   {colorImg ? (
                     <img
                       src={colorImg}
@@ -454,10 +416,16 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
                     />
                   ) : (
                     <div
-                      className="h-full w-full"
+                      className="h-full w-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]"
                       style={{ backgroundColor: color.hex }}
                     />
                   )}
+                  <span
+                    className={cn(
+                      "absolute inset-x-0 bottom-0 h-px bg-black transition-opacity",
+                      selectedColor === color.name ? "opacity-100" : "opacity-0 group-hover:opacity-40",
+                    )}
+                  />
                 </button>
               );
             })}
@@ -465,34 +433,46 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         </div>
       )}
 
-      {/* Quantity + Add to Cart (about:blank: cantos retos) — desktop; o mobile usa a barra sticky */}
-      <div className="hidden gap-2 lg:flex">
-        {/* Quantity Selector */}
-        <div className="flex h-[58px] items-center border border-nav-border">
+      {/* Tamanhos + botões (about:blank): grade colada de tamanhos com a mesma largura
+          dos botões; hover cinza com borda preta, selecionado só com borda preta */}
+      <div className="flex flex-col gap-2.5">
+        {availableSizes.length > 0 && sizeChartData && (
           <button
-            onClick={() => handleQuantityChange(-1)}
-            disabled={quantity <= 1}
-            className="flex h-full w-11 items-center justify-center text-grey transition-colors hover:bg-placeholder disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => setSizeChartOpen(true)}
+            className="btn-plain flex items-center gap-1.5 self-start text-[12px] lowercase text-grey hover:text-black"
           >
-            <Minus className="h-4 w-4" />
+            <Ruler className="h-3 w-3" />
+            guia de tamanhos
           </button>
-          <span className="w-10 text-center text-[13px]">{quantity}</span>
-          <button
-            onClick={() => handleQuantityChange(1)}
-            disabled={quantity >= (stockQuantity || 99)}
-            className="flex h-full w-11 items-center justify-center text-grey transition-colors hover:bg-placeholder disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Add to Cart Button (about:blank: preto) */}
+        )}
+        {availableSizes.length > 0 && (
+          <div className="flex">
+            {availableSizes.map((size) => {
+              const isAvailable = isSizeAvailable(size);
+              return (
+                <button
+                  key={size}
+                  onClick={() => isAvailable && setSelectedSize(size)}
+                  disabled={!isAvailable}
+                  aria-pressed={selectedSize === size}
+                  className={cn(
+                    "relative -ml-px h-12 min-w-0 flex-1 border bg-white text-[13px] transition-colors first:ml-0",
+                    selectedSize === size ? "z-10 border-black" : "border-nav-border",
+                    isAvailable ? "hover:z-10 hover:border-black hover:bg-nav-border" : "cursor-not-allowed text-grey/60",
+                  )}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <Button
           onClick={handleAddToCart}
           disabled={!canAddToCart}
-          className="h-[58px] flex-1 rounded-none border border-black bg-black text-[14px] lowercase text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-[72px] w-full rounded-none bg-black px-2 text-[14px] text-white transition-opacity hover:bg-black hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}
+          {canAddToCart ? "adicionar ao carrinho" : "esgotado"}
         </Button>
       </div>
 
@@ -503,13 +483,15 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
 
       {/* Accordions (about:blank: toggle row com +) */}
       <div className="border-t border-nav-border pt-4 text-[12px]">
-        {/* 3 abas sempre lado a lado: sem quebra, fonte acompanha a largura da tela (mín. 9px em 320px) */}
+        {/* 3 abas sempre lado a lado: sem quebra, fonte acompanha a largura da tela
+            (mín. 9px em 320px) e sem o letter-spacing extra dos botões */}
         <div className="flex items-center justify-between gap-1 whitespace-nowrap text-[clamp(9px,2.8vw,12px)] lg:justify-start lg:gap-x-8 lg:text-[12px]">
           {panels.map((p) => (
             <button
               key={p.key}
               onClick={() => setOpenPanel(openPanel === p.key ? null : p.key)}
-              className="flex items-center gap-0.5 lowercase transition-opacity hover:opacity-60"
+              className="flex items-center gap-0.5 transition-opacity hover:opacity-60"
+              style={{ letterSpacing: 0 }}
             >
               <span className={cn("text-grey transition-transform", openPanel === p.key && "rotate-45")}>+</span>
               {p.key}
@@ -527,6 +509,16 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
             ) : (
               <p className="leading-relaxed">{panels.find((p) => p.key === openPanel)?.body}</p>
             )}
+            {openPanel === "tamanho & caimento" && sizeChartImage && (
+              <Image
+                src={sizeChartImage.url}
+                alt={sizeChartImage.altText || `Tabela de medidas — ${product.title}`}
+                width={sizeChartImage.width}
+                height={sizeChartImage.height}
+                sizes="(min-width: 1024px) 540px, 100vw"
+                className="mt-4 h-auto w-full"
+              />
+            )}
             {openPanel === "entrega e frete" && (
               <div className="pt-4 text-black">
                 <ShippingCalculator />
@@ -536,24 +528,6 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
         )}
       </div>
 
-      {/* Barra de compra sticky (mobile) — preço + cta sempre visíveis, como na referência */}
-      <div className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 lg:hidden">
-        <button
-          onClick={handleAddToCart}
-          disabled={!canAddToCart}
-          className="flex h-[54px] w-full items-center justify-between border border-black bg-black px-4 text-[14px] text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span className="flex items-baseline gap-2">
-            {compareAtPrice && (
-              <span className="text-[12px] text-white/60 line-through">{compareAtPrice}</span>
-            )}
-            {currentPrice}
-          </span>
-          <span className="lowercase">{canAddToCart ? "adicionar ao carrinho" : "selecione as opções"}</span>
-        </button>
-      </div>
-      {/* respiro para o conteúdo não terminar escondido atrás da barra */}
-      <div className="h-14 lg:hidden" />
 
       {/* Size Chart Modal */}
       {sizeChartData && (

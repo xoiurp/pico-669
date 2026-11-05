@@ -90,3 +90,15 @@ export function Menu(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+// Carrinho com "+" (adicionar ao carrinho), no traço fino dos demais ícones
+export function CartPlus(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20" {...props}>
+      <path stroke="currentColor" d="M2 3.5h2.2l2 9.5h9.3l1.8-7H5.1" />
+      <circle cx="7.5" cy="16" r="1" stroke="currentColor" />
+      <circle cx="14" cy="16" r="1" stroke="currentColor" />
+      <path stroke="currentColor" d="M11 6.8v4.4M8.8 9h4.4" />
+    </svg>
+  );
+}

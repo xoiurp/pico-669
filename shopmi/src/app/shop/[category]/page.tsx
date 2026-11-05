@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import {
   getProductsByCollection,
   getCollections,
@@ -11,8 +12,8 @@ import {
   ShopifyProductPriceFilter,
 } from "../../../lib/shopify";
 import ShopProductList from "../../../components/shop/ShopProductList";
-import ShopHero from "../../../components/shop/ShopHero";
 import ShopSortSelect from "../../../components/shop/ShopSortSelect";
+import { PRICE_RANGES } from "@/lib/filter-constants";
 import ShopFilterDrawer from "../../../components/shop/ShopFilterDrawer";
 import ActiveFilterChips from "../../../components/shop/ActiveFilterChips";
 import BrandBar from "../../../components/ab/BrandBar";
@@ -52,15 +53,16 @@ const getSortOptionsFromParam = (
       return { sortKey: "TITLE", reverse: false };
     case "name-desc":
       return { sortKey: "TITLE", reverse: true };
-    case "created-desc":
-      return { sortKey: "CREATED_AT", reverse: true };
+    case "created-desc": // coleções usam CREATED (CREATED_AT é só do products raiz)
+      return { sortKey: "CREATED", reverse: true };
     case "created-asc":
-      return { sortKey: "CREATED_AT", reverse: false };
+      return { sortKey: "CREATED", reverse: false };
     case "best-selling":
       return { sortKey: "BEST_SELLING", reverse: false };
     case "featured":
     default:
-      return { sortKey: "RELEVANCE", reverse: false };
+      // ordem definida na coleção pelo admin da Shopify (RELEVANCE sem busca vinha do mais antigo)
+      return { sortKey: "COLLECTION_DEFAULT", reverse: false };
   }
 };
 
@@ -74,27 +76,9 @@ const getPriceFilterObjectFromParam = (
     return undefined;
   }
 
-  const filter: ShopifyProductPriceFilter = { price: {} };
-
-  switch (priceRangeValue) {
-    case "0-500":
-      filter.price.max = 500;
-      break;
-    case "500-1000":
-      filter.price.min = 500;
-      filter.price.max = 1000;
-      break;
-    case "1000-2000":
-      filter.price.min = 1000;
-      filter.price.max = 2000;
-      break;
-    case "2000+":
-      filter.price.min = 2000;
-      break;
-    default:
-      return undefined;
-  }
-  return filter;
+  const range = PRICE_RANGES.find((r) => r.value === priceRangeValue);
+  if (!range) return undefined;
+  return { price: { min: range.min, max: range.max } };
 };
 
 interface CategoryPageProps {
@@ -115,6 +99,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   // Conteúdo editado no admin para esta coleção (vazio = tudo da Shopify)
   const content = await getContent<CollectionContent>(`collection:${params.category}`, {});
+  const { brands } = await getContent<BrandsContent>("brands", defaultBrands);
   const { category } = params;
   const afterCursor =
     typeof searchParams?.after === "string" ? searchParams.after : null;
@@ -137,7 +122,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     getSortOptionsFromParam(sortParam);
   const priceFilterObject = getPriceFilterObjectFromParam(priceRangeParam);
   const optionFilters = getOptionFilters(searchParams);
-  const { brands } = await getContent<BrandsContent>("brands", defaultBrands);
 
   // Fetch category data
   const categoryCacheOptions: ShopifyFetchOptions["next"] = {
@@ -173,14 +157,14 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   if (!categoryData) {
     return (
       <div className="min-h-screen bg-white">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-gutter py-16 text-center">
           <h1 className="text-2xl font-bold mb-4">Categoria não encontrada</h1>
           <p className="mb-8 text-brand-text">
             A categoria que você está procurando não existe ou foi removida.
           </p>
           <a
             href="/shop"
-            className="inline-block bg-brand-dark text-white py-3 px-8 text-xs tracking-[0.15em] uppercase font-medium hover:bg-gray-800 transition-colors"
+            className="btn inline-block bg-brand-dark text-white py-3 px-8 text-xs tracking-[0.15em] uppercase font-medium hover:bg-gray-800 transition-colors"
           >
             Voltar para a loja
           </a>
@@ -192,9 +176,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const initialProducts: Product[] = categoryData.products.edges.map((edge) => edge.node);
   const initialPageInfo: PageInfo = categoryData.products.pageInfo;
 
-  // Extract unique tags from all products
-  const allTags = initialProducts.flatMap((product) => product.tags || []);
-  const uniqueTags = Array.from(new Set(allTags)).sort();
 
   // Prepare baseQuery for ProductList
   const baseQueryForProductList: Record<string, string | boolean> = {};
@@ -219,23 +200,22 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <ShopHero
-        title={content.title || categoryData.title}
-        subtitle={content.subtitle || categoryData.description || `Explore nossa coleção de ${categoryData.title}`}
-        backgroundImage={content.cover}
-        breadcrumb={[
-          { label: "HOME", href: "/" },
-          { label: "SHOP", href: "/shop" },
-          { label: (content.title || categoryData.title).toUpperCase(), href: `/shop/${category}` },
-        ]}
-      />
+      {/* sem cabeçalho entre o header e o grid (como a PDP); título só para leitores de tela */}
+      <h1 className="sr-only">{content.title || categoryData.title}</h1>
+      {content.cover && (
+        <div className="relative aspect-[1080/1314] w-full overflow-hidden bg-placeholder lg:aspect-[1920/853]">
+          <Image src={content.cover} alt={content.title || categoryData.title} fill priority sizes="100vw" className="object-cover" />
+        </div>
+      )}
+      {content.subtitle && (
+        <p className="mx-auto max-w-xl px-4 pt-8 text-center text-[13px] leading-relaxed text-grey">{content.subtitle}</p>
+      )}
 
       {/* Brand selector bar — only on brand pages (top of the marcas page) */}
       {brands.some((b) => b.handle === category) && <BrandBar brands={brands} activeHandle={category} />}
 
       {/* Main Content */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="w-full px-4 sm:px-6 lg:px-gutter py-8 sm:py-12">
         {/* Filters Bar */}
         <div className="mb-6 pb-6 border-b border-nav-border space-y-4">
           {/* Row 1: Filter button + Results count + Sort */}
@@ -246,7 +226,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 collections={collections}
                 currentCategoryHandle={category}
                 currentPriceRange={Array.isArray(priceRangeParam) ? priceRangeParam[0] : priceRangeParam}
-                categoryTags={uniqueTags}
                 optionFilters={(categoryData.products.filters ?? []).filter((f) =>
                   f.id.startsWith(OPTION_PREFIX)
                 )}
@@ -291,11 +270,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             />
           ) : (
             <div className="text-center py-20">
-              <p className="text-grey text-sm lowercase">
-                nenhum produto encontrado para os filtros selecionados.
+              <p className="text-grey text-sm">
+                Nenhum produto encontrado para os filtros selecionados.
               </p>
-              <p className="text-grey text-[12px] lowercase mt-2">
-                tente ajustar seus filtros ou navegue por todos os produtos.
+              <p className="text-grey text-[12px] mt-2">
+                Tente ajustar seus filtros ou navegue por todos os produtos.
               </p>
             </div>
           )}
