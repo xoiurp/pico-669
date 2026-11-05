@@ -51,7 +51,7 @@ const tools: Anthropic.Tool[] = [
   },
   {
     name: "write_content",
-    description: "Publica o conteúdo completo de uma chave no site ao vivo (a versão anterior fica no histórico). Envie em "data" o objeto inteiro já alterado, serializado em JSON.",
+    description: "Publica o conteúdo completo de uma chave no site ao vivo (a versão anterior fica no histórico). Envie no campo data o objeto inteiro já alterado, serializado em JSON.",
     input_schema: {
       type: "object",
       properties: {
