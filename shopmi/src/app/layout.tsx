@@ -11,7 +11,9 @@ import CartSheet from "@/components/cart/CartSheet";
 import { brand } from "@/brand";
 import { getContent } from "@/lib/content";
 import { defaultHeader } from "@/data/home";
-import type { HeaderContent } from "@/types/storefront";
+import type { HeaderContent, SiteSettings } from "@/types/storefront";
+import { defaultSettings } from "@/data/settings";
+import { ThemeStyle, WhatsAppButton } from "@/components/ab/SiteExtras";
 
 
 // Body / UI / nav font (about:blank)
@@ -42,12 +44,14 @@ export default async function RootLayout({
 }>) {
   // Navegação publicada pelo admin (chave "header"); sem publicação, o padrão do código.
   const header = await getContent<HeaderContent>("header", defaultHeader);
+  const settings = await getContent<SiteSettings>("settings", defaultSettings);
   return (
     <html
       lang="pt-BR"
       className={`${selecta.variable} ${moderat.variable} antialiased`}
     >
       <body>
+        <ThemeStyle colors={settings.colors} />
         <AuthProvider>
           <CartProvider>
             <div className="flex flex-col min-h-screen">
@@ -61,6 +65,7 @@ export default async function RootLayout({
                 layout level so they work regardless of the current header) */}
             <SearchDrawer />
             <CartSheet />
+            <WhatsAppButton whatsapp={settings.whatsapp} />
           </CartProvider>
         </AuthProvider>
       </body>

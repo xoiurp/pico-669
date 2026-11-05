@@ -12,6 +12,8 @@ export const CONTENT_AREAS = [
   { slug: "navegacao", label: "navegação" },
   { slug: "colecoes", label: "coleções" },
   { slug: "paginas", label: "páginas" },
+  { slug: "ajustes", label: "ajustes" },
+  { slug: "assistente", label: "assistente ✨" },
 ] as const;
 
 /** Casca das páginas /admin/conteudo/*: exige sessão ADMIN e mostra a barra com as áreas. */

@@ -143,3 +143,33 @@ export interface PolicyPageContent {
   categories: { title: string; items: { question: string; answer: string }[] }[];
   cta?: { heading: string; text: string }; // bloco final "fale conosco"
 }
+
+// ---------------------------------------------------------------------------
+// Ajustes gerais do site (chave "settings"): botão de WhatsApp e cores da marca.
+// Tudo opcional: ausente = padrão do código (src/data/settings.ts / globals.css).
+// ---------------------------------------------------------------------------
+export interface SiteSettings {
+  whatsapp?: {
+    enabled: boolean;
+    number: string; // só dígitos com DDI, ex.: 5519994133851
+    message?: string; // texto inicial da conversa
+    position?: "right" | "left";
+  };
+  colors?: Partial<Record<ThemeColorKey, string>>; // hex, ex.: "#1a1a1a"
+}
+
+/** Variáveis CSS de cor em globals.css (:root) que o admin pode sobrescrever. */
+export const THEME_COLOR_KEYS = [
+  "background",
+  "foreground",
+  "brand-dark",
+  "brand-text",
+  "brand-text-light",
+  "brand-border",
+  "brand-bg-subtle",
+  "grey",
+  "placeholder",
+  "announcement",
+  "nav-border",
+] as const;
+export type ThemeColorKey = (typeof THEME_COLOR_KEYS)[number];
