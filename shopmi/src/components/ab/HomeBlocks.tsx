@@ -3,19 +3,32 @@ import { ProductRow } from "@/components/ab/ProductRow";
 import { TextSection } from "@/components/ab/TextSection";
 import { VideoBanner } from "@/components/ab/VideoBanner";
 import { NewsletterSignup } from "@/components/ab/NewsletterSignup";
+import { StoreSection } from "@/components/ab/StoreSection";
 import { getHomeProductRows } from "@/lib/products";
-import type { HomeContent } from "@/types/storefront";
+import type { HomeContent, HomeRow } from "@/types/storefront";
 
 /**
  * Renderiza a home a partir dos blocos (publicados ou rascunho). Os blocos de
- * produtos buscam os itens das coleções da Shopify em paralelo.
+ * produtos viram HomeRow (foto local, foto da coleção ou sem foto) e buscam os
+ * itens das coleções da Shopify em paralelo.
  */
 export async function HomeBlocks({ content }: { content: HomeContent }) {
   const blocks = content.blocks.filter((b) => b.enabled);
-  const productBlocks = blocks.flatMap((b) =>
-    b.type === "products" ? [{ id: b.id, href: b.href, collectionHandle: b.collectionHandle }] : [],
+  const rowsConfig: HomeRow[] = blocks.flatMap((b) =>
+    b.type === "products"
+      ? [
+          {
+            id: b.id,
+            href: b.href,
+            collectionHandle: b.collectionHandle,
+            intro: b.intro?.title ? b.intro : undefined,
+            sectionImage: b.noImage ? false : b.sectionImage || undefined,
+            sectionImageMobile: b.sectionImageMobile || undefined,
+          },
+        ]
+      : [],
   );
-  const rows = await getHomeProductRows(productBlocks);
+  const rows = await getHomeProductRows(rowsConfig);
   const rowById = new Map(rows.map((r) => [r.id, r]));
 
   const heroIndex = blocks.findIndex((b) => b.type === "hero");
@@ -39,6 +52,8 @@ export async function HomeBlocks({ content }: { content: HomeContent }) {
               return <VideoBanner key={b.id} banner={b} />;
             case "newsletter":
               return <NewsletterSignup key={b.id} newsletter={b} />;
+            case "store":
+              return <StoreSection key={b.id} />;
             default:
               return null;
           }

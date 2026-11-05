@@ -88,6 +88,28 @@ export const footerShopLinks = [
   { label: "sale", href: "/shop/sale" },
 ];
 
+// Loja física (bloco opcional da home; o endereço vem de brand.address).
+export const store = {
+  label: "loja física",
+  title: `${brand.name} Campinas`,
+  text: ["Venha conhecer nossas peças de perto."],
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brand.address)}`,
+  hours: [
+    { days: "ter. a sex.", time: "10:00 - 19:00" },
+    { days: "sáb.", time: "10:00 - 18:00" },
+  ],
+  image: img("loja.webp"),
+};
+
+// Nome exibido no lugar do título da coleção na Shopify (mega menu e filtro). Vazio = título da Shopify.
+export const collectionLabels: Record<string, string> = {};
+
+// Grupos do filtro das páginas /shop: handles das coleções da Shopify, na ordem exibida.
+export const shopFilterGroups: { title: string; handles: string[]; bold?: string[] }[] = [
+  { title: "categorias", handles: ["camisetas", "camisas", "moletons", "jaquetas", "calcas", "shorts", "bones", "oculos-de-sol", "acessorios"] },
+  { title: "coleções", handles: ["sale", "colecionaveis"], bold: ["sale"] },
+];
+
 export const nav = {
   left: [
     { label: "loja", href: "/shop/produtos" },

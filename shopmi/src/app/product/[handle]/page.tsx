@@ -5,15 +5,6 @@ import { Product } from "@/lib/shopify";
 import NewProductGallery from "@/components/product/NewProductGallery";
 import NewProductDetails from "@/components/product/NewProductDetails";
 import RelatedProducts from "@/components/product/RelatedProducts";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { ChevronRight } from "lucide-react";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -75,6 +66,16 @@ export default async function ProductPage({
     transformedSrc: edge.node.transformedSrc,
     altText: edge.node.altText || product.title,
   }));
+
+  // Galeria: fotos e vídeos (mp4 720p, senão o menor mp4) na ordem da Shopify; sem media, só as fotos
+  const gallery = product.media?.edges.length
+    ? product.media.edges.flatMap(({ node: m }) => {
+        if (m.image) return [{ transformedSrc: m.image.transformedSrc, altText: m.image.altText || product.title }];
+        const mp4s = (m.sources ?? []).filter((s) => s.mimeType === "video/mp4").sort((a, b) => a.height - b.height);
+        const video = (mp4s.find((s) => s.height >= 720) ?? mp4s[0])?.url;
+        return video ? [{ transformedSrc: m.previewImage?.transformedSrc ?? "", altText: product.title, video }] : [];
+      })
+    : images;
 
   // Format variants with color info
   const variants =
@@ -193,75 +194,26 @@ export default async function ProductPage({
     }
   }
 
-  // Get category info for breadcrumb
-  const firstCollection = product.collections?.edges?.[0]?.node;
-  const categoryName = firstCollection?.title || product.productType || "Produtos";
-  const categoryHandle = firstCollection?.handle || "shop";
-
   // Fetch related products
   const relatedProducts = await getRelatedProducts(product.id, handle, {
     productType: product.productType,
-    collectionHandle: firstCollection?.handle,
+    collectionHandle: product.collections?.edges?.[0]?.node?.handle,
     limit: 8,
   });
 
   return (
     <>
-      {/* Breadcrumb - full width with padding (mobile: título completo ocupa o respiro acima) */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-4 pt-6 lg:pt-[120px]">
-        <div className="max-w-[1400px] mx-auto flex flex-col gap-2">
-          <p className="lg:hidden font-moderat lowercase text-[16px] leading-snug text-black">
-            {product.title}
-          </p>
-          {/* breadcrumb só no desktop — no mobile a página abre com título + foto */}
-          <div className="hidden lg:block">
-          <Breadcrumb>
-            <BreadcrumbList className="text-xs">
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/" className="text-brand-text hover:text-brand-dark">
-                    Home
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator>
-                <ChevronRight className="w-3 h-3" />
-              </BreadcrumbSeparator>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link
-                    href={`/shop/${categoryHandle}`}
-                    className="text-brand-text hover:text-brand-dark"
-                  >
-                    {categoryName}
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator>
-                <ChevronRight className="w-3 h-3" />
-              </BreadcrumbSeparator>
-              <BreadcrumbItem>
-                <BreadcrumbPage className="text-brand-dark font-medium truncate max-w-[200px]">
-                  {product.title}
-                </BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-          </div>
-        </div>
-      </div>
-
-      {/* Product Section (about:blank: 50/50) */}
+      {/* Product Section (about:blank: 50/50); o título fica só abaixo da foto, nos detalhes */}
       <div className="w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           {/* Product Gallery - Left */}
           <div className="order-1">
-            <NewProductGallery images={images} />
+            <NewProductGallery images={gallery} />
           </div>
 
           {/* Product Details - Right, sticky on desktop */}
           <div className="order-2 px-5 py-6 lg:px-12 lg:py-10 relative">
-            <div className="lg:sticky lg:top-[120px] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto scrollbar-hide max-w-md mx-auto lg:mx-0">
+            <div className="lg:sticky lg:top-[120px] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto scrollbar-hide mx-auto max-w-md lg:max-w-[540px]">
               <NewProductDetails
                 product={product}
                 variants={variants}

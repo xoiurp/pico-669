@@ -1,6 +1,8 @@
 import React from "react";
 import {
   getProducts,
+  searchCatalog,
+  ProductFilter,
   getCollections,
   ProductsConnection,
   ShopifyFetchOptions,
@@ -9,12 +11,23 @@ import {
   Collection,
 } from "../../lib/shopify";
 import ShopProductList from "../../components/shop/ShopProductList";
-import ShopHero from "../../components/shop/ShopHero";
 import ShopSortSelect from "../../components/shop/ShopSortSelect";
+import { PRICE_RANGES } from "@/lib/filter-constants";
 import ShopFilterDrawer from "../../components/shop/ShopFilterDrawer";
 import ActiveFilterChips from "../../components/shop/ActiveFilterChips";
 
 const ITEMS_PER_PAGE = 12;
+
+// Filtros de opção no formato de URL da Shopify: ?filter.v.option.cor=Preto
+const OPTION_PREFIX = "filter.v.option.";
+const getOptionFilters = (searchParams?: ShopPageProps["searchParams"]): ProductFilter[] =>
+  Object.entries(searchParams ?? {}).flatMap(([key, value]) =>
+    key.startsWith(OPTION_PREFIX)
+      ? (Array.isArray(value) ? value : [value ?? ""])
+          .filter(Boolean)
+          .map((v) => ({ variantOption: { name: key.slice(OPTION_PREFIX.length), value: v } }))
+      : []
+  );
 
 export const revalidate = 60;
 
@@ -40,7 +53,8 @@ const getSortOptionsFromParam = (
       return { sortKey: "BEST_SELLING", reverse: false };
     case "featured":
     default:
-      return { sortKey: "RELEVANCE", reverse: false };
+      // novidades primeiro (RELEVANCE sem busca vinha do mais antigo para o mais novo)
+      return { sortKey: "CREATED_AT", reverse: true };
   }
 };
 
@@ -54,17 +68,13 @@ const getPriceQueryFromParam = (
   if (!priceRangeValue || priceRangeValue === "any") {
     return undefined;
   }
-  const parts = priceRangeValue.split("-");
-  if (parts.length === 2) {
-    if (parts[0] === "0") return `variants.price:<=${parts[1]}`;
-    if (parts[1] === undefined || parts[1] === "+")
-      return `variants.price:>=${parts[0]}`;
-    return `(variants.price:>=${parts[0]} AND variants.price:<=${parts[1]})`;
-  } else if (priceRangeValue.endsWith("+")) {
-    const min = priceRangeValue.slice(0, -1);
-    return `variants.price:>=${min}`;
-  }
-  return undefined;
+  const range = PRICE_RANGES.find((r) => r.value === priceRangeValue);
+  if (!range) return undefined;
+  const parts = [
+    range.min !== undefined && `variants.price:>=${range.min}`,
+    range.max !== undefined && `variants.price:<=${range.max}`,
+  ].filter(Boolean);
+  return parts.length > 1 ? `(${parts.join(" AND ")})` : parts[0] || undefined;
 };
 
 interface ShopPageProps {
@@ -154,12 +164,25 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   };
   const collections: Collection[] = await getCollections(collectionCacheOptions);
 
-  const initialProducts: Product[] = productData.edges.map((edge) => edge.node);
-  const initialPageInfo: PageInfo = productData.pageInfo;
+  // Cor/tamanho: o catálogo inteiro vem do search da Shopify (o products raiz não filtra
+  // por opção); sem esses filtros, a listagem paginada normal acima.
+  const optionFilters = getOptionFilters(searchParams);
+  const priceRange = PRICE_RANGES.find((r) => r.value === (Array.isArray(priceRangeParam) ? priceRangeParam[0] : priceRangeParam));
+  const catalog = await searchCatalog(
+    optionFilters.length > 0
+      ? [...optionFilters, ...(priceRange && priceRange.value !== "any" ? [{ price: { min: priceRange.min, max: priceRange.max } }] : [])]
+      : [],
+    optionFilters.length > 0
+      ? { sortByPrice: effectiveSortKey === "PRICE", reverse: effectiveReverse }
+      : { first: 1 }
+  );
+  const drawerOptionFilters = catalog.filters.filter((f) => f.id.startsWith(OPTION_PREFIX));
 
-  // Extract unique tags from all products
-  const allTags = initialProducts.flatMap((product) => product.tags || []);
-  const uniqueTags = Array.from(new Set(allTags)).sort();
+  const initialProducts: Product[] =
+    optionFilters.length > 0 ? catalog.products : productData.edges.map((edge) => edge.node);
+  const initialPageInfo: PageInfo =
+    optionFilters.length > 0 ? { hasNextPage: false, hasPreviousPage: false } : productData.pageInfo;
+
 
   // Prepare baseQuery for ProductList
   const baseQueryForProductList: Record<string, string | boolean> = {};
@@ -179,18 +202,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <ShopHero
-        title="Shop"
-        subtitle="Explore todos os nossos produtos. Peças de qualidade premium perfeitas para qualquer ocasião, disponíveis em novas cores e modelagens modernas."
-        breadcrumb={[
-          { label: "HOME", href: "/" },
-          { label: "SHOP", href: "/shop" },
-        ]}
-      />
+      {/* sem cabeçalho entre o header e o grid (como a PDP); título só para leitores de tela */}
+      <h1 className="sr-only">Shop</h1>
 
       {/* Main Content */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="w-full px-4 sm:px-6 lg:px-gutter py-8 sm:py-12">
         {/* Filters Bar */}
         <div className="mb-6 pb-6 border-b border-nav-border space-y-4">
           {/* Row 1: Filter button + Results count + Sort */}
@@ -200,8 +216,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               <ShopFilterDrawer
                 collections={collections}
                 currentCategoryHandle={undefined}
+                optionFilters={drawerOptionFilters}
                 currentPriceRange={Array.isArray(priceRangeParam) ? priceRangeParam[0] : priceRangeParam}
-                categoryTags={uniqueTags}
                 totalProducts={initialProducts.length}
               />
               <div className="text-[12px] lowercase text-grey">
@@ -242,11 +258,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             />
           ) : (
             <div className="text-center py-20">
-              <p className="text-grey text-sm lowercase">
-                nenhum produto encontrado para os filtros selecionados.
+              <p className="text-grey text-sm">
+                Nenhum produto encontrado para os filtros selecionados.
               </p>
-              <p className="text-grey text-[12px] lowercase mt-2">
-                tente ajustar seus filtros ou navegue por todos os produtos.
+              <p className="text-grey text-[12px] mt-2">
+                Tente ajustar seus filtros ou navegue por todos os produtos.
               </p>
             </div>
           )}

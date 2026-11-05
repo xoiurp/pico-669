@@ -118,9 +118,10 @@ export async function getHomeProductRows(rows: HomeRow[] = homeRows): Promise<Pr
   return Promise.all(
     rows.map(async (row) => {
       try {
-        const col = await getProductsByCollection({ collectionHandle: row.collectionHandle, first: 4 });
+        const col = await getProductsByCollection({ collectionHandle: row.collectionHandle, first: 12 });
         const nodes = col?.products?.edges?.map((e) => e.node) ?? [];
-        return { ...row, products: nodes.map(toCardProduct).filter((p) => p.image) };
+        const image = row.sectionImage === false ? undefined : row.sectionImage ?? col?.image?.transformedSrc;
+        return { ...row, image, imageMobile: row.sectionImageMobile, products: nodes.map(toCardProduct).filter((p) => p.image) };
       } catch {
         return { ...row, products: [] };
       }

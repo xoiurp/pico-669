@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { PRICE_RANGE_LABELS } from "@/lib/filter-constants";
+import { PRICE_RANGE_LABELS, optionKey } from "@/lib/filter-constants";
 
 interface ActiveFilterChipsProps {
   currentCategoryHandle?: string;
@@ -19,8 +19,12 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
   const activeTags = searchParams.getAll("tag");
   const activePriceRange = searchParams.get("priceRange");
   // Filtros de opção no formato da Shopify (?filter.v.option.tamanho=M)
-  const activeOptions = Array.from(searchParams.entries()).filter(([k]) =>
+  const allOptions = Array.from(searchParams.entries()).filter(([k]) =>
     k.startsWith("filter.v.option.")
+  );
+  // um chip por valor, mesmo com várias grafias na URL ("Preto" + "PRETO")
+  const activeOptions = allOptions.filter(
+    ([k, v], i) => allOptions.findIndex(([k2, v2]) => k2 === k && optionKey(v2) === optionKey(v)) === i
   );
   const hasFilters =
     activeTags.length > 0 ||
@@ -51,7 +55,7 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
     } else if (filterType.startsWith("filter.v.option.") && value) {
       const existing = current.getAll(filterType);
       current.delete(filterType);
-      existing.filter((v) => v !== value).forEach((v) => current.append(filterType, v));
+      existing.filter((v) => optionKey(v) !== optionKey(value)).forEach((v) => current.append(filterType, v));
     }
 
     current.delete("after");
@@ -76,7 +80,7 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {activePriceRange && activePriceRange !== "any" && (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-placeholder text-[12px] lowercase text-black border border-nav-border">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-placeholder text-[12px] text-black border border-nav-border">
           {PRICE_RANGE_LABELS[activePriceRange] || activePriceRange}
           <button
             onClick={() => removeFilter("priceRange")}

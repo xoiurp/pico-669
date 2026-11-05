@@ -99,6 +99,7 @@ export function toCardProduct(p: ShopifyProduct): Product {
     handle: p.handle,
     image: imgs[0] ?? "",
     hoverImage: imgs[1] ?? imgs[0] ?? "",
+    images: imgs.filter(Boolean),
     badge,
     color,
     sizes,

@@ -31,6 +31,7 @@ const LABELS: Record<HomeBlockType, string> = {
   text: "texto",
   video: "banner de vídeo",
   newsletter: "newsletter",
+  store: "loja física",
 };
 
 const newId = (type: HomeBlockType) => `${type}-${Math.random().toString(36).slice(2, 8)}`;
@@ -39,24 +40,28 @@ function newBlock(type: HomeBlockType): HomeBlock {
   const base = { id: newId(type), enabled: true };
   switch (type) {
     case "hero":
-      return { ...base, type, image: "", mobileImage: "", heading: "", sub: "", cta: "comprar:agora", href: "/shop/produtos" };
+      return { ...base, type, image: "", mobileImage: "", video: "", videoMobile: "", heading: "", sub: "", cta: "comprar:agora", href: "/shop/produtos" };
     case "products":
-      return { ...base, type, collectionHandle: "", href: "" };
+      return { ...base, type, collectionHandle: "", href: "", intro: { title: "", text: "", cta: "" }, sectionImage: "", sectionImageMobile: "", noImage: false };
     case "text":
       return { ...base, type, lines: [""], cta: "comprar:agora", href: "/shop/produtos" };
     case "video":
       return { ...base, type, heading: "", sub: "", href: "", video: "", poster: "" };
     case "newsletter":
       return { ...base, type, heading: "", perks: [""], disclaimer: "" };
+    case "store":
+      return { ...base, type };
   }
 }
 
 function summary(b: HomeBlock): string {
   switch (b.type) {
     case "products":
-      return b.collectionHandle ? `coleção: ${b.collectionHandle}` : "sem coleção";
+      return [b.intro?.title, b.collectionHandle ? `coleção: ${b.collectionHandle}` : "sem coleção"].filter(Boolean).join(" · ");
     case "text":
       return b.lines[0] || "sem texto";
+    case "store":
+      return "textos e horários em src/data/home.ts (store)";
     default:
       return b.heading || "sem título";
   }
@@ -83,6 +88,18 @@ function BlockFields({
         <div className="grid gap-3 md:grid-cols-2">
           <MediaField label="imagem desktop" value={block.image} accept="image/*" onChange={(u) => set("image", u)} />
           <MediaField label="imagem mobile (retrato)" value={block.mobileImage ?? ""} accept="image/*" onChange={(u) => set("mobileImage", u)} />
+          <MediaField
+            label="vídeo desktop (opcional, mp4; a imagem vira poster)"
+            value={block.video ?? ""}
+            accept="video/*"
+            onChange={(u, poster) => onChange({ ...block, video: u, image: block.image || poster || "" })}
+          />
+          <MediaField
+            label="vídeo mobile (opcional, mp4)"
+            value={block.videoMobile ?? ""}
+            accept="video/*"
+            onChange={(u, poster) => onChange({ ...block, videoMobile: u, mobileImage: block.mobileImage || poster || "" })}
+          />
           <TextField label="título" value={block.heading} onChange={(v) => set("heading", v)} />
           <TextField label="subtítulo" value={block.sub} onChange={(v) => set("sub", v)} />
           <TextField label="texto do botão" value={block.cta} onChange={(v) => set("cta", v)} />
@@ -98,7 +115,24 @@ function BlockFields({
             collections={collections}
             onChange={(handle) => onChange({ ...block, collectionHandle: handle, href: block.href || `/shop/${handle}` })}
           />
-          <TextField label="link da fileira" value={block.href} onChange={(v) => set("href", v)} />
+          <TextField label="link da seção" value={block.href} onChange={(v) => set("href", v)} />
+          <TextField label="título da seção (opcional)" value={block.intro?.title ?? ""} onChange={(v) => onChange({ ...block, intro: { title: v, text: block.intro?.text ?? "", cta: block.intro?.cta ?? "" } })} />
+          <TextField label="texto do botão" value={block.intro?.cta ?? ""} onChange={(v) => onChange({ ...block, intro: { title: block.intro?.title ?? "", text: block.intro?.text ?? "", cta: v } })} />
+          <div className="md:col-span-2">
+            <Field label="texto da seção">
+              <textarea className={`${inputCls} h-20 py-1`} value={block.intro?.text ?? ""} onChange={(e) => onChange({ ...block, intro: { title: block.intro?.title ?? "", text: e.target.value, cta: block.intro?.cta ?? "" } })} />
+            </Field>
+          </div>
+          <label className="flex items-center gap-2 text-[12px] text-gray-600 md:col-span-2">
+            <input type="checkbox" checked={!!block.noImage} onChange={(e) => set("noImage", e.target.checked)} />
+            seção sem foto
+          </label>
+          {!block.noImage && (
+            <>
+              <MediaField label="foto desktop (1920×853; vazio = imagem da coleção na Shopify)" value={block.sectionImage ?? ""} accept="image/*" onChange={(u) => set("sectionImage", u)} />
+              <MediaField label="foto mobile (1080×1314; vazio = usa a desktop)" value={block.sectionImageMobile ?? ""} accept="image/*" onChange={(u) => set("sectionImageMobile", u)} />
+            </>
+          )}
         </div>
       );
     case "text":
@@ -137,6 +171,13 @@ function BlockFields({
             <textarea className={`${inputCls} h-24 py-1`} value={block.disclaimer} onChange={(e) => set("disclaimer", e.target.value)} />
           </Field>
         </div>
+      );
+    case "store":
+      return (
+        <p className="text-[12px] text-gray-500">
+          Este bloco só muda de posição ou visibilidade. Textos, horários e foto da loja ficam em <code>src/data/home.ts</code> (store) e o
+          endereço em <code>src/brand.ts</code>.
+        </p>
       );
   }
 }

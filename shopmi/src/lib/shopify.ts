@@ -53,6 +53,19 @@ export interface Product {
       };
     }[];
   };
+  tabelaMedidas?: {
+    reference?: { image?: { url: string; altText: string | null; width: number; height: number } } | null;
+  } | null;
+  media?: {
+    edges: {
+      node: {
+        mediaContentType: string;
+        image?: { transformedSrc: string; altText: string | null };
+        previewImage?: { transformedSrc: string } | null;
+        sources?: { url: string; mimeType: string; height: number }[];
+      };
+    }[];
+  };
   variants?: {
     edges: {
       node: {
@@ -223,6 +236,96 @@ interface GetProductsParams {
   // productTypes?: string[]; // REMOVIDO
 }
 
+// Campos de produto usados nos cards das listagens /shop
+const PRODUCT_CARD_FIELDS = `
+            id
+            title
+            handle
+            # description REMOVIDO
+            priceRange {
+              minVariantPrice {
+                amount
+                currencyCode
+              }
+            }
+            # Adicionando busca por metafield de descrição curta
+            metafield(namespace: "custom", key: "descri_curta") {
+              value
+            }
+            # Adicionando busca por opções do produto (tamanho, cor, etc)
+            options {
+              name
+              values
+            }
+            # Adicionando busca por variantes para compareAtPrice, cores e estoque
+            variants(first: 10) { # Limita a busca de variantes para não sobrecarregar
+              edges {
+                node {
+                  id
+                  title
+                  price {
+                    amount
+                    currencyCode
+                  }
+                  compareAtPrice { # Buscar compareAtPrice da variante
+                    amount
+                    currencyCode
+                  }
+                  availableForSale
+                  quantityAvailable # Quantidade em estoque
+                  selectedOptions {
+                    name
+                    value
+                  }
+                  # Adiciona busca pelo metafield da cor na variante
+                  metafield(namespace: "custom", key: "cor") {
+                    value
+                  }
+                }
+              }
+            }
+            images(first: 10) {
+              edges {
+                node {
+                  transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
+                  altText
+                }
+              }
+            }
+`;
+
+// Busca no catálogo inteiro com filtros da Shopify (cor, tamanho, preço) — o nó
+// products raiz não aceita filtros, o search aceita. Também devolve os filtros
+// disponíveis (com contagens) para a gaveta da /shop.
+// ponytail: sem paginação (até 100 produtos); paginar com after/endCursor se o catálogo crescer.
+export async function searchCatalog(
+  filters: ProductFilter[],
+  { first = 100, sortByPrice, reverse = false }: { first?: number; sortByPrice?: boolean; reverse?: boolean } = {}
+): Promise<{ products: Product[]; filters: ShopifyCollectionFilter[] }> {
+  const gqlQuery = `
+    query SearchCatalog($first: Int!, $filters: [ProductFilter!], $sortKey: SearchSortKeys, $reverse: Boolean) {
+      search(query: "*", first: $first, types: PRODUCT, productFilters: $filters, sortKey: $sortKey, reverse: $reverse) {
+        productFilters { id label type values { label count } }
+        edges { node { ... on Product {
+${PRODUCT_CARD_FIELDS}
+        } } }
+      }
+    }
+  `;
+  const response = await shopifyFetch<{
+    search: { productFilters: ShopifyCollectionFilter[]; edges: { node: Product }[] };
+  }>(
+    gqlQuery,
+    { first, filters, sortKey: sortByPrice ? "PRICE" : "RELEVANCE", reverse } as unknown as GqlVariables,
+    { next: { revalidate: 60, tags: ["products"] } }
+  );
+  if ("errors" in response || !response.data?.search) return { products: [], filters: [] };
+  return {
+    products: response.data.search.edges.map((e) => e.node),
+    filters: response.data.search.productFilters,
+  };
+}
+
 export async function getProducts(
   params: GetProductsParams,
   fetchOptions: ShopifyFetchOptions = { next: { revalidate: 3600, tags: ['products'] } }
@@ -309,60 +412,7 @@ export async function getProducts(
       products(${productArgsString}) {
         edges {
           node {
-            id
-            title
-            handle
-            # description REMOVIDO
-            priceRange {
-              minVariantPrice {
-                amount
-                currencyCode
-              }
-            }
-            # Adicionando busca por metafield de descrição curta
-            metafield(namespace: "custom", key: "descri_curta") {
-              value
-            }
-            # Adicionando busca por opções do produto (tamanho, cor, etc)
-            options {
-              name
-              values
-            }
-            # Adicionando busca por variantes para compareAtPrice, cores e estoque
-            variants(first: 10) { # Limita a busca de variantes para não sobrecarregar
-              edges {
-                node {
-                  id
-                  title
-                  price {
-                    amount
-                    currencyCode
-                  }
-                  compareAtPrice { # Buscar compareAtPrice da variante
-                    amount
-                    currencyCode
-                  }
-                  availableForSale
-                  quantityAvailable # Quantidade em estoque
-                  selectedOptions {
-                    name
-                    value
-                  }
-                  # Adiciona busca pelo metafield da cor na variante
-                  metafield(namespace: "custom", key: "cor") {
-                    value
-                  }
-                }
-              }
-            }
-            images(first: 10) {
-              edges {
-                node {
-                  transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP)
-                  altText
-                }
-              }
-            }
+${PRODUCT_CARD_FIELDS}
           }
         }
         pageInfo {
@@ -420,6 +470,20 @@ export async function getProductByHandle(
         descriptionHtml
         productType # Buscar productType
         tags # Buscar tags
+        options { name values }
+        # imagem da tabela de medidas (aba "tamanho & caimento" da PDP)
+        tabelaMedidas: metafield(namespace: "custom", key: "tabela_de_medidas") {
+          reference { ... on MediaImage { image { url altText width height } } }
+        }
+        media(first: 20) { # galeria da PDP: fotos e vídeos na ordem da Shopify
+          edges {
+            node {
+              mediaContentType
+              ... on MediaImage { image { transformedSrc(maxWidth: 2048, maxHeight: 2048, preferredContentType: WEBP) altText } }
+              ... on Video { previewImage { transformedSrc(maxWidth: 1200, preferredContentType: WEBP) } sources { url mimeType height } }
+            }
+          }
+        }
         collections(first: 1) { # Buscar a primeira coleção associada
           edges {
             node {
@@ -707,7 +771,7 @@ export async function getProductsByCollection(
         handle
         description
         image {
-          transformedSrc(maxWidth: 1000, maxHeight: 1000, preferredContentType: WEBP) # Assumindo um tamanho para imagens de coleção
+          transformedSrc(maxWidth: 2000, preferredContentType: WEBP) # imagem da coleção: foto de largura total nas seções da home
           altText
         }
         products(${productArgsString}) {
@@ -719,6 +783,10 @@ export async function getProductsByCollection(
               tags
               productType
               # description REMOVIDO
+              options { # tamanhos/cores para o seletor do card
+                name
+                values
+              }
               priceRange {
                 minVariantPrice {
                   amount
@@ -744,6 +812,10 @@ export async function getProductsByCollection(
                   }
                   availableForSale
                   quantityAvailable # Quantidade em estoque
+                  selectedOptions { # liga a variante ao tamanho escolhido no card
+                    name
+                    value
+                  }
                   # Adiciona busca pelo metafield da cor na variante
                   metafield(namespace: "custom", key: "cor") {
                       value

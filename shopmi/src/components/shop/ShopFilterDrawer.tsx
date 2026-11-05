@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Collection, ShopifyCollectionFilter } from "@/lib/shopify";
 import { colorHex } from "@/lib/card-product";
-import { PRICE_RANGES } from "@/lib/filter-constants";
+import { PRICE_RANGES, optionKey } from "@/lib/filter-constants";
+import { collectionLabels, shopFilterGroups } from "@/data/home";
 import {
   Sheet,
   SheetContent,
@@ -21,7 +22,6 @@ import {
 } from "@/components/ui/accordion";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { SlidersHorizontal } from "lucide-react";
 
@@ -29,7 +29,6 @@ interface ShopFilterDrawerProps {
   collections: Collection[];
   currentCategoryHandle?: string;
   currentPriceRange?: string;
-  categoryTags?: string[];
   optionFilters?: ShopifyCollectionFilter[]; // tamanho, cor… (ids "filter.v.option.*")
   totalProducts: number;
 }
@@ -57,7 +56,6 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   collections,
   currentCategoryHandle,
   currentPriceRange,
-  categoryTags,
   optionFilters = [],
   totalProducts,
 }) => {
@@ -66,57 +64,60 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   const pathname = usePathname();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [showAllTags, setShowAllTags] = useState(false);
 
   // Batch mode: local pending state
-  const [pendingTags, setPendingTags] = useState<string[]>([]);
   const [pendingPriceRange, setPendingPriceRange] = useState<string>("any");
   const [pendingOptions, setPendingOptions] = useState<Record<string, string[]>>({});
 
-  const tagsList = categoryTags || [];
-
   // Active filter count from URL (for badge on trigger button)
-  const activeTagCount = searchParams.getAll("tag").length;
   const activePriceActive =
     searchParams.get("priceRange") &&
     searchParams.get("priceRange") !== "any"
       ? 1
       : 0;
-  const activeOptionCount = optionFilters.reduce((n, f) => n + searchParams.getAll(f.id).length, 0);
-  const activeFilterCount = activeTagCount + activePriceActive + activeOptionCount;
+  // conta valores, não grafias ("Preto" + "PRETO" = 1)
+  const countValues = (values: string[]) => new Set(values.map(optionKey)).size;
+  const activeOptionCount = optionFilters.reduce((n, f) => n + countValues(searchParams.getAll(f.id)), 0);
+  const activeFilterCount = activePriceActive + activeOptionCount;
 
   // Pending filter count (inside drawer)
   const pendingFilterCount =
-    pendingTags.length +
     (pendingPriceRange !== "any" ? 1 : 0) +
-    Object.values(pendingOptions).reduce((n, v) => n + v.length, 0);
+    Object.values(pendingOptions).reduce((n, v) => n + countValues(v), 0);
 
   // Sync pending state from URL when drawer opens
   const handleOpenChange = (open: boolean) => {
     if (open) {
-      setPendingTags(searchParams.getAll("tag"));
       setPendingPriceRange(searchParams.get("priceRange") || "any");
       setPendingOptions(readOptionParams(new URLSearchParams(searchParams.toString()), optionFilters));
-      setShowAllTags(false);
     }
     setIsOpen(open);
   };
 
   // Local state mutators (no router.push)
-  const handleTagToggle = (tag: string, checked: boolean) => {
-    setPendingTags((prev) =>
-      checked ? [...prev, tag] : prev.filter((t) => t !== tag)
-    );
-  };
-
-  const handleOptionToggle = (filterId: string, value: string) => {
+  // values = todas as grafias de um mesmo valor (ver optionKey)
+  const handleOptionToggle = (filterId: string, values: string[]) => {
     setPendingOptions((prev) => {
       const current = prev[filterId] ?? [];
+      const on = values.some((v) => current.includes(v));
       return {
         ...prev,
-        [filterId]: current.includes(value) ? current.filter((v) => v !== value) : [...current, value],
+        [filterId]: on ? current.filter((v) => !values.includes(v)) : [...current, ...values],
       };
     });
+  };
+
+  // Agrupa valores que só diferem em maiúsculas/minúsculas, somando as contagens
+  const groupValues = (filter: ShopifyCollectionFilter) => {
+    const groups = new Map<string, { label: string; raws: string[]; count: number }>();
+    for (const v of filter.values) {
+      const g = groups.get(optionKey(v.label));
+      if (g) {
+        g.raws.push(v.label);
+        g.count += v.count;
+      } else groups.set(optionKey(v.label), { label: v.label, raws: [v.label], count: v.count });
+    }
+    return Array.from(groups.values());
   };
 
   const handlePriceChange = (value: string) => {
@@ -124,7 +125,6 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   };
 
   const handleClearPending = () => {
-    setPendingTags([]);
     setPendingPriceRange("any");
     setPendingOptions({});
   };
@@ -142,9 +142,6 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
       current.set("priceRange", pendingPriceRange);
     }
 
-    // Set tags
-    pendingTags.forEach((tag) => current.append("tag", tag));
-
     // Set option filters (tamanho, cor…) in Shopify's URL format
     Object.entries(pendingOptions).forEach(([id, values]) =>
       values.forEach((v) => current.append(id, v))
@@ -158,12 +155,6 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
     router.refresh();
     setIsOpen(false);
   };
-
-  // Tags to display (with show more/less)
-  const MAX_VISIBLE_TAGS = 8;
-  const displayedTags = showAllTags
-    ? tagsList
-    : tagsList.slice(0, MAX_VISIBLE_TAGS);
 
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
@@ -210,50 +201,55 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
         <div className="flex-1 overflow-y-auto px-6">
           <Accordion
             type="multiple"
-            defaultValue={["price", "tags", ...optionFilters.map((f) => f.id)]}
+            defaultValue={[...shopFilterGroups.map((g) => g.title), "price", ...optionFilters.map((f) => f.id)]}
             className="w-full"
           >
-            {/* Categories */}
-            <AccordionItem
-              value="categories"
-              className="border-b border-nav-border"
-            >
-              <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
-                categorias
-              </AccordionTrigger>
-              <AccordionContent>
-                <ul className="space-y-1">
-                  {collections.map((collection) => (
-                    <li key={collection.id}>
-                      <Link
-                        href={`/shop/${collection.handle}`}
-                        onClick={() => setIsOpen(false)}
-                        className={`block py-2 text-[13px] lowercase transition-colors ${
-                          collection.handle === currentCategoryHandle
-                            ? "text-black"
-                            : "text-grey hover:text-black"
-                        }`}
-                      >
-                        {collection.title}
-                      </Link>
-                    </li>
-                  ))}
-                  <li>
-                    <Link
-                      href="/shop"
-                      onClick={() => setIsOpen(false)}
-                      className={`block py-2 text-[13px] lowercase transition-colors ${
-                        !currentCategoryHandle
-                          ? "text-black"
-                          : "text-grey hover:text-black"
-                      }`}
-                    >
-                      ver tudo
-                    </Link>
-                  </li>
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
+            {/* Categorias de produto e coleções (sem tags) */}
+            {shopFilterGroups.map((group) => {
+              const items = group.handles.flatMap((h) => collections.filter((c) => c.handle === h));
+              if (items.length === 0) return null;
+              return (
+                <AccordionItem key={group.title} value={group.title} className="border-b border-nav-border">
+                  <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
+                    {group.title}
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <ul className="space-y-1">
+                      {items.map((collection) => (
+                        <li key={collection.id}>
+                          <Link
+                            href={`/shop/${collection.handle}`}
+                            onClick={() => setIsOpen(false)}
+                            className={`block py-2 text-[13px] lowercase transition-colors ${
+                              group.bold?.includes(collection.handle)
+                                ? "font-bold text-black"
+                                : collection.handle === currentCategoryHandle
+                                  ? "text-black"
+                                  : "text-grey hover:text-black"
+                            }`}
+                          >
+                            {collectionLabels[collection.handle] ?? collection.title}
+                          </Link>
+                        </li>
+                      ))}
+                      {group === shopFilterGroups[0] && (
+                        <li>
+                          <Link
+                            href="/shop"
+                            onClick={() => setIsOpen(false)}
+                            className={`block py-2 text-[13px] lowercase transition-colors ${
+                              !currentCategoryHandle ? "text-black" : "text-grey hover:text-black"
+                            }`}
+                          >
+                            ver tudo
+                          </Link>
+                        </li>
+                      )}
+                    </ul>
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
 
             {/* Option filters (tamanho, cor…) — the ones enabled in Search & Discovery */}
             {optionFilters.map((filter) => (
@@ -264,16 +260,16 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                 <AccordionContent>
                   <div className={isColorFilter(filter) ? "space-y-1" : "flex flex-wrap gap-1.5"}>
                     {(isColorFilter(filter)
-                      ? filter.values
-                      : [...filter.values].sort((x, y) => sizeOrder(x.label, y.label))
+                      ? groupValues(filter)
+                      : groupValues(filter).sort((x, y) => sizeOrder(x.label, y.label))
                     ).map((v) => {
-                      const selected = (pendingOptions[filter.id] ?? []).includes(v.label);
+                      const selected = v.raws.some((r) => (pendingOptions[filter.id] ?? []).includes(r));
                       return isColorFilter(filter) ? (
                         <button
                           key={v.label}
                           type="button"
                           aria-pressed={selected}
-                          onClick={() => handleOptionToggle(filter.id, v.label)}
+                          onClick={() => handleOptionToggle(filter.id, v.raws)}
                           className={`flex w-full items-center gap-3 py-1.5 text-left text-[13px] lowercase transition-colors ${
                             selected ? "text-black" : "text-grey hover:text-black"
                           }`}
@@ -292,7 +288,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                           key={v.label}
                           type="button"
                           aria-pressed={selected}
-                          onClick={() => handleOptionToggle(filter.id, v.label)}
+                          onClick={() => handleOptionToggle(filter.id, v.raws)}
                           className={`h-9 min-w-9 border px-2.5 text-[12px] transition-colors ${
                             selected
                               ? "border-black bg-black text-white"
@@ -334,7 +330,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                       />
                       <Label
                         htmlFor={`price-${range.value}`}
-                        className={`text-[13px] lowercase font-normal cursor-pointer transition-colors ${
+                        className={`text-[13px] font-normal cursor-pointer transition-colors ${
                           pendingPriceRange === range.value
                             ? "text-black"
                             : "text-grey hover:text-black"
@@ -348,53 +344,6 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
               </AccordionContent>
             </AccordionItem>
 
-            {/* Tags */}
-            {tagsList.length > 0 && (
-              <AccordionItem value="tags" className="border-b-0">
-                <AccordionTrigger className="text-[13px] lowercase font-normal text-black hover:no-underline py-4">
-                  tags
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-1">
-                    {displayedTags.map((tag) => (
-                      <div
-                        key={tag}
-                        className="flex items-center space-x-3 py-1"
-                      >
-                        <Checkbox
-                          id={`tag-${tag}`}
-                          checked={pendingTags.includes(tag)}
-                          onCheckedChange={(checked) =>
-                            handleTagToggle(tag, !!checked)
-                          }
-                          className="rounded-none border-nav-border data-[state=checked]:bg-black data-[state=checked]:border-black"
-                        />
-                        <Label
-                          htmlFor={`tag-${tag}`}
-                          className={`text-[13px] lowercase font-normal cursor-pointer transition-colors ${
-                            pendingTags.includes(tag)
-                              ? "text-black"
-                              : "text-grey hover:text-black"
-                          }`}
-                        >
-                          {tag}
-                        </Label>
-                      </div>
-                    ))}
-                    {tagsList.length > MAX_VISIBLE_TAGS && (
-                      <button
-                        onClick={() => setShowAllTags(!showAllTags)}
-                        className="text-[12px] lowercase text-grey hover:text-black mt-2 transition-colors"
-                      >
-                        {showAllTags
-                          ? "mostrar menos"
-                          : `mostrar mais (${tagsList.length - MAX_VISIBLE_TAGS})`}
-                      </button>
-                    )}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            )}
           </Accordion>
         </div>
 
