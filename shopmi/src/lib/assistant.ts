@@ -51,10 +51,14 @@ const tools: Anthropic.Tool[] = [
   },
   {
     name: "write_content",
-    description: "Publica o conteúdo completo de uma chave no site ao vivo (a versão anterior fica no histórico). Envie o objeto inteiro já alterado.",
+    description: "Publica o conteúdo completo de uma chave no site ao vivo (a versão anterior fica no histórico). Envie em "data" o objeto inteiro já alterado, serializado em JSON.",
     input_schema: {
       type: "object",
-      properties: { key: { type: "string" }, data: { type: "object", additionalProperties: true }, summary: { type: "string", description: "frase curta do que mudou" } },
+      properties: {
+        key: { type: "string" },
+        data: { type: "string", description: "o objeto completo da chave, serializado em JSON" },
+        summary: { type: "string", description: "frase curta do que mudou" },
+      },
       required: ["key", "data", "summary"],
       additionalProperties: false,
     },
@@ -89,8 +93,14 @@ async function runTool(name: string, input: Record<string, unknown>, user: strin
   if (name === "write_content") {
     const key = String(input.key);
     if (!KEY_RE.test(key)) return { error: `chave inválida: ${key}` };
-    if (!input.data || typeof input.data !== "object") return { error: "data deve ser um objeto" };
-    await setContent(key, input.data, user ? `assistente (${user})` : "assistente");
+    let data: unknown;
+    try {
+      data = typeof input.data === "string" ? JSON.parse(input.data) : input.data;
+    } catch {
+      return { error: "data deve ser um JSON válido" };
+    }
+    if (!data || typeof data !== "object") return { error: "data deve ser um objeto JSON" };
+    await setContent(key, data, user ? `assistente (${user})` : "assistente");
     changes.push({ key, summary: String(input.summary ?? "") });
     return { ok: true, key };
   }
