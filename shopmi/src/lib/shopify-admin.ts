@@ -225,149 +225,32 @@ export const adminOperations = {
     }
   },
 
+  // Todas as coleções da loja (título + handle), para os seletores do painel de conteúdo.
   getCollections: async () => {
     if (!adminClient) {
       console.warn("Admin API client não inicializado (getCollections). Retornando array vazio.");
-      return []; // Retorna array vazio se o cliente não estiver disponível
+      return [];
     }
-    // Query atualizada para buscar o metafield main_collection
-    const collectionsQuery = gql`
-      query getCollections {
-        collections(first: 50) {
-          edges {
-            node {
-              id
-              title
-              handle
-              descriptionHtml
-              image {
-                src
-                altText
-              }
-              subcollectionsMetafield: metafield(namespace: "custom", key: "subcollections") {
-                key
-                value
-              }
-              mainCollectionMetafield: metafield(namespace: "custom", key: "main_collection") {
-                key
-                value
-                type
-              }
-            }
-          }
-        }
-      }
-    `;
-
-    try {
-      const response = await adminClient.query({
-        query: collectionsQuery,
-      });
-
-      console.log("Resposta completa da API Admin (getCollections):", JSON.stringify(response, null, 2));
-
-      if (response.errors && response.errors.length > 0) {
-        console.error('Erros GraphQL ao buscar coleções:', response.errors);
-        throw new Error(`Erro GraphQL: ${response.errors[0].message}`);
-      }
-
-      if (!response.data || !response.data.collections) {
-        console.error('Estrutura inesperada na resposta da API Admin (getCollections): data ou data.collections ausente.', response.data);
-        throw new Error('Resposta inesperada da API ao buscar coleções.');
-      }
-
-      // Filtrar e mapear as coleções
-      const allEdges = response.data.collections.edges;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const allNodes = allEdges.map((edge: { node: any }) => edge.node);
-
-      // Coletar todos os GIDs de subcoleções únicas
-      const subcollectionGids = new Set<string>();
-      allNodes.forEach((node: { subcollectionsMetafield?: { value?: string } }) => {
-        if (node.subcollectionsMetafield && node.subcollectionsMetafield.value) {
-          try {
-            const parsedGids: string[] = JSON.parse(node.subcollectionsMetafield.value);
-            if (Array.isArray(parsedGids)) {
-              parsedGids.forEach(gid => {
-                if (typeof gid === 'string' && gid.startsWith('gid://shopify/Collection/')) {
-                  subcollectionGids.add(gid);
-                }
-              });
-            }
-          } catch {
-            // console.error(`Erro ao fazer parse do metafield subcollections para ${node.title}:`);
-          }
-        }
-      });
-
-      const subcollectionDetailsMap = new Map();
-      if (subcollectionGids.size > 0) {
-        const subcollectionIdsArray = Array.from(subcollectionGids);
-        // Query para buscar detalhes das subcoleções por IDs
-        const SUBCOLLECTIONS_DETAILS_QUERY = gql`
-          query getNodes($ids: [ID!]!) {
-            nodes(ids: $ids) {
-              ... on Collection {
+    // ponytail: uma página de 250 (limite da Shopify); paginar por cursor se a loja passar disso
+    const response = await adminClient.query({
+      query: gql`
+        query getCollections {
+          collections(first: 250, sortKey: TITLE) {
+            edges {
+              node {
                 id
                 title
                 handle
-                image {
-                  src
-                  altText
-                }
               }
             }
           }
-        `;
-        const subDetailsResponse = await adminClient.query({
-          query: SUBCOLLECTIONS_DETAILS_QUERY,
-          variables: { ids: subcollectionIdsArray },
-        });
-
-        if (subDetailsResponse.data && subDetailsResponse.data.nodes) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          subDetailsResponse.data.nodes.forEach((subNode: any) => {
-            if (subNode) { // Verificar se o nó não é null (caso um ID não seja encontrado)
-              subcollectionDetailsMap.set(subNode.id, subNode);
-            }
-          });
         }
-      }
-
-      // Filtrar coleções principais e popular subcoleções
-      const collectionsWithSubcollections = allNodes
-        .filter((node: { mainCollectionMetafield?: { value?: string | boolean } }) => {
-          return node.mainCollectionMetafield && (node.mainCollectionMetafield.value === 'true' || node.mainCollectionMetafield.value === true);
-        })
-        .map((node: { id: string, title?: string, subcollectionsMetafield?: { value?: string }, [key: string]: unknown }) => {
-          let populatedSubcollections = [];
-          if (node.subcollectionsMetafield && node.subcollectionsMetafield.value) {
-            try {
-              const subGids: string[] = JSON.parse(node.subcollectionsMetafield.value);
-              if (Array.isArray(subGids)) {
-                populatedSubcollections = subGids
-                  .map(gid => subcollectionDetailsMap.get(gid))
-                  .filter(Boolean); // Remove undefined/null se alguma subcoleção não foi encontrada
-              }
-            } catch {
-              // console.error(`Erro ao processar subcoleções para ${node.title}:`);
-            }
-          }
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { subcollectionsMetafield: _sm, mainCollectionMetafield: _mm, ...restOfNode } = node;
-          return {
-            ...restOfNode,
-            subcollections: populatedSubcollections,
-          };
-        });
-
-      console.log("Coleções com subcoleções populadas:", JSON.stringify(collectionsWithSubcollections, null, 2));
-      return collectionsWithSubcollections;
-
-    } catch (error) {
-      console.error('Erro ao buscar e processar coleções com subcoleções:', error);
-      throw error; // Re-lançar o erro para a API route tratar
+      `,
+    });
+    if (response.errors && response.errors.length > 0) {
+      throw new Error(`Erro GraphQL: ${response.errors[0].message}`);
     }
+    return response.data.collections.edges.map((edge: { node: { id: string; title: string; handle: string } }) => edge.node);
   },
 
   // Função getProducts corrigida para usar collection(id: ...)
