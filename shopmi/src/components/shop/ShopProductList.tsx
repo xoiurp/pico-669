@@ -13,9 +13,6 @@ interface ShopProductListProps {
   collectionHandle?: string;
 }
 
-// Limite de produtos carregados automaticamente pelo infinite scroll
-const AUTO_LOAD_LIMIT = 24;
-
 const ShopProductList: React.FC<ShopProductListProps> = ({
   initialProducts,
   initialPageInfo,
@@ -34,10 +31,6 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
   const fetchedCursorsRef = useRef<Set<string>>(new Set());
 
   const hasMoreProducts = pageInfo?.hasNextPage ?? false;
-  // Infinite scroll automático apenas até AUTO_LOAD_LIMIT produtos
-  const shouldAutoLoad = products.length < AUTO_LOAD_LIMIT;
-  // Após o limite, mostrar botão manual
-  const showLoadMoreButton = hasMoreProducts && !shouldAutoLoad && !loading;
 
   // Serialize baseQuery to a stable string so it can be used in dependency arrays
   // without causing unnecessary re-renders from new object references
@@ -119,16 +112,18 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
   useEffect(() => {
     if (observer.current) observer.current.disconnect();
 
-    // Só ativa o infinite scroll automático se estiver abaixo do limite
-    if (!shouldAutoLoad) return;
+    // Depois de um erro o scroll para de buscar sozinho (senão repetiria a
+    // chamada sem parar); o botão "tentar novamente" retoma.
+    if (!hasMoreProducts || error) return;
 
     observer.current = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMoreProducts && !loading && shouldAutoLoad) {
+        if (entries[0].isIntersecting && !loading) {
           loadMoreProducts();
         }
       },
-      { threshold: 0.1 }
+      // Dispara quando a última fileira do grid está chegando na tela
+      { rootMargin: "0px 0px 600px 0px" }
     );
 
     if (loadMoreRef.current) {
@@ -140,7 +135,7 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
         observer.current.disconnect();
       }
     };
-  }, [loadMoreProducts, hasMoreProducts, loading, shouldAutoLoad]);
+  }, [loadMoreProducts, hasMoreProducts, loading, error]);
 
   return (
     <div>
@@ -191,41 +186,17 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
           ))}
       </div>
 
-      {/* Infinite scroll observer - só ativo até o limite */}
-      {shouldAutoLoad && (
-        <div
-          ref={loadMoreRef}
-          className="h-4 mt-8"
-        >
+      {/* Sentinela do infinite scroll */}
+      {hasMoreProducts && (
+        <div ref={loadMoreRef} className="h-4 mt-8" aria-live="polite">
           {loading && (
-            <div className="text-center py-4">
-              <p className="text-[12px] lowercase text-grey">carregando mais produtos...</p>
-            </div>
+            <p className="text-center text-[12px] lowercase text-grey">carregando mais produtos...</p>
           )}
         </div>
       )}
 
-      {/* Botão manual após o limite de auto-load */}
-      {showLoadMoreButton && (
-        <div className="flex justify-center mt-10 mb-4">
-          <button
-            onClick={loadMoreProducts}
-            className="px-10 py-3.5 border border-black text-black text-[12px] lowercase tracking-wide hover:bg-black hover:text-white transition-colors"
-          >
-            carregar mais produtos
-          </button>
-        </div>
-      )}
-
-      {/* Loading ao clicar no botão manual */}
-      {loading && !shouldAutoLoad && (
-        <div className="text-center py-4">
-          <p className="text-[12px] lowercase text-grey">carregando mais produtos...</p>
-        </div>
-      )}
-
       {/* Mensagem quando não há mais produtos */}
-      {!hasMoreProducts && products.length > AUTO_LOAD_LIMIT && (
+      {!hasMoreProducts && products.length > initialProducts.length && (
         <div className="text-center mt-10 mb-4">
           <p className="text-[11px] lowercase tracking-wide text-grey">
             todos os produtos foram carregados
@@ -234,8 +205,14 @@ const ShopProductList: React.FC<ShopProductListProps> = ({
       )}
 
       {error && (
-        <div className="text-center py-4 text-red-500">
-          <p className="text-sm">Erro ao carregar produtos: {error}</p>
+        <div className="text-center py-4">
+          <p className="text-sm text-red-500">Erro ao carregar produtos: {error}</p>
+          <button
+            onClick={loadMoreProducts}
+            className="mt-3 px-10 py-3.5 border border-black text-black text-[12px] lowercase tracking-wide hover:bg-black hover:text-white transition-colors"
+          >
+            tentar novamente
+          </button>
         </div>
       )}
     </div>
