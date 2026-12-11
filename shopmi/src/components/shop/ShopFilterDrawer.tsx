@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Collection, ShopifyCollectionFilter } from "@/lib/shopify";
 import { colorHex } from "@/lib/card-product";
-import { PRICE_RANGES, optionKey } from "@/lib/filter-constants";
+import { PRICE_RANGES, optionKey, shopFilterUrl } from "@/lib/filter-constants";
 import { collectionLabels, shopFilterGroups } from "@/data/home";
 import {
   Sheet,
@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { SlidersHorizontal } from "lucide-react";
 
 interface ShopFilterDrawerProps {
+  query?: string; // query string atual, vinda do servidor
   collections: Collection[];
   currentCategoryHandle?: string;
   currentPriceRange?: string;
@@ -58,10 +59,10 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
   currentPriceRange,
   optionFilters = [],
   totalProducts,
+  query = "",
 }) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const searchParams = useMemo(() => new URLSearchParams(query), [query]);
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -150,8 +151,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
     const path = currentCategoryHandle
       ? `/shop/${currentCategoryHandle}`
       : "/shop";
-    const qs = current.toString();
-    router.push(qs ? `${path}?${qs}` : path, { scroll: false });
+    router.push(shopFilterUrl(path, current.toString()), { scroll: false });
     router.refresh();
     setIsOpen(false);
   };

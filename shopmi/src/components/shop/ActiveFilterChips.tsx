@@ -1,20 +1,21 @@
 "use client";
 
-import React from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import React, { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
-import { PRICE_RANGE_LABELS, optionKey } from "@/lib/filter-constants";
+import { PRICE_RANGE_LABELS, optionKey, shopFilterUrl } from "@/lib/filter-constants";
 
 interface ActiveFilterChipsProps {
+  query?: string; // query string atual, vinda do servidor
   currentCategoryHandle?: string;
 }
 
 const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
   currentCategoryHandle,
+  query = "",
 }) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const searchParams = useMemo(() => new URLSearchParams(query), [query]);
 
   const activeTags = searchParams.getAll("tag");
   const activePriceRange = searchParams.get("priceRange");
@@ -37,8 +38,7 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
     const path = currentCategoryHandle
       ? `/shop/${currentCategoryHandle}`
       : "/shop";
-    const qs = params.toString();
-    return qs ? `${path}?${qs}` : path;
+    return shopFilterUrl(path, params.toString());
   };
 
   const removeFilter = (filterType: string, value?: string) => {

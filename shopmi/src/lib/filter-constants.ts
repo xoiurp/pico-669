@@ -21,3 +21,18 @@ export const optionKey = (value: string) => value.trim().toLowerCase();
 export const PRICE_RANGE_LABELS: Record<string, string> = Object.fromEntries(
   PRICE_RANGES.filter((r) => r.value !== "any").map((r) => [r.value, r.label])
 );
+
+// As listagens sem filtro (/shop, /shop/<coleção>) são estáticas e ficam em cache; qualquer filtro,
+// ordenação ou paginação vai para a rota dinâmica ".../filtro?...". Monta a URL certa a partir do caminho atual.
+export const shopFilterUrl = (pathname: string, qs: string) => {
+  const base = pathname.replace(/\/filtro$/, "");
+  return qs ? `${base}/filtro?${qs}` : base;
+};
+
+// searchParams do servidor -> query string, repassada aos componentes de filtro por prop
+// (useSearchParams tiraria a página estática do cache).
+export const toQueryString = (searchParams: Record<string, string | string[] | undefined> = {}) => {
+  const q = new URLSearchParams();
+  Object.entries(searchParams).forEach(([k, v]) => (Array.isArray(v) ? v : [v ?? ""]).forEach((x) => q.append(k, x)));
+  return q.toString();
+};

@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { shopFilterUrl } from "@/lib/filter-constants";
 import {
   Select,
   SelectContent,
@@ -23,17 +24,17 @@ export const sortOptions = [
 
 interface ShopSortSelectProps {
   initialSortValue?: string;
+  query?: string; // query string atual, vinda do servidor
 }
 
-const ShopSortSelect: React.FC<ShopSortSelectProps> = ({ initialSortValue }) => {
+const ShopSortSelect: React.FC<ShopSortSelectProps> = ({ initialSortValue, query = "" }) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const pathname = usePathname();
 
   const currentSort = initialSortValue || "best-selling";
 
   const handleSortChange = (value: string) => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    const current = new URLSearchParams(query);
     
     if (value === "featured") {
       current.delete("sort");
@@ -45,7 +46,7 @@ const ShopSortSelect: React.FC<ShopSortSelectProps> = ({ initialSortValue }) => 
     current.delete("after");
     current.delete("before");
 
-    const newUrl = `${pathname}?${current.toString()}`;
+    const newUrl = shopFilterUrl(pathname, current.toString());
     router.push(newUrl, { scroll: false });
     router.refresh();
   };
