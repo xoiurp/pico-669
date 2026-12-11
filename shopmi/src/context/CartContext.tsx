@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { trackPixel } from '../lib/pixel';
 
 // Definindo os tipos
 // Definindo os tipos
@@ -100,6 +101,7 @@ export function CartProvider({ children }: CartProviderProps) {
   // Adicionar item ao carrinho (com quantidade específica)
   // Adicionar item ao carrinho (com quantidade e dados adicionais)
   const addToCart = (itemToAdd: CartItem) => {
+    trackPixel('AddToCart', [itemToAdd], itemToAdd.title);
     setCart((prevCart) => {
       const existingItemIndex = prevCart.findIndex(
         (cartItem) => cartItem.variantId === itemToAdd.variantId
@@ -132,6 +134,12 @@ export function CartProvider({ children }: CartProviderProps) {
     if (quantity <= 0) {
       removeFromCart(id);
       return;
+    }
+
+    // aumentar a quantidade no carrinho também conta como AddToCart (só a diferença)
+    const current = cart.find((item) => item.id === id);
+    if (current && quantity > current.quantity) {
+      trackPixel('AddToCart', [{ ...current, quantity: quantity - current.quantity }], current.title);
     }
 
     setCart((prevCart) =>

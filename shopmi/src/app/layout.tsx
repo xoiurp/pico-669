@@ -14,6 +14,7 @@ import { defaultHeader } from "@/data/home";
 import type { HeaderContent, SiteSettings } from "@/types/storefront";
 import { defaultSettings } from "@/data/settings";
 import { ThemeStyle, WhatsAppButton } from "@/components/ab/SiteExtras";
+import MetaPixel from "@/components/MetaPixel";
 
 
 // Body / UI / nav font (about:blank)
@@ -51,6 +52,7 @@ export default async function RootLayout({
       className={`${selecta.variable} ${moderat.variable} antialiased`}
     >
       <body>
+        <MetaPixel />
         <ThemeStyle colors={settings.colors} />
         <AuthProvider>
           <CartProvider>

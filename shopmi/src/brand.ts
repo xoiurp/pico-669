@@ -29,4 +29,7 @@ export const brand = {
   installments: 6, // parcelas sem juros
   freeShippingFrom: 499, // R$
   returnDays: 7, // dias corridos para devolução
+
+  // ID do Pixel da Meta (vazio = sem pixel). O mesmo ID deve ser cadastrado no checkout da Yampi.
+  metaPixelId: "1332798284023752",
 };

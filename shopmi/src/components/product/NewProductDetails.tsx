@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import ShippingCalculator from "@/components/shipping/ShippingCalculator";
 import { brand } from "@/brand";
+import { trackPixel } from "@/lib/pixel";
 
 interface ColorOption {
   name: string;
@@ -80,6 +81,13 @@ const NewProductDetails: React.FC<NewProductDetailsProps> = ({
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   // UI-only: qual acordeão está aberto (não afeta lógica de compra)
   const [openPanel, setOpenPanel] = useState<string | null>("entrega e frete"); // começa com "entrega e frete" aberta
+
+  // Pixel da Meta: ViewContent ao abrir o produto, com a primeira variante disponível
+  useEffect(() => {
+    const v = variants.find((x) => x.availableForSale) ?? variants[0];
+    if (v) trackPixel("ViewContent", [{ variantId: v.id, price: parseFloat(v.price.amount), quantity: 1 }], product.title);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   // Get available sizes from variants
   const availableSizes = useMemo(() => {

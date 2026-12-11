@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Plus, Minus, Trash2, ArrowLeft } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { startYampiCheckout } from "../../lib/checkout";
+import { trackPixel } from "../../lib/pixel";
 
 export default function CartPage() {
   const {
@@ -24,6 +25,7 @@ export default function CartPage() {
     setCheckoutError(null);
     setCheckoutLoading(true);
     const items = cart.map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
+    trackPixel("InitiateCheckout", cart);
     const result = await startYampiCheckout(items);
     if (!result.ok) {
       setCheckoutLoading(false);

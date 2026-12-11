@@ -7,6 +7,11 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
+  // URLs no formato da Shopify (catálogo da Meta, links antigos) -> página de produto da vitrine.
+  // A query (?variant=, utm_*) é mantida pelo Next.
+  async redirects() {
+    return [{ source: "/products/:handle", destination: "/product/:handle", statusCode: 301 }];
+  },
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.

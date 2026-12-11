@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Plus, Minus, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { startYampiCheckout } from '../../lib/checkout';
+import { trackPixel } from '../../lib/pixel';
 import { SheetClose } from '../ui/sheet';
 
 const CartDrawerContent: React.FC = () => {
@@ -34,6 +35,7 @@ const CartDrawerContent: React.FC = () => {
     setCheckoutError(null);
     setCheckoutLoading(true);
     const items = cart.map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
+    trackPixel('InitiateCheckout', cart);
     const result = await startYampiCheckout(items);
     // on success the browser redirects to the Yampi checkout; only reset on failure
     if (!result.ok) {
