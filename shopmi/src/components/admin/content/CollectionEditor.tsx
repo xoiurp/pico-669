@@ -101,7 +101,7 @@ export default function CollectionEditor() {
         </div>
         {handle && (
           <>
-            <Link href={`/shop/${handle}`} target="_blank" className="text-[13px] text-gray-600 underline hover:text-black">
+            <Link prefetch={false} href={`/shop/${handle}`} target="_blank" className="text-[13px] text-gray-600 underline hover:text-black">
               abrir página
             </Link>
             {source === "publicado" && (

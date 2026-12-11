@@ -21,7 +21,7 @@ export default async function HomePreview() {
     <>
       <div className="fixed inset-x-0 top-0 z-[60] flex h-8 items-center justify-center gap-3 bg-yellow-300 text-[12px] text-black">
         prévia {draft ? "do rascunho" : "da versão publicada"} — não é o site ao vivo
-        <Link href="/admin/conteudo/home" className="underline">voltar ao editor</Link>
+        <Link prefetch={false} href="/admin/conteudo/home" className="underline">voltar ao editor</Link>
       </div>
       <HomeBlocks content={content} />
     </>

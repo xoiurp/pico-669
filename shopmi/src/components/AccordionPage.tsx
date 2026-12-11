@@ -11,7 +11,7 @@ export function AccordionPage({ content }: { content: PolicyPageContent }) {
           <nav className="mb-6">
             <ol className="flex items-center justify-center gap-2 text-[11px] sm:text-xs tracking-[0.15em] text-brand-text">
               <li>
-                <Link href="/" className="hover:text-brand-dark transition-colors uppercase">
+                <Link prefetch={false} href="/" className="hover:text-brand-dark transition-colors uppercase">
                   Home
                 </Link>
               </li>
@@ -51,7 +51,7 @@ export function AccordionPage({ content }: { content: PolicyPageContent }) {
           <div className="mt-16 sm:mt-20 pt-12 border-t border-brand-border text-center">
             <h3 className="text-xl sm:text-2xl font-light text-brand-dark mb-3">{content.cta.heading}</h3>
             {content.cta.text && <p className="text-sm text-brand-text mb-8 max-w-md mx-auto">{content.cta.text}</p>}
-            <Link
+            <Link prefetch={false}
               href="/contato"
               className="inline-block bg-brand-dark text-white py-3.5 px-10 text-xs tracking-[0.15em] uppercase font-medium hover:bg-black transition-colors"
             >

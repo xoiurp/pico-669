@@ -88,7 +88,7 @@ export function ProductCard({ product }: { product: Product }) {
           className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {photos.map((src, i) => (
-            <Link
+            <Link prefetch={false}
               key={src}
               href={product.slug}
               aria-label={i === 0 ? product.name : undefined}
@@ -180,7 +180,7 @@ export function ProductCard({ product }: { product: Product }) {
               <div className="min-w-0 flex-1 pr-6 text-[12px]">
                 <p className="truncate font-moderat">{product.name}</p>
                 {product.color && <p className="truncate text-grey">{product.color.name}</p>}
-                <Link
+                <Link prefetch={false}
                   href={product.slug}
                   className="mt-1 inline-flex items-center gap-1 text-grey transition-colors hover:text-black"
                 >
@@ -234,7 +234,7 @@ export function ProductCard({ product }: { product: Product }) {
                 <span>{product.price}</span>
                 <CartPlus aria-hidden className="h-5 w-5 shrink-0" />
               </button>
-              <Link
+              <Link prefetch={false}
                 href={product.slug}
                 className="btn grid place-items-center whitespace-nowrap bg-black px-5 text-white transition-colors hover:opacity-80"
                 style={{ height: 44 }}
@@ -258,7 +258,7 @@ export function ProductCard({ product }: { product: Product }) {
       )}
 
       {/* meta — price stacked under the title (left-aligned) so it reads as one block */}
-      <Link href={product.slug} className="block">
+      <Link prefetch={false} href={product.slug} className="block">
         <div className="flex flex-col pt-[5px] text-[12px]">
           <span className="font-moderat text-black">{product.name}</span>
           <span className="mt-0.5 flex items-baseline gap-1.5">

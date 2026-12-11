@@ -365,7 +365,7 @@ export default function HomeEditor() {
       </div>
 
       <p className="mt-6 text-[12px] text-gray-500">
-        A prévia abre em <Link href="/preview/home" target="_blank" className="underline">/preview/home</Link> e mostra o
+        A prévia abre em <Link prefetch={false} href="/preview/home" target="_blank" className="underline">/preview/home</Link> e mostra o
         rascunho salvo. Publicar troca o site ao vivo na hora.
       </p>
 

@@ -33,7 +33,7 @@ export default async function ContatoPage() {
         <nav className="mb-4">
           <ol className="flex items-center gap-1.5 text-[11px] lowercase tracking-wide text-grey">
             <li>
-              <Link href="/" className="transition-colors hover:text-black">
+              <Link prefetch={false} href="/" className="transition-colors hover:text-black">
                 home
               </Link>
             </li>

@@ -325,7 +325,7 @@ export default function OrderDetailsPage() {
       <div className="min-h-screen bg-gray-50 p-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
-            <Link href="/admin/orders" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <Link prefetch={false} href="/admin/orders" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <h1 className="text-2xl font-bold">Detalhes do Pedido</h1>
@@ -347,7 +347,7 @@ export default function OrderDetailsPage() {
       <div className="min-h-screen bg-gray-50 p-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
-            <Link href="/admin/orders" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <Link prefetch={false} href="/admin/orders" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <h1 className="text-2xl font-bold">Detalhes do Pedido</h1>
@@ -369,7 +369,7 @@ export default function OrderDetailsPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/admin/orders" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+          <Link prefetch={false} href="/admin/orders" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>

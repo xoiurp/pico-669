@@ -92,7 +92,7 @@ const CartDrawerContent: React.FC = () => {
             {cart.map((item) => (
               <li key={item.variantId} className="flex gap-4 border-b border-nav-border px-5 py-4">
                 {/* Product Image */}
-                <Link
+                <Link prefetch={false}
                   href={`/product/${item.handle}`}
                   onClick={() => setCartSheetOpen(false)}
                   className="relative h-[100px] w-[75px] shrink-0 bg-placeholder"
@@ -102,7 +102,7 @@ const CartDrawerContent: React.FC = () => {
 
                 {/* Product Info */}
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <Link
+                  <Link prefetch={false}
                     href={`/product/${item.handle}`}
                     onClick={() => setCartSheetOpen(false)}
                     className="font-moderat truncate text-black hover:underline"
@@ -187,7 +187,7 @@ const CartDrawerContent: React.FC = () => {
             />
             <span className="text-grey">
               concordo com os{' '}
-              <Link href="/termos" className="underline hover:text-black">
+              <Link prefetch={false} href="/termos" className="underline hover:text-black">
                 termos de venda
               </Link>{' '}
               conforme os termos de serviço do comerciante.

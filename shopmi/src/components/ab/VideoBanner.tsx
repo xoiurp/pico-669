@@ -3,7 +3,7 @@ import type { VideoBanner as VideoBannerType } from "@/types/storefront";
 
 export function VideoBanner({ banner }: { banner: VideoBannerType }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={banner.href}
       className="relative block aspect-[369/449] w-full overflow-hidden lg:aspect-[1206/562]"
     >

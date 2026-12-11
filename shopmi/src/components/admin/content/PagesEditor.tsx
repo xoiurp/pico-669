@@ -111,7 +111,7 @@ export default function PagesEditor() {
             {dirty && " · alterações não publicadas"}
           </p>
         </div>
-        <Link href={`/${slug}`} target="_blank" className="text-[13px] text-gray-600 underline hover:text-black">
+        <Link prefetch={false} href={`/${slug}`} target="_blank" className="text-[13px] text-gray-600 underline hover:text-black">
           abrir página
         </Link>
         {source === "publicado" && (

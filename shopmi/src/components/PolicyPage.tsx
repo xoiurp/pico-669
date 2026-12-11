@@ -14,7 +14,7 @@ export function PolicyPage({ title, intro, sections }: { title: string; intro?: 
         <nav className="mb-4">
           <ol className="flex items-center gap-1.5 text-[11px] lowercase tracking-wide text-grey">
             <li>
-              <Link href="/" className="transition-colors hover:text-black">
+              <Link prefetch={false} href="/" className="transition-colors hover:text-black">
                 home
               </Link>
             </li>
@@ -42,7 +42,7 @@ export function PolicyPage({ title, intro, sections }: { title: string; intro?: 
 
         <div className="mt-16 border-t border-nav-border pt-10 text-[13px] lowercase text-grey">
           ficou com alguma dúvida?{" "}
-          <Link href="/contato" className="text-black underline">
+          <Link prefetch={false} href="/contato" className="text-black underline">
             fale com a gente
           </Link>
           .

@@ -96,7 +96,7 @@ export function SearchDrawer() {
               <p className="px-3 pb-3 text-[12px] text-grey">produtos</p>
               <div className="grid grid-cols-3 gap-x-[5px] gap-y-5">
                 {results.map((p) => (
-                  <Link
+                  <Link prefetch={false}
                     key={p.slug + p.name}
                     href={p.slug}
                     onClick={() => setSearchOpen(false)}
@@ -126,7 +126,7 @@ export function SearchDrawer() {
 
         {/* view all */}
         <div className="border-t border-nav-border p-4">
-          <Link
+          <Link prefetch={false}
             href={`/search?q=${encodeURIComponent(q.trim())}`}
             onClick={() => setSearchOpen(false)}
             className="grid h-[50px] w-full place-items-center border border-black text-[14px] transition-colors hover:bg-black hover:text-white"

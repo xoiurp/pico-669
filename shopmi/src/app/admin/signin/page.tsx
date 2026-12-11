@@ -50,7 +50,7 @@ export default function AdminSignInPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <Link href="/" className="inline-block">
+          <Link prefetch={false} href="/" className="inline-block">
             <img
               src="/logo.svg"
               alt={brand.name}
@@ -144,7 +144,7 @@ export default function AdminSignInPage() {
               <div className="text-sm text-gray-600 mb-2">
                 Não é administrador?
               </div>
-              <Link
+              <Link prefetch={false}
                 href="/auth/signin"
                 className="text-sm font-medium text-[#555] hover:text-[#E05A00]"
               >

@@ -50,7 +50,7 @@ export default async function ProductPage({
           <p className="text-brand-text mb-8">
             O produto que você está procurando não existe ou foi removido.
           </p>
-          <Link
+          <Link prefetch={false}
             href="/shop"
             className="inline-flex items-center justify-center px-6 py-3 bg-brand-dark text-white text-sm uppercase tracking-wider font-medium hover:bg-black transition-colors"
           >

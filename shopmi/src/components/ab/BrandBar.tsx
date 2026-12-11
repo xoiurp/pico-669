@@ -13,7 +13,7 @@ export function BrandBar({ brands, activeHandle }: { brands: Brand[]; activeHand
         {brands.map((b) => {
           const active = b.handle === activeHandle;
           return (
-            <Link
+            <Link prefetch={false}
               key={b.handle}
               href={`/shop/${b.handle}`}
               className={

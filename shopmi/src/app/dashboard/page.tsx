@@ -40,7 +40,7 @@ export default function DashboardPage() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
         <p className="text-[13px] text-grey">você está logado como administrador.</p>
-        <Link href="/admin" className="h-11 px-8 grid place-items-center bg-black text-[13px] lowercase text-white hover:opacity-80">
+        <Link prefetch={false} href="/admin" className="h-11 px-8 grid place-items-center bg-black text-[13px] lowercase text-white hover:opacity-80">
           ir para o painel admin
         </Link>
       </div>
@@ -58,7 +58,7 @@ export default function DashboardPage() {
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <Link href="/" className="flex items-center">
+              <Link prefetch={false} href="/" className="flex items-center">
                 <img
                   src="/logo.svg"
                   alt={brand.name}
@@ -71,7 +71,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Link href="/">
+              <Link prefetch={false} href="/">
                 <Button variant="outline" size="sm">
                   <ShoppingBag className="h-4 w-4 mr-2" />
                   Continuar Comprando
@@ -111,7 +111,7 @@ export default function DashboardPage() {
                 <p><strong>Email:</strong> {session.user.email}</p>
                 <p className="text-brand-text-light">Clique para editar suas informações</p>
               </div>
-              <Link href="/dashboard/profile" className="block mt-4">
+              <Link prefetch={false} href="/dashboard/profile" className="block mt-4">
                 <Button className="w-full bg-brand-dark hover:bg-black" size="sm">
                   Editar Perfil
                 </Button>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
                   Você ainda não fez nenhum pedido
                 </p>
               </div>
-              <Link href="/dashboard/orders" className="block">
+              <Link prefetch={false} href="/dashboard/orders" className="block">
                 <Button className="w-full" variant="outline" size="sm">
                   Ver Pedidos
                 </Button>
@@ -163,7 +163,7 @@ export default function DashboardPage() {
                   Nenhum endereço cadastrado
                 </p>
               </div>
-              <Link href="/dashboard/addresses" className="block">
+              <Link prefetch={false} href="/dashboard/addresses" className="block">
                 <Button className="w-full" variant="outline" size="sm">
                   Gerenciar Endereços
                 </Button>
@@ -189,7 +189,7 @@ export default function DashboardPage() {
                   Sua lista está vazia
                 </p>
               </div>
-              <Link href="/dashboard/wishlist" className="block">
+              <Link prefetch={false} href="/dashboard/wishlist" className="block">
                 <Button className="w-full" variant="outline" size="sm">
                   Ver Lista
                 </Button>
@@ -215,7 +215,7 @@ export default function DashboardPage() {
                   Nenhum cartão salvo
                 </p>
               </div>
-              <Link href="/dashboard/payment" className="block">
+              <Link prefetch={false} href="/dashboard/payment" className="block">
                 <Button className="w-full" variant="outline" size="sm">
                   Gerenciar Cartões
                 </Button>
@@ -245,7 +245,7 @@ export default function DashboardPage() {
                   <div className="w-8 h-4 bg-brand-border rounded-full"></div>
                 </div>
               </div>
-              <Link href="/dashboard/settings" className="block mt-4">
+              <Link prefetch={false} href="/dashboard/settings" className="block mt-4">
                 <Button className="w-full" variant="outline" size="sm">
                   <Settings className="h-4 w-4 mr-2" />
                   Configurar
@@ -259,25 +259,25 @@ export default function DashboardPage() {
         <div className="mt-12">
           <h2 className="text-xl font-semibold text-brand-dark mb-6">Ações Rápidas</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link href="/shop">
+            <Link prefetch={false} href="/shop">
               <Button className="w-full h-16 bg-brand-dark hover:bg-black">
                 <ShoppingBag className="h-6 w-6 mr-2" />
                 Comprar Agora
               </Button>
             </Link>
-            <Link href="/dashboard/orders">
+            <Link prefetch={false} href="/dashboard/orders">
               <Button variant="outline" className="w-full h-16">
                 <Package className="h-6 w-6 mr-2" />
                 Rastrear Pedido
               </Button>
             </Link>
-            <Link href="/dashboard/addresses">
+            <Link prefetch={false} href="/dashboard/addresses">
               <Button variant="outline" className="w-full h-16">
                 <MapPin className="h-6 w-6 mr-2" />
                 Novo Endereço
               </Button>
             </Link>
-            <Link href="/support">
+            <Link prefetch={false} href="/support">
               <Button variant="outline" className="w-full h-16">
                 <Bell className="h-6 w-6 mr-2" />
                 Suporte

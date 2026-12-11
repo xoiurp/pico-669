@@ -152,7 +152,7 @@ export function Header({ content }: { content: HeaderContent }) {
       {/* announcement bar */}
       {barOpen && (
         <div className="relative grid h-[25px] place-items-center bg-announcement px-10 text-[12px] text-white">
-          <Link href={announcementHref} className="flex min-w-0 max-w-full items-center gap-[5px]">
+          <Link prefetch={false} href={announcementHref} className="flex min-w-0 max-w-full items-center gap-[5px]">
             <span key={msg} className="block min-w-0 animate-[ab-fadein_0.4s_ease] truncate">
               {announcements[msg]}
             </span>
@@ -189,19 +189,19 @@ export function Header({ content }: { content: HeaderContent }) {
                   ensureMenuProducts(l.label);
                 }}
               >
-                <Link href={l.href} className={cn("relative", linkCls)}>
+                <Link prefetch={false} href={l.href} className={cn("relative", linkCls)}>
                   {l.label}
                   {l.tag && <sup className="ml-0.5 text-[9px] align-super">{l.tag}</sup>}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
+          <Link prefetch={false} href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
             <Logo className="h-[18px] w-auto" />
           </Link>
           <ul className="flex items-center justify-end gap-6">
-            <li><Link href="/contato" prefetch={false} className={linkCls}>info</Link></li>
-            <li><Link href="/dashboard" prefetch={false} className={linkCls}>conta</Link></li>
+            <li><Link prefetch={false} href="/contato" className={linkCls}>info</Link></li>
+            <li><Link prefetch={false} href="/dashboard" className={linkCls}>conta</Link></li>
             <li><button onClick={() => setSearchOpen(true)} className={linkCls}>buscar</button></li>
             <li><button onClick={() => setCartSheetOpen(true)} className={linkCls}>carrinho — {totalItems}</button></li>
           </ul>
@@ -215,11 +215,11 @@ export function Header({ content }: { content: HeaderContent }) {
             </button>
             <button aria-label="search" onClick={() => setSearchOpen(true)}><Search className="h-5 w-5" /></button>
           </div>
-          <Link href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
+          <Link prefetch={false} href="/" aria-label={`${brand.slug} home`} className="justify-self-center">
             <Logo className="h-4 w-auto" />
           </Link>
           <div className="flex items-center justify-end gap-3">
-            <Link href="/dashboard" prefetch={false} aria-label="account"><Account className="h-5 w-5" /></Link>
+            <Link prefetch={false} href="/dashboard" aria-label="account"><Account className="h-5 w-5" /></Link>
             <button aria-label="bag" onClick={() => setCartSheetOpen(true)} className="relative">
               <Bag className="h-5 w-5" />
               {totalItems > 0 && <span className="absolute -right-1.5 -top-1 text-[10px]">{totalItems}</span>}
@@ -242,7 +242,7 @@ export function Header({ content }: { content: HeaderContent }) {
                         <ul className="mt-3 flex flex-col gap-2 text-[13px] lowercase">
                           {col.links.map((link) => (
                             <li key={link.href + link.label}>
-                              <Link
+                              <Link prefetch={false}
                                 href={link.href}
                                 onClick={() => setOpenMenu(null)}
                                 className="transition-opacity hover:opacity-60"
@@ -255,7 +255,7 @@ export function Header({ content }: { content: HeaderContent }) {
                       </div>
                     ))}
                     {featured && (
-                      <Link
+                      <Link prefetch={false}
                         href={`/shop/${featured.handle}`}
                         onClick={() => setOpenMenu(null)}
                         className="group block"
@@ -284,7 +284,7 @@ export function Header({ content }: { content: HeaderContent }) {
                   <div className="mx-auto max-w-[1196px] px-5 py-8">
                     <div className="mb-4 flex items-baseline justify-between">
                       <p className="text-[11px] lowercase tracking-wide text-grey">{openMenu}</p>
-                      <Link
+                      <Link prefetch={false}
                         href={cfg.viewAllHref}
                         onClick={() => setOpenMenu(null)}
                         className="flex items-center gap-1.5 text-[12px] lowercase transition-opacity hover:opacity-60"
@@ -306,7 +306,7 @@ export function Header({ content }: { content: HeaderContent }) {
                     ) : (
                       <div className="grid grid-cols-5 gap-card-gap">
                         {items.map((p) => (
-                          <Link
+                          <Link prefetch={false}
                             key={p.id}
                             href={p.slug}
                             onClick={() => setOpenMenu(null)}
@@ -344,7 +344,7 @@ export function Header({ content }: { content: HeaderContent }) {
                   <p className="mb-4 text-[11px] lowercase tracking-wide text-grey">marcas</p>
                   <div className="grid grid-cols-4 gap-card-gap">
                     {cfg.brands.map((brand) => (
-                      <Link
+                      <Link prefetch={false}
                         key={brand.href}
                         href={brand.href}
                         onClick={() => setOpenMenu(null)}
@@ -396,7 +396,7 @@ export function Header({ content }: { content: HeaderContent }) {
             >
               {/* drawer top bar */}
               <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-nav-border px-4">
-                <Link href="/" aria-label={`${brand.slug} home`} onClick={() => setMenuOpen(false)}>
+                <Link prefetch={false} href="/" aria-label={`${brand.slug} home`} onClick={() => setMenuOpen(false)}>
                   <Logo className="h-4 w-auto" />
                 </Link>
                 <button aria-label="fechar menu" onClick={() => setMenuOpen(false)} className="p-1">
@@ -412,7 +412,7 @@ export function Header({ content }: { content: HeaderContent }) {
                     if (!cfg) {
                       return (
                         <li key={l.label} className="border-b border-nav-border">
-                          <Link
+                          <Link prefetch={false}
                             href={l.href}
                             onClick={() => setMenuOpen(false)}
                             className="block px-4 py-3.5 text-[14px] lowercase"
@@ -459,7 +459,7 @@ export function Header({ content }: { content: HeaderContent }) {
                                     <ul className="mt-2 flex flex-col gap-2 text-[13px] lowercase">
                                       {col.links.map((link) => (
                                         <li key={link.href + link.label}>
-                                          <Link href={link.href} onClick={() => setMenuOpen(false)}>
+                                          <Link prefetch={false} href={link.href} onClick={() => setMenuOpen(false)}>
                                             {link.label}
                                           </Link>
                                         </li>
@@ -486,7 +486,7 @@ export function Header({ content }: { content: HeaderContent }) {
                                 ) : (
                                   <div className="flex gap-card-gap overflow-x-auto scrollbar-hide">
                                     {menuProducts[l.label].map((p) => (
-                                      <Link
+                                      <Link prefetch={false}
                                         key={p.id}
                                         href={p.slug}
                                         onClick={() => setMenuOpen(false)}
@@ -509,7 +509,7 @@ export function Header({ content }: { content: HeaderContent }) {
                                     ))}
                                   </div>
                                 )}
-                                <Link
+                                <Link prefetch={false}
                                   href={cfg.viewAllHref}
                                   onClick={() => setMenuOpen(false)}
                                   className="mt-3 flex items-center gap-1.5 text-[12px] lowercase text-grey"
@@ -523,7 +523,7 @@ export function Header({ content }: { content: HeaderContent }) {
                               <ul className="flex flex-col gap-2 text-[13px] lowercase">
                                 {cfg.brands.map((brand) => (
                                   <li key={brand.href}>
-                                    <Link href={brand.href} onClick={() => setMenuOpen(false)}>
+                                    <Link prefetch={false} href={brand.href} onClick={() => setMenuOpen(false)}>
                                       {brand.label}
                                     </Link>
                                   </li>
@@ -540,10 +540,10 @@ export function Header({ content }: { content: HeaderContent }) {
                 {/* secondary links */}
                 <ul className="flex flex-col gap-3 px-4 py-5 text-[13px] lowercase text-grey">
                   <li>
-                    <Link href="/contato" onClick={() => setMenuOpen(false)}>info</Link>
+                    <Link prefetch={false} href="/contato" onClick={() => setMenuOpen(false)}>info</Link>
                   </li>
                   <li>
-                    <Link href="/dashboard" onClick={() => setMenuOpen(false)}>conta</Link>
+                    <Link prefetch={false} href="/dashboard" onClick={() => setMenuOpen(false)}>conta</Link>
                   </li>
                 </ul>
               </div>

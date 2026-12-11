@@ -17,7 +17,7 @@ export function TextSection({ textSection }: { textSection: TextSectionContent }
         {body.map((line, i) => (
           <p key={i}>{line}</p>
         ))}
-        <Link
+        <Link prefetch={false}
           href={textSection.href}
           className="btn mt-2 grid h-10 w-fit place-items-center border border-black bg-white px-[30px] text-[14px] lg:mt-3 lg:h-12 lg:px-10 lg:text-[15px] text-black transition-colors duration-200 hover:bg-black hover:text-white"
         >

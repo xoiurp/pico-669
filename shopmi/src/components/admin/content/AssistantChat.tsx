@@ -122,7 +122,7 @@ export default function AssistantChat() {
                   {b.changes.map((c, j) => (
                     <li key={j}>
                       ✔ {c.summary || c.key} ·{" "}
-                      <Link href={editorFor(c.key)} className="underline">
+                      <Link prefetch={false} href={editorFor(c.key)} className="underline">
                         conferir / reverter
                       </Link>
                     </li>

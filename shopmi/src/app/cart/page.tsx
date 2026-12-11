@@ -60,7 +60,7 @@ export default function CartPage() {
               </span>
             )}
           </h1>
-          <Link
+          <Link prefetch={false}
             href="/shop"
             className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-brand-text hover:text-brand-dark transition-colors"
           >
@@ -121,7 +121,7 @@ export default function CartPage() {
             <p className="text-sm text-brand-text mb-8">
               Adicione produtos para continuar
             </p>
-            <Link
+            <Link prefetch={false}
               href="/shop"
               className="px-8 py-3 bg-brand-dark text-white text-xs uppercase tracking-[0.15em] font-medium hover:bg-black transition-colors"
             >
@@ -150,7 +150,7 @@ export default function CartPage() {
                   >
                     {/* Product Info */}
                     <div className="flex gap-4">
-                      <Link
+                      <Link prefetch={false}
                         href={`/product/${item.handle}`}
                         className="flex-shrink-0 w-24 h-28 bg-white relative overflow-hidden border border-brand-border"
                       >
@@ -162,7 +162,7 @@ export default function CartPage() {
                         />
                       </Link>
                       <div className="flex flex-col justify-center min-w-0">
-                        <Link
+                        <Link prefetch={false}
                           href={`/product/${item.handle}`}
                           className="text-sm font-medium text-brand-dark uppercase tracking-wide hover:underline line-clamp-2"
                         >
@@ -274,7 +274,7 @@ export default function CartPage() {
 
                 <p className="text-[10px] text-brand-text-light text-center mt-4">
                   Ao continuar, você aceita nossos{" "}
-                  <Link href="/termos" className="underline hover:text-brand-text">
+                  <Link prefetch={false} href="/termos" className="underline hover:text-brand-text">
                     termos de venda
                   </Link>
                 </p>

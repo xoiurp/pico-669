@@ -39,7 +39,7 @@ export function Footer() {
             <ul className="grid gap-3">
               {g.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className={linkCls}>
+                  <Link prefetch={false} href={l.href} className={linkCls}>
                     {l.label}
                   </Link>
                 </li>

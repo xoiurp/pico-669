@@ -99,7 +99,7 @@ function MelhorEnvioCallbackContent() {
                 </div>
               )}
               
-              <Link href="/admin/orders">
+              <Link prefetch={false} href="/admin/orders">
                 <Button className="w-full bg-brand-dark hover:bg-[#E55A00]">
                   Voltar para Pedidos
                 </Button>
@@ -123,7 +123,7 @@ function MelhorEnvioCallbackContent() {
               </div>
               
               <div className="flex gap-2">
-                <Link href="/admin/orders" className="flex-1">
+                <Link prefetch={false} href="/admin/orders" className="flex-1">
                   <Button variant="outline" className="w-full">
                     Voltar para Pedidos
                   </Button>

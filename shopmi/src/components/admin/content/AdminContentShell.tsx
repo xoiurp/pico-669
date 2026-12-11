@@ -33,14 +33,14 @@ export default function AdminContentShell({ current, children }: { current: stri
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="flex items-center gap-3 border-b bg-white px-6 py-3 text-sm">
-        <Link href="/admin/dashboard" className="inline-flex items-center gap-1 text-gray-600 hover:text-black">
+        <Link prefetch={false} href="/admin/dashboard" className="inline-flex items-center gap-1 text-gray-600 hover:text-black">
           <ArrowLeft className="h-4 w-4" /> dashboard
         </Link>
         <span className="text-gray-300">/</span>
         <span className="text-gray-800">conteúdo</span>
         <nav className="ml-4 flex gap-3">
           {CONTENT_AREAS.map((a) => (
-            <Link
+            <Link prefetch={false}
               key={a.slug}
               href={`/admin/conteudo/${a.slug}`}
               className={a.slug === current ? "font-semibold text-black underline underline-offset-4" : "text-gray-600 hover:text-black"}

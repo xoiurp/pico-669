@@ -16,7 +16,7 @@ export function ProductRow({ row }: { row: ProductRowType }) {
         />
       )}
       {row.image && (
-        <Link
+        <Link prefetch={false}
           href={row.href}
           aria-label={row.intro?.title ?? row.id}
           className="relative block aspect-[1080/1314] w-full overflow-hidden bg-placeholder lg:aspect-[1920/853]"

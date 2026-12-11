@@ -38,7 +38,7 @@ function HeroOverlay({ hero }: { hero: HeroContent }) {
         <h1 className="font-moderat text-[28px] leading-[1.1] tracking-[-0.01em]">{hero.heading}</h1>
         <p className="font-moderat text-[17px] leading-[1.17] tracking-[-0.02em]">{hero.sub}</p>
       </div>
-      <Link
+      <Link prefetch={false}
         href={hero.href}
         className="btn grid h-10 place-items-center border border-white bg-white/20 px-[30px] text-[14px] transition-colors duration-75 hover:bg-white hover:text-black lg:w-[372px]"
       >

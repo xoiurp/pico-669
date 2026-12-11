@@ -282,7 +282,7 @@ const ActionsRenderer = (params: ICellRendererParams) => {
   
   return (
     <div className="flex items-center justify-center h-full">
-      <Link href={`/admin/orders/${order.id.split('/').pop()}`}>
+      <Link prefetch={false} href={`/admin/orders/${order.id.split('/').pop()}`}>
         <Button variant="ghost" size="sm">
           <Eye className="h-4 w-4" />
         </Button>

@@ -179,7 +179,7 @@ export default function EditProductPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Link href={`/product/${product.handle}`} target="_blank" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">
+            <Link prefetch={false} href={`/product/${product.handle}`} target="_blank" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">
               ver no site <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <a href={shopifyUrl(product.id)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">

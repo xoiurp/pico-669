@@ -217,7 +217,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                     <ul className="space-y-1">
                       {items.map((collection) => (
                         <li key={collection.id}>
-                          <Link
+                          <Link prefetch={false}
                             href={`/shop/${collection.handle}`}
                             onClick={() => setIsOpen(false)}
                             className={`block py-2 text-[13px] lowercase transition-colors ${
@@ -234,7 +234,7 @@ const ShopFilterDrawer: React.FC<ShopFilterDrawerProps> = ({
                       ))}
                       {group === shopFilterGroups[0] && (
                         <li>
-                          <Link
+                          <Link prefetch={false}
                             href="/shop"
                             onClick={() => setIsOpen(false)}
                             className={`block py-2 text-[13px] lowercase transition-colors ${

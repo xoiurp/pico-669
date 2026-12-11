@@ -2,7 +2,6 @@
 import localFont from "next/font/local";
 import "./globals.css";
 import { CartProvider } from "../context/CartContext";
-import { AuthProvider } from "../context/AuthContext";
 import ConditionalHeader from "../components/layout/ConditionalHeader";
 import Footer from "@/components/ab/Footer";
 import PageTransition from "../components/layout/PageTransition";
@@ -54,7 +53,6 @@ export default async function RootLayout({
       <body>
         <MetaPixel />
         <ThemeStyle colors={settings.colors} />
-        <AuthProvider>
           <CartProvider>
             <div className="flex flex-col min-h-screen">
               <ConditionalHeader content={header} />
@@ -69,7 +67,6 @@ export default async function RootLayout({
             <CartSheet />
             <WhatsAppButton whatsapp={settings.whatsapp} />
           </CartProvider>
-        </AuthProvider>
       </body>
     </html>
   );

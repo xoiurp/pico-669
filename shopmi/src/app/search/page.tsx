@@ -298,7 +298,7 @@ function SearchPageContent() {
           <nav className="mb-4">
             <ol className="flex items-center justify-center gap-1.5 text-[11px] lowercase tracking-wide text-grey">
               <li>
-                <Link href="/" className="transition-colors hover:text-black">
+                <Link prefetch={false} href="/" className="transition-colors hover:text-black">
                   home
                 </Link>
               </li>
@@ -366,7 +366,7 @@ function SearchPageContent() {
             {suggestion && (
               <p className="mt-2 text-[12px] lowercase text-grey">
                 você quis dizer{" "}
-                <Link
+                <Link prefetch={false}
                   href={`/search?q=${encodeURIComponent(suggestion)}`}
                   className="text-black underline decoration-nav-border underline-offset-4 transition-colors hover:decoration-black"
                 >
@@ -386,7 +386,7 @@ function SearchPageContent() {
             </h2>
             <div className="flex flex-wrap gap-2">
               {matchingCollections.map((collection) => (
-                <Link
+                <Link prefetch={false}
                   key={collection.id}
                   href={`/shop/${collection.handle}`}
                   className="group flex items-center gap-2 border border-nav-border bg-white px-4 py-2.5 text-[12px] lowercase text-black transition-colors hover:border-black"
@@ -447,7 +447,7 @@ function SearchPageContent() {
               {suggestion && (
                 <p className="mb-8 text-[12px] lowercase text-grey">
                   você quis dizer{" "}
-                  <Link
+                  <Link prefetch={false}
                     href={`/search?q=${encodeURIComponent(suggestion)}`}
                     className="text-black underline decoration-nav-border underline-offset-4 transition-colors hover:decoration-black"
                   >
@@ -457,7 +457,7 @@ function SearchPageContent() {
                 </p>
               )}
 
-              <Link
+              <Link prefetch={false}
                 href="/shop"
                 className="inline-block border border-black bg-black px-10 py-3.5 text-[12px] lowercase text-white transition-colors hover:bg-white hover:text-black"
               >

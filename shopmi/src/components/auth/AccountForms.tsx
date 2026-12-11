@@ -103,8 +103,8 @@ export function AccountForms({ redirectTo = "/dashboard" }: { redirectTo?: strin
           </button>
           <p className="text-[11px] text-grey">
             ao criar uma conta você concorda com os{" "}
-            <Link href="/termos" className="underline hover:text-black">termos de uso</Link> e a{" "}
-            <Link href="/privacidade" className="underline hover:text-black">política de privacidade</Link>.
+            <Link prefetch={false} href="/termos" className="underline hover:text-black">termos de uso</Link> e a{" "}
+            <Link prefetch={false} href="/privacidade" className="underline hover:text-black">política de privacidade</Link>.
           </p>
         </form>
       </section>
