@@ -145,7 +145,7 @@ export function Header({ content }: { content: HeaderContent }) {
     return () => clearInterval(id);
   }, []);
 
-  const linkCls = "transition-colors hover:opacity-60";
+  const linkCls = "uppercase transition-colors hover:opacity-60";
 
   return (
     <header className="sticky top-0 z-50 w-full">
@@ -179,7 +179,7 @@ export function Header({ content }: { content: HeaderContent }) {
         )}
       >
         {/* desktop */}
-        <div className="mx-auto hidden h-full max-w-[1196px] grid-cols-3 items-center px-5 text-[14px] lg:grid">
+        <div className="mx-auto hidden h-full max-w-[1196px] grid-cols-3 items-center px-5 text-[14px] uppercase lg:grid">
           <ul className="flex items-center gap-6">
             {navItems.map((l) => (
               <li
@@ -241,8 +241,8 @@ export function Header({ content }: { content: HeaderContent }) {
                   >
                     {cfg.columns.map((col) => (
                       <div key={col.title}>
-                        <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
-                        <ul className="mt-3 flex flex-col gap-2 text-[13px] lowercase">
+                        <p className="text-[11px] uppercase tracking-wide text-grey">{col.title}</p>
+                        <ul className="mt-3 flex flex-col gap-2 text-[13px] uppercase">
                           {col.links.map((link) => (
                             <li key={link.href + link.label}>
                               <Link prefetch={false}
@@ -272,8 +272,8 @@ export function Header({ content }: { content: HeaderContent }) {
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
-                        <p className="mt-2 text-[12px] lowercase transition-opacity group-hover:opacity-60">
-                          {featured.title.toLowerCase()}
+                        <p className="mt-2 text-[12px] uppercase transition-opacity group-hover:opacity-60">
+                          {featured.title}
                         </p>
                       </Link>
                     )}
@@ -286,11 +286,11 @@ export function Header({ content }: { content: HeaderContent }) {
                 return (
                   <div className="mx-auto max-w-[1196px] px-5 py-8">
                     <div className="mb-4 flex items-baseline justify-between">
-                      <p className="text-[11px] lowercase tracking-wide text-grey">{openMenu}</p>
+                      <p className="text-[11px] uppercase tracking-wide text-grey">{openMenu}</p>
                       <Link prefetch={false}
                         href={cfg.viewAllHref}
                         onClick={() => setOpenMenu(null)}
-                        className="flex items-center gap-1.5 text-[12px] lowercase transition-opacity hover:opacity-60"
+                        className="flex items-center gap-1.5 text-[12px] uppercase transition-opacity hover:opacity-60"
                       >
                         ver tudo <ArrowRight className="h-2 w-3" />
                       </Link>
@@ -305,7 +305,7 @@ export function Header({ content }: { content: HeaderContent }) {
                         ))}
                       </div>
                     ) : items.length === 0 ? (
-                      <p className="py-6 text-[12px] lowercase text-grey">em breve</p>
+                      <p className="py-6 text-[12px] uppercase text-grey">em breve</p>
                     ) : (
                       <div className="grid grid-cols-5 gap-card-gap">
                         {items.map((p) => (
@@ -344,7 +344,7 @@ export function Header({ content }: { content: HeaderContent }) {
               // brands — text tiles until the logo files land in /public/brands
               return (
                 <div className="mx-auto max-w-[1196px] px-5 py-8">
-                  <p className="mb-4 text-[11px] lowercase tracking-wide text-grey">marcas</p>
+                  <p className="mb-4 text-[11px] uppercase tracking-wide text-grey">marcas</p>
                   <div className="grid grid-cols-4 gap-card-gap">
                     {cfg.brands.map((brand) => (
                       <Link prefetch={false}
@@ -362,7 +362,7 @@ export function Header({ content }: { content: HeaderContent }) {
                             className="max-h-[56px] w-auto object-contain"
                           />
                         ) : (
-                          <span className="font-moderat lowercase text-[14px] transition-opacity group-hover:opacity-60">
+                          <span className="font-moderat uppercase text-[14px] transition-opacity group-hover:opacity-60">
                             {brand.label}
                           </span>
                         )}
@@ -418,7 +418,7 @@ export function Header({ content }: { content: HeaderContent }) {
                           <Link prefetch={false}
                             href={l.href}
                             onClick={() => setMenuOpen(false)}
-                            className="block px-4 py-3.5 text-[14px] lowercase"
+                            className="block px-4 py-3.5 text-[14px] uppercase"
                           >
                             {l.label}
                             {l.tag && <sup className="ml-0.5 text-[9px] align-super">{l.tag}</sup>}
@@ -429,7 +429,7 @@ export function Header({ content }: { content: HeaderContent }) {
                     return (
                       <li key={l.label} className="border-b border-nav-border">
                         <button
-                          className="flex w-full items-center justify-between px-4 py-3.5 text-[14px] lowercase"
+                          className="flex w-full items-center justify-between px-4 py-3.5 text-[14px] uppercase"
                           onClick={() => {
                             setMobileSection(sectionOpen ? null : l.label);
                             if (!sectionOpen) ensureMenuProducts(l.label);
@@ -458,8 +458,8 @@ export function Header({ content }: { content: HeaderContent }) {
                               <div className="flex flex-col gap-4">
                                 {cfg.columns.map((col) => (
                                   <div key={col.title}>
-                                    <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
-                                    <ul className="mt-2 flex flex-col gap-2 text-[13px] lowercase">
+                                    <p className="text-[11px] uppercase tracking-wide text-grey">{col.title}</p>
+                                    <ul className="mt-2 flex flex-col gap-2 text-[13px] uppercase">
                                       {col.links.map((link) => (
                                         <li key={link.href + link.label}>
                                           <Link prefetch={false} href={link.href} onClick={() => setMenuOpen(false)}>
@@ -485,7 +485,7 @@ export function Header({ content }: { content: HeaderContent }) {
                                     ))}
                                   </div>
                                 ) : menuProducts[l.label].length === 0 ? (
-                                  <p className="text-[12px] lowercase text-grey">em breve</p>
+                                  <p className="text-[12px] uppercase text-grey">em breve</p>
                                 ) : (
                                   <div className="flex gap-card-gap overflow-x-auto scrollbar-hide">
                                     {menuProducts[l.label].map((p) => (
@@ -515,7 +515,7 @@ export function Header({ content }: { content: HeaderContent }) {
                                 <Link prefetch={false}
                                   href={cfg.viewAllHref}
                                   onClick={() => setMenuOpen(false)}
-                                  className="mt-3 flex items-center gap-1.5 text-[12px] lowercase text-grey"
+                                  className="mt-3 flex items-center gap-1.5 text-[12px] uppercase text-grey"
                                 >
                                   ver tudo <ArrowRight className="h-2 w-3" />
                                 </Link>
@@ -523,7 +523,7 @@ export function Header({ content }: { content: HeaderContent }) {
                             )}
 
                             {cfg.type === "brands" && (
-                              <ul className="flex flex-col gap-2 text-[13px] lowercase">
+                              <ul className="flex flex-col gap-2 text-[13px] uppercase">
                                 {cfg.brands.map((brand) => (
                                   <li key={brand.href}>
                                     <Link prefetch={false} href={brand.href} onClick={() => setMenuOpen(false)}>
@@ -541,7 +541,7 @@ export function Header({ content }: { content: HeaderContent }) {
                 </ul>
 
                 {/* secondary links */}
-                <ul className="flex flex-col gap-3 px-4 py-5 text-[13px] lowercase text-grey">
+                <ul className="flex flex-col gap-3 px-4 py-5 text-[13px] uppercase text-grey">
                   <li>
                     <Link prefetch={false} href="/contato" onClick={() => setMenuOpen(false)}>info</Link>
                   </li>
