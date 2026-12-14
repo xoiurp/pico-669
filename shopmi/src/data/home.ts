@@ -140,17 +140,13 @@ export const mobileNav: { label: string; href: string; tag?: string }[] = [
 const lojaMegaMenu = {
   columns: [
     {
-      title: "destaque",
-      links: [
-        { label: "ver tudo", href: "/shop/produtos" },
-        { label: "sale", href: "/shop/sale" },
-        { label: "óculos de sol", href: "/shop/oculos-de-sol" },
-        { label: "colecionáveis", href: "/shop/colecionaveis" },
-      ],
+      title: "ver tudo",
+      links: [{ label: "todos os produtos", href: "/shop/produtos" }],
     },
     {
       title: "vestuário",
       links: [
+        { label: "ver vestuário", href: "/shop/vestuario" },
         { label: "camisetas", href: "/shop/camisetas" },
         { label: "camisas", href: "/shop/camisas" },
         { label: "moletons", href: "/shop/moletons" },
@@ -162,22 +158,27 @@ const lojaMegaMenu = {
     {
       title: "acessórios",
       links: [
+        { label: "ver acessórios", href: "/shop/acessorios" },
         { label: "bonés", href: "/shop/bones" },
-        { label: "cintos", href: "/shop/cintos" },
+        { label: "óculos de sol", href: "/shop/oculos-de-sol" },
         { label: "cuecas", href: "/shop/cuecas" },
         { label: "bags", href: "/shop/bag" },
-        { label: "ver acessórios", href: "/shop/acessorios" },
       ],
+    },
+    {
+      title: "tênis",
+      links: [{ label: "ver tênis", href: "/shop/tenis" }],
     },
     {
       title: "marcas",
       links: [
         { label: "deus ex machina", href: "/shop/deus-ex-machina" },
+        { label: "barra crew", href: "/shop/barra-crew" },
         { label: "singa", href: "/shop/singa" },
-        { label: "aphase", href: "/shop/aphase" },
-        { label: "evoke", href: "/shop/evoke" },
         { label: "bolovo", href: "/shop/bolovo" },
-        { label: "barra crew", href: "/shop/destaque-barra-crew" },
+        { label: "aphase", href: "/shop/aphase" },
+        { label: "class", href: "/shop/destaque-class" },
+        { label: "evoke", href: "/shop/evoke" },
       ],
     },
   ],

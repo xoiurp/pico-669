@@ -235,7 +235,10 @@ export function Header({ content }: { content: HeaderContent }) {
 
               if (cfg.type === "links") {
                 return (
-                  <div className="mx-auto grid max-w-[1196px] grid-cols-5 gap-8 px-5 py-8">
+                  <div
+                    className="mx-auto grid max-w-[1196px] gap-8 px-5 py-8"
+                    style={{ gridTemplateColumns: `repeat(${Math.max(5, cfg.columns.length + (featured ? 1 : 0))}, minmax(0, 1fr))` }}
+                  >
                     {cfg.columns.map((col) => (
                       <div key={col.title}>
                         <p className="text-[11px] lowercase tracking-wide text-grey">{col.title}</p>
